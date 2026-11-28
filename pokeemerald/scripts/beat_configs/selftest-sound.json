@@ -1,0 +1,45 @@
+{
+  "_cite": "FIXTURE ONLY: new_beat --selftest applies it to a temp copy, never to the live tree. Tile SootopolisCity 28,34: `node scripts/map_scan.cjs SootopolisCity --at 28,34` -> 0x001 General_Grass MB_NORMAL c0 e3, no object, warp or scripted destination (C405). SootopolisCity has map_script MAP_SCRIPT_ON_TRANSITION SootopolisCity_OnTransition.",
+  "id": "selftest-sound",
+  "arc": "selftest fixture: sound shape (never in beats.json)",
+  "register": "place",
+  "shape": "sound",
+  "map": "SootopolisCity",
+  "stem": "SelftestSound",
+  "hypothesis": "selftest fixture",
+  "seeFirst": "A woman stands at the water's edge.",
+  "missPath": "Nothing.",
+  "d1Check": "Fixture; no page reference.",
+  "namesCause": false,
+  "requires": [
+    { "flag": "FLAG_BADGE07_GET" }
+  ],
+  "endsWhen": [
+    { "flag": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN" }
+  ],
+  "objects": [
+    {
+      "localId": "LOCALID_SOOTOPOLIS_SELFTEST_WOMAN",
+      "gfx": "OBJ_EVENT_GFX_WOMAN_5",
+      "x": 28,
+      "y": 34,
+      "movement": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "SootopolisCity_EventScript_SelftestSound",
+      "hideFlag": "FLAG_TEMP_1"
+    }
+  ],
+  "talkScripts": ["SootopolisCity_EventScript_SelftestSound"],
+  "sound": { "se": "SE_M_SKETCH", "delay": 30 },
+  "spawn": { "x": 28, "y": 33, "facing": "down" },
+  "playtestPrefix": "selftest-sound",
+  "skeletonFlags": ["FLAG_SYS_POKEMON_GET"],
+  "beatsRow": {
+    "object": "LOCALID_SOOTOPOLIS_SELFTEST_WOMAN",
+    "labels": [
+      "SootopolisCity_EventScript_SelftestSoundBeatSetup",
+      "SootopolisCity_EventScript_SelftestSound"
+    ],
+    "playtests": ["selftest-sound-after"],
+    "speaker": "none"
+  }
+}

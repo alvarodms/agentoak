@@ -102,46 +102,53 @@ function textBlocks(file) {
 }
 
 // --- file selection --------------------------------------------------------
-const git = cmd => execSync(cmd, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
-const args = process.argv.slice(2);
-const targets = new Map(); // file -> Set(added line numbers), or null for "every block"
-if (args.includes('--diff')) {
-  let file = null;
-  for (const line of git('git diff -U0 --relative HEAD -- data/').split('\n')) {
-    if (line.startsWith('+++ ')) { file = line === '+++ /dev/null' ? null : line.slice(6); continue; }
-    const hm = line.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
-    if (hm && file && file.endsWith('.inc')) {
-      const start = +hm[1], count = hm[2] === undefined ? 1 : +hm[2];
-      if (!targets.has(file)) targets.set(file, new Set());
-      for (let n = start; n < start + count; n++) targets.get(file).add(n);
+function main() {
+  const git = cmd => execSync(cmd, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 << 20 });
+  const args = process.argv.slice(2);
+  const targets = new Map(); // file -> Set(added line numbers), or null for "every block"
+  if (args.includes('--diff')) {
+    let file = null;
+    for (const line of git('git diff -U0 --relative HEAD -- data/').split('\n')) {
+      if (line.startsWith('+++ ')) { file = line === '+++ /dev/null' ? null : line.slice(6); continue; }
+      const hm = line.match(/^@@ -\S+ \+(\d+)(?:,(\d+))? @@/);
+      if (hm && file && file.endsWith('.inc')) {
+        const start = +hm[1], count = hm[2] === undefined ? 1 : +hm[2];
+        if (!targets.has(file)) targets.set(file, new Set());
+        for (let n = start; n < start + count; n++) targets.get(file).add(n);
+      }
+    }
+    for (const f of git('git ls-files --others --exclude-standard -- data/').split('\n'))
+      if (f.endsWith('.inc')) targets.set(f, null);
+  } else {
+    for (const f of args) targets.set(path.relative(ROOT, path.resolve(f)), null);
+  }
+
+  // --- run -------------------------------------------------------------------
+  let failures = 0, checked = 0, widest = { width: 0 };
+  for (const [file, added] of targets) {
+    const abs = path.join(ROOT, file);
+    if (!fs.existsSync(abs)) continue;
+    for (const blk of textBlocks(abs)) {
+      if (added && !blk.parts.some(pt => added.has(pt.lineNo))) continue;
+      checked++;
+      for (const ln of measure(blk.parts, `${file}:${blk.startLine} ${blk.label}`)) {
+        if (ln.width > widest.width) widest = { ...ln, file, label: blk.label };
+        if (ln.width <= MAX_WIDTH) continue;
+        failures++;
+        console.log(`${file}:${ln.lineNo} ${blk.label} "${ln.text}" = ${ln.width}px`);
+      }
     }
   }
-  for (const f of git('git ls-files --others --exclude-standard -- data/').split('\n'))
-    if (f.endsWith('.inc')) targets.set(f, null);
-} else {
-  for (const f of args) targets.set(path.relative(ROOT, path.resolve(f)), null);
+  for (const w of warnings) console.log(`warning: ${w}`);
+  console.log(`check_text_width: ${checked} text block(s) checked` +
+    (widest.file ? `; widest line ${widest.width}px (${widest.file}:${widest.lineNo} "${widest.text}")` : ''));
+  if (failures) {
+    console.log(`check_text_width: ${failures} line(s) wider than ${MAX_WIDTH}px`);
+    process.exit(1);
+  }
 }
 
-// --- run -------------------------------------------------------------------
-let failures = 0, checked = 0, widest = { width: 0 };
-for (const [file, added] of targets) {
-  const abs = path.join(ROOT, file);
-  if (!fs.existsSync(abs)) continue;
-  for (const blk of textBlocks(abs)) {
-    if (added && !blk.parts.some(pt => added.has(pt.lineNo))) continue;
-    checked++;
-    for (const ln of measure(blk.parts, `${file}:${blk.startLine} ${blk.label}`)) {
-      if (ln.width > widest.width) widest = { ...ln, file, label: blk.label };
-      if (ln.width <= MAX_WIDTH) continue;
-      failures++;
-      console.log(`${file}:${ln.lineNo} ${blk.label} "${ln.text}" = ${ln.width}px`);
-    }
-  }
-}
-for (const w of warnings) console.log(`warning: ${w}`);
-console.log(`check_text_width: ${checked} text block(s) checked` +
-  (widest.file ? `; widest line ${widest.width}px (${widest.file}:${widest.lineNo} "${widest.text}")` : ''));
-if (failures) {
-  console.log(`check_text_width: ${failures} line(s) wider than ${MAX_WIDTH}px`);
-  process.exit(1);
-}
+// C405: measure/MAX_WIDTH are shared with new_beat.cjs (scaffold-time text lint).
+module.exports = { measure, MAX_WIDTH };
+
+if (require.main === module) main();

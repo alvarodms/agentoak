@@ -1,0 +1,165 @@
+{
+  "_cite": "C405 parity target: every value copied from the live v3.14 artifacts (beats.json row v314-mine-to-give, MossdeepCity map.json objects 21-23, scripts.inc CharmBeatSetup/CharmBeatHide and texts, playtests/mossdeep-wren-ungated.json scenario); hypothesis verbatim from journal/cycle-0404.md.",
+  "id": "v314-mine-to-give",
+  "arc": "v3.14 Mine to give: WREN gave an Aqua grunt her LOTAD DOLL (C403 spec, C404 build; also needs FLAG_ROUTE104_SKEPTIC_TURNED, gate unset FLAG_MOSSDEEP_WREN_GAVE_CHARM / FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN; the Fortree consequence is on v36-empty-peg)",
+  "register": "fight",
+  "shape": "object",
+  "map": "MossdeepCity",
+  "stem": "Charm",
+  "hypothesis": "A player who taught WREN to believe should feel a cold drop on the Mossdeep clifftop when they recognise the doll's Fortree pose, before any text box. Winning should then feel hollow, not triumphant. Success looks like the player stopping to watch the grunt's slow exit. Failure looks like either \"grab the win and move on\" or reading WREN as a villain; \"That peg stays empty now.\" guards against the second.",
+  "seeFirst": "On the clifftop below the GAME CORNER, a LOTAD DOLL faces the sea beside an Aqua grunt, and WREN stands next to him, watching.",
+  "missPath": "No doll, no grunt, no WREN on the clifftop; A on 36,26 shows nothing.",
+  "d1Check": "Mossdeep is not Dewford/Route 106/Granite Cave and nothing here references page 3 or GLIGAR_HOENN.",
+  "namesCause": false,
+  "requires": [
+    {
+      "flag": "FLAG_ROUTE104_SKEPTIC_TURNED"
+    },
+    {
+      "trainer": "TRAINER_FORTREE_CHARM_KEEPER"
+    },
+    {
+      "flag": "FLAG_BADGE07_GET"
+    }
+  ],
+  "endsWhen": [
+    {
+      "flag": "FLAG_MOSSDEEP_WREN_GAVE_CHARM"
+    },
+    {
+      "flag": "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN"
+    }
+  ],
+  "objects": [
+    {
+      "localId": "LOCALID_MOSSDEEP_CHARM_DOLL",
+      "gfx": "OBJ_EVENT_GFX_LOTAD_DOLL",
+      "x": 34,
+      "y": 26,
+      "movement": "MOVEMENT_TYPE_FACE_DOWN",
+      "hideFlag": "FLAG_TEMP_1"
+    },
+    {
+      "localId": "LOCALID_MOSSDEEP_CHARM_GRUNT",
+      "gfx": "OBJ_EVENT_GFX_AQUA_MEMBER_M",
+      "x": 35,
+      "y": 26,
+      "movement": "MOVEMENT_TYPE_FACE_DOWN",
+      "script": "MossdeepCity_EventScript_CharmGrunt",
+      "hideFlag": "FLAG_TEMP_2"
+    },
+    {
+      "localId": "LOCALID_MOSSDEEP_WREN",
+      "gfx": "OBJ_EVENT_GFX_PICNICKER",
+      "x": 36,
+      "y": 26,
+      "movement": "MOVEMENT_TYPE_FACE_LEFT",
+      "script": "MossdeepCity_EventScript_CharmGrunt",
+      "hideFlag": "FLAG_TEMP_3"
+    }
+  ],
+  "talkScripts": [
+    "MossdeepCity_EventScript_CharmGrunt"
+  ],
+  "texts": {
+    "MossdeepCity_Text_CharmWrenAsked": "They asked for a storm charm.",
+    "MossdeepCity_Text_CharmWrenGave": "I gave them one.",
+    "MossdeepCity_Text_CharmGruntIntro": "Your friend made a fair trade.\nGo bother someone else.",
+    "MossdeepCity_Text_CharmGruntDefeat": "It was given, not won.\nI don't owe you a thing.",
+    "MossdeepCity_Text_CharmWrenMine": "It was mine to give."
+  },
+  "spawn": {
+    "x": 36,
+    "y": 25,
+    "facing": "down"
+  },
+  "playtestPrefix": "mossdeep-wren-scaffold",
+  "skeletonFlags": [
+    "FLAG_SYS_POKEMON_GET",
+    "FLAG_SYS_POKEDEX_GET",
+    "FLAG_BADGE01_GET",
+    "FLAG_BADGE02_GET",
+    "FLAG_BADGE03_GET",
+    "FLAG_BADGE04_GET",
+    "FLAG_BADGE05_GET",
+    "FLAG_BADGE06_GET",
+    "FLAG_BADGE07_GET"
+  ],
+  "skeletonVars": {
+    "VAR_MOSSDEEP_CITY_STATE": 2
+  },
+  "skeletonDefeatedTrainers": [
+    "TRAINER_FORTREE_CHARM_KEEPER"
+  ],
+  "skeletonParty": [
+    {
+      "species": "SPECIES_WHISCASH",
+      "level": 40,
+      "moves": [
+        "MOVE_SURF",
+        "MOVE_ROCK_TOMB",
+        "MOVE_AMNESIA",
+        "MOVE_REST"
+      ],
+      "hpPercent": 50
+    },
+    {
+      "species": "SPECIES_SHELGON",
+      "level": 41,
+      "moves": [
+        "MOVE_BITE",
+        "MOVE_DRAGON_BREATH",
+        "MOVE_HEADBUTT",
+        "MOVE_PROTECT"
+      ],
+      "hpPercent": 50
+    },
+    {
+      "species": "SPECIES_LINOONE",
+      "level": 40,
+      "moves": [
+        "MOVE_FACADE",
+        "MOVE_SHADOW_BALL",
+        "MOVE_HEADBUTT",
+        "MOVE_FURY_SWIPES"
+      ],
+      "hpPercent": 50
+    }
+  ],
+  "beatsRow": {
+    "object": "LOCALID_MOSSDEEP_CHARM_DOLL",
+    "trainer": "TRAINER_MOSSDEEP_CHARM_GRUNT",
+    "gate": {
+      "flag": "FLAG_BADGE07_GET",
+      "trainer": "TRAINER_FORTREE_CHARM_KEEPER"
+    },
+    "tiles": [
+      [
+        36,
+        25,
+        "down"
+      ],
+      [
+        37,
+        26,
+        "left"
+      ],
+      [
+        35,
+        25,
+        "down"
+      ]
+    ],
+    "labels": [
+      "MossdeepCity_EventScript_CharmBeatSetup",
+      "MossdeepCity_EventScript_CharmGrunt"
+    ],
+    "playtests": [
+      "mossdeep-wren-gave-charm",
+      "mossdeep-wren-seen-from-walk",
+      "mossdeep-wren-ungated",
+      "mossdeep-wren-after-storm"
+    ],
+    "speaker": "stranger"
+  }
+}
