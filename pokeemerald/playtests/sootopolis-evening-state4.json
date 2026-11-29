@@ -1,0 +1,104 @@
+{
+  "name": "sootopolis-evening-state4",
+  "checks": "C406 v3.15 E5: state 4 (back from Sky Pillar, Rayquaza not yet down) with FLAG_LEGENDARIES_IN_SOOTOPOLIS set: OnTransition stops early in SetExitCaveOfOriginObjPos (`end`), yet the old man and AZUMARILL still stand at 18,33 / 17,33, because the Setup call is on the first line (R-EXIT).",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY",
+    "x": 20,
+    "y": 37,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_LEGENDARIES_IN_SOOTOPOLIS",
+      "FLAG_STEVEN_GUIDES_TO_CAVE_OF_ORIGIN"
+    ],
+    "vars": {
+      "VAR_SOOTOPOLIS_CITY_STATE": 4
+    },
+    "clearFlags": [
+      "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WHISCASH",
+        "level": 42,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_EARTHQUAKE",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "x": 18,
+        "y": 33,
+        "facing": "left"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "x": 17,
+        "y": 33,
+        "facing": "right"
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_SOOTOPOLIS_CITY",
+        "x": 19,
+        "y": 34
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "x": 18,
+        "y": 33,
+        "facing": "left"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "x": 17,
+        "y": 33,
+        "facing": "right"
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": "Same as every evening."
+    }
+  ]
+}

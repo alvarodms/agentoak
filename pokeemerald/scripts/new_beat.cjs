@@ -7,9 +7,10 @@
 // shipped discovery beat needs except the scene itself:
 //   map.json          the beat's object_events, appended as text (2-space format,
 //                     elevation read from map.bin, never from the config);
-//   scripts.inc       `call <Setup>` just before OnTransition's `end`, the
-//                     Setup/Hide gate block (after an `@ new_beat:<id>` marker),
-//                     and TODO stubs for talk scripts and texts that are absent;
+//   scripts.inc       `call <Setup>` in OnTransition (just before its `end`, or
+//                     as its first line under rule R-EXIT below), the Setup/Hide
+//                     gate block (after an `@ new_beat:<id>` marker), and TODO
+//                     stubs for talk scripts and texts that are absent;
 //   beats.json        the derived row, appended as the last element;
 //   <out>/playtests/  three failing TODO playtest skeletons (after, ungated, ended),
 //                     never written into the live playtests/.
@@ -17,6 +18,15 @@
 // same label, local_id or row id with DIFFERENT content refuses ("conflict, not
 // stacking"), so a second run changes nothing. Every file edit is a pure
 // text -> text transform; only main() and the selftest touch the disk.
+//
+// R-EXIT (C406): an OnTransition that can stop before its final `end` would skip
+// a call placed there. exitHazard() reports a path when the body holds (a) any
+// goto / goto_if_* (the Route 128 shape), or (b) a call / call_if_* whose target
+// can reach `end` (following the target's goto/goto_if/call/fall-through edges
+// from check_beats walkLabels, depth <= 8; Sootopolis: call_if_eq
+// SetExitCaveOfOriginObjPos -> end in state 4). Then the call goes on the
+// label's first line. An existing call anywhere in the body is a SKIP, unless it
+// sits below the hazard line (conflict).
 //
 // Config (all keys required unless marked optional):
 //   id            beats.json row id
@@ -40,6 +50,12 @@
 //                 pass check_object_tiles tileProblems (collision 0, no warp/water/
 //                 ledge behaviour) and hold no other object, warp or scripted
 //                 destination; script must be in scripts.inc or talkScripts
+//   layouts       optional [LAYOUT_*]: other layouts the map switches to at runtime
+//                 (setmaplayoutindex, e.g. LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE).
+//                 Every object tile must pass tileProblems in each of them too, at
+//                 the same elevation as in the map's own layout (refused otherwise,
+//                 and for an unknown id); map.json elevation still comes from the
+//                 map's own layout
 //   talkScripts   labels; a stub is emitted only when the label is absent
 //   sound         {"se": "SE_X", "delay": n}, shape sound only
 //   texts         optional {"<Label>": "line1\nline2"}: the .string payload without
@@ -84,7 +100,7 @@ const { spawnSync } = require('child_process');
 
 const tiles = require('./check_object_tiles.cjs');
 const { REGISTERS, validateRows } = require('./lib/beats.cjs');
-const { crossCheck } = require('./check_beats.cjs');
+const { crossCheck, walkLabels } = require('./check_beats.cjs');
 const { measure, MAX_WIDTH } = require('./check_text_width.cjs');
 
 const ROOT = path.join(__dirname, '..');
@@ -105,7 +121,7 @@ const ROW_ORDER = ['id', 'arc', 'register', 'map', 'object', 'trainer', 'gate', 
 const ROW_DERIVED = ['id', 'arc', 'register', 'map', 'hideFlag', 'seeFirst'];
 const ROW_FROM_CONFIG = ROW_ORDER.filter((k) => !ROW_DERIVED.includes(k));
 const OBJECT_KEYS = ['localId', 'gfx', 'x', 'y', 'movement', 'script', 'hideFlag'];
-const CONFIG_KEYS = [...REQUIRED_FIELDS, 'namesCause', 'requires', 'endsWhen', 'objects', 'talkScripts', 'sound', 'texts',
+const CONFIG_KEYS = [...REQUIRED_FIELDS, 'namesCause', 'requires', 'endsWhen', 'objects', 'layouts', 'talkScripts', 'sound', 'texts',
   'spawn', 'playtestPrefix', 'skeletonFlags', 'skeletonVars', 'skeletonParty', 'skeletonDefeatedTrainers', 'beatsRow', '_cite'];
 // v3.6 forbidden-names rule for new beat text.
 const FORBIDDEN_TEXT = /\{PLAYER\}|\b(player|birch|notebook|ink)\b/i;
@@ -211,6 +227,10 @@ function lintConfig(cfg) {
     if (seenTiles.has(`${o.x},${o.y}`)) out.push(`object ${who}: tile ${o.x},${o.y} repeats in the config`);
     seenTiles.add(`${o.x},${o.y}`);
   }
+
+  if (cfg.layouts !== undefined && !(Array.isArray(cfg.layouts) && cfg.layouts.every((l) => typeof l === 'string')))
+    out.push('layouts must be an array of LAYOUT_* ids');
+  for (const l of Array.isArray(cfg.layouts) ? cfg.layouts : []) if (!e.layouts[l]) out.push(`layouts: ${l} is not in data/layouts/layouts.json`);
 
   if (cfg.talkScripts !== undefined && !(Array.isArray(cfg.talkScripts) && cfg.talkScripts.every((s) => /^\w+$/.test(s))))
     out.push('talkScripts must be an array of labels');
@@ -405,6 +425,38 @@ function removeElement(text, open, index) {
   return text.slice(0, open + 1) + text.slice(close);
 }
 
+// Moves element `from` to index `to` (an index in the array without it), keeping its
+// text as is. For 2-space JSON arrays whose elements sit one per line run.
+function moveElement(text, open, from, to) {
+  if (from === to) return text;
+  const { spans } = arraySpans(text, open);
+  const elem = text.slice(spans[from].start, spans[from].end);
+  const indent = text.slice(text.lastIndexOf('\n', spans[from].start) + 1, spans[from].start);
+  const rest = removeElement(text, open, from);
+  const after = arraySpans(rest, open).spans;
+  if (to >= after.length) {
+    const last = after[after.length - 1];
+    return `${rest.slice(0, last.end)},\n${indent}${elem}${rest.slice(last.end)}`;
+  }
+  return `${rest.slice(0, after[to].start)}${elem},\n${indent}${rest.slice(after[to].start)}`;
+}
+
+// Puts the beat's regenerated objects and row back at their live indices (new_beat
+// appends; a later beat on the same map or in beats.json sits after them in live).
+function restorePositions(cfg, live, regen) {
+  const out = { ...regen };
+  const mapRel = mapJsonRel(cfg.map);
+  const liveObjs = JSON.parse(live[mapRel]).object_events || [];
+  const ids = cfg.objects.map((o) => o.localId).sort((a, b) => liveObjs.findIndex((x) => x.local_id === a) - liveObjs.findIndex((x) => x.local_id === b));
+  for (const id of ids) {
+    const from = (JSON.parse(out[mapRel]).object_events || []).findIndex((x) => x.local_id === id);
+    out[mapRel] = moveElement(out[mapRel], objectEventsOpen(out[mapRel]), from, liveObjs.findIndex((x) => x.local_id === id));
+  }
+  const from = JSON.parse(out[BEATS_REL]).findIndex((r) => r.id === cfg.id);
+  out[BEATS_REL] = moveElement(out[BEATS_REL], beatsOpen(out[BEATS_REL]), from, JSON.parse(live[BEATS_REL]).findIndex((r) => r.id === cfg.id));
+  return out;
+}
+
 function objectEventsOpen(mapText) {
   const m = /"object_events"\s*:\s*\[/.exec(mapText);
   if (!m) throw new Refusal(['map.json has no "object_events" array']);
@@ -433,6 +485,43 @@ function onTransition(lines) {
     if (stripComment(lines[i]).trim() === 'end') return { label: ref[1], start, endLine: i };
   }
   return { error: `OnTransition ${ref[1]} has no \`end\` before the next label; add the call by hand` };
+}
+
+const EXIT_DEPTH = 8;
+const branch = (line) => {
+  const m = /^(goto|call)(_if_\w+)?\s+(.*)$/.exec(stripComment(line).trim());
+  if (!m) return null;
+  const args = m[3].split(',').map((a) => a.trim()).filter(Boolean);
+  return { cmd: m[1] + (m[2] || ''), kind: m[1], target: args[args.length - 1] };
+};
+
+// Rule R-EXIT. Returns { path, line } when ot's body can stop before its final
+// `end` (line: index of the first such body line), else null. Pure.
+function exitHazard(lines, ot) {
+  let walk = null;
+  // DFS over walkLabels edges from label; returns the rest of the path to `end` or null.
+  const toEnd = (label, depth, seen) => {
+    if (seen.has(label)) return null;
+    seen.add(label);
+    if (walk.stops.get(label) === 'end') return 'end';
+    if (depth >= EXIT_DEPTH) return null;
+    for (const [from, to, cmd] of walk.edges) {
+      if (from !== label) continue;
+      const rest = toEnd(to, depth + 1, seen);
+      if (rest) return `${cmd} ${to} -> ${rest}`;
+    }
+    return null;
+  };
+  for (let i = ot.start + 1; i < ot.endLine; i++) {
+    const b = branch(lines[i]);
+    if (!b) continue;
+    if (b.kind === 'goto') return { path: `${ot.label} -> ${b.cmd} ${b.target}`, line: i };
+    walk = walkLabels(lines.join('\n'), [b.target]);
+    if (walk.missing.length) continue; // defined outside this map (Common_EventScript_*): not followed
+    const rest = toEnd(b.target, 1, new Set());
+    if (rest) return { path: `${ot.label} -> ${b.cmd} ${b.target} -> ${rest}`, line: i };
+  }
+  return null;
 }
 
 // The existing Setup..Hide `return` lines, or null when the Setup label is absent.
@@ -482,6 +571,14 @@ function planBeat(cfg, texts) {
   for (const o of cfg.objects) {
     const tile = tiles.tileAt(layout, e.tilesetToBin, o.x, o.y);
     const problems = tile.error ? [tile.error] : tiles.tileProblems(tile, tile.elevation, e.behaviorNames);
+    if (!tile.error)
+      for (const id of cfg.layouts || []) {
+        if (!e.layouts[id]) continue; // lintConfig refuses unknown ids
+        const t = tiles.tileAt(e.layouts[id], e.tilesetToBin, o.x, o.y);
+        for (const p of t.error ? [t.error] : tiles.tileProblems(t, tile.elevation, e.behaviorNames)) problems.push(`in ${id}: ${p}`);
+        if (!t.error && t.elevation !== tile.elevation)
+          problems.push(`elevation differs between layouts (${map.layout} e${tile.elevation}, ${id} e${t.elevation})`);
+      }
     if (problems.length) {
       for (const p of problems) reasons.push(`object ${o.localId}: tile ${cfg.map} ${o.x},${o.y} refused: ${p}`);
       continue;
@@ -513,11 +610,20 @@ function planBeat(cfg, texts) {
   const ot = onTransition(lines);
   const setupLines = genSetupLines(cfg);
   if (ot.error) reasons.push(ot.error);
-  else if (lines.slice(ot.start + 1, ot.endLine).some((l) => stripComment(l).trim() === `call ${setupLabel(cfg)}`))
-    results.push({ status: 'SKIP', file: incRel, what: `call ${setupLabel(cfg)} in ${ot.label} (already present)` });
   else {
-    lines.splice(ot.endLine, 0, `\tcall ${setupLabel(cfg)}`);
-    results.push({ status: 'ADDED', file: incRel, what: `call ${setupLabel(cfg)} before ${ot.label}'s end` });
+    const hazard = exitHazard(lines, ot);
+    let at = -1;
+    for (let i = ot.start + 1; i < ot.endLine && at < 0; i++) if (stripComment(lines[i]).trim() === `call ${setupLabel(cfg)}`) at = i;
+    if (at >= 0 && hazard && at > hazard.line)
+      reasons.push(`conflict, not stacking: call ${setupLabel(cfg)} in ${ot.label} sits below a line that can end the script; move it to the top (R-EXIT: ${hazard.path})`);
+    else if (at >= 0) results.push({ status: 'SKIP', file: incRel, what: `call ${setupLabel(cfg)} in ${ot.label} (already present)` });
+    else if (hazard) {
+      lines.splice(ot.start + 1, 0, `\tcall ${setupLabel(cfg)}`);
+      results.push({ status: 'ADDED', file: incRel, what: `call ${setupLabel(cfg)} at the top of ${ot.label} (R-EXIT: ${hazard.path})` });
+    } else {
+      lines.splice(ot.endLine, 0, `\tcall ${setupLabel(cfg)}`);
+      results.push({ status: 'ADDED', file: incRel, what: `call ${setupLabel(cfg)} before ${ot.label}'s end` });
+    }
   }
 
   // scripts.inc: Setup/Hide block and stubs, appended at the end
@@ -710,15 +816,21 @@ function parity(cfg) {
     const regen = readTree(dir, rels);
     const mapRel = mapJsonRel(cfg.map);
     const incRel = scriptsRel(cfg.map);
-    if (regen[mapRel] !== live[mapRel]) return fail(`${mapRel} differs from live:\n${diffLines(mapRel, live[mapRel], regen[mapRel])}`);
-    if (regen[BEATS_REL] !== live[BEATS_REL]) return fail(`${BEATS_REL} differs from live:\n${diffLines(BEATS_REL, live[BEATS_REL], regen[BEATS_REL])}`);
+    const placed = restorePositions(cfg, live, regen);
+    const moved = rels.filter((rel) => placed[rel] !== regen[rel]);
+    if (moved.length) lines.push(`new_beat parity: ${moved.join(', ')}: regenerated elements moved back to their live index before the byte compare (a later beat follows them)`);
+    if (placed[mapRel] !== live[mapRel]) return fail(`${mapRel} differs from live:\n${diffLines(mapRel, live[mapRel], placed[mapRel])}`);
+    if (placed[BEATS_REL] !== live[BEATS_REL]) return fail(`${BEATS_REL} differs from live:\n${diffLines(BEATS_REL, live[BEATS_REL], placed[BEATS_REL])}`);
     const liveBlock = existingSetup(live[incRel].split('\n'), cfg);
     const regenLines = regen[incRel].split('\n');
     const regenBlock = existingSetup(regenLines, cfg);
     if (!regenBlock || regenBlock.join('\n') !== liveBlock.join('\n'))
       return fail(`Setup/Hide differs from live:\n${diffLines(incRel, liveBlock.join('\n'), (regenBlock || []).join('\n'))}`);
     const ot = onTransition(regenLines);
-    if (ot.error || regenLines[ot.endLine - 1] !== `\tcall ${setupLabel(cfg)}`) return fail(`call ${setupLabel(cfg)} is not immediately before ${ot.label || 'OnTransition'}'s end`);
+    if (ot.error) return fail(ot.error);
+    const hazard = exitHazard(regenLines, ot);
+    if (hazard && regenLines[ot.start + 1] !== `\tcall ${setupLabel(cfg)}`) return fail(`call ${setupLabel(cfg)} is not at the top of ${ot.label} (R-EXIT: ${hazard.path})`);
+    if (!hazard && regenLines[ot.endLine - 1] !== `\tcall ${setupLabel(cfg)}`) return fail(`call ${setupLabel(cfg)} is not immediately before ${ot.label}'s end`);
     const liveAt = findLabel(live[incRel].split('\n'), setupLabel(cfg)) + 1;
     const regenAt = findLabel(regenLines, setupLabel(cfg)) + 1;
     lines.push(`new_beat parity: Setup/Hide at ${incRel}:${regenAt} (appended after an @ new_beat marker) vs live :${liveAt}; position is not compared`);
@@ -821,6 +933,56 @@ function selftest() {
     const gfx = clone(v314);
     gfx.objects[1].gfx = 'OBJ_EVENT_GFX_AQUA_MEMBER_F';
     plant('GRUNT gfx changed over the live GRUNT', gfx, /^conflict, not stacking: object LOCALID_MOSSDEEP_CHARM_GRUNT/);
+    const nope = clone(v314);
+    nope.layouts = ['LAYOUT_NOPE'];
+    plant('layouts LAYOUT_NOPE', nope, /^layouts: LAYOUT_NOPE is not in data\/layouts\/layouts\.json$/);
+    // No live map has a tile that only one of its layouts blocks (Sootopolis's two differ in water
+    // type only), so these list a real layout of another map over the v3.14 tiles.
+    const seed = stripBeat(v314, readTree(ROOT, touchedFiles(v314))).texts;
+    const wallIn = clone(v314);
+    wallIn.layouts = ['LAYOUT_ROUTE104'];
+    plant('DOLL 34,26 is a wall in a listed layout', wallIn, /DOLL: tile MossdeepCity 34,26 refused: in LAYOUT_ROUTE104: collision 1/, { seed });
+    const elevIn = clone(v314);
+    elevIn.layouts = ['LAYOUT_LILYCOVE_CITY'];
+    plant('DOLL 34,26 elevation 3 in a listed layout', elevIn, /DOLL: tile MossdeepCity 34,26 refused: elevation differs between layouts \(LAYOUT_MOSSDEEP_CITY e5, LAYOUT_LILYCOVE_CITY e3\)/, { seed });
+
+    // R-EXIT plants on a stripped v3.14 tree whose OnTransition can end early.
+    const incRel = scriptsRel(v314.map);
+    const call = `\tcall ${setupLabel(v314)}`;
+    const exitPlant = (label, otLine, extra, want) => {
+      const texts = { ...seed };
+      const lines = texts[incRel].split('\n');
+      const ot = onTransition(lines);
+      lines.splice(ot.endLine, 0, otLine);
+      texts[incRel] = `${lines.join('\n')}\n${extra}\n`;
+      const res = planBeat(v314, texts);
+      const outLines = res.files[incRel].split('\n');
+      const top = outLines[onTransition(outLines).start + 1];
+      const added = res.results.find((r) => r.what.startsWith(call.trim()));
+      if (top !== call || !added || added.status !== 'ADDED' || !want.test(added.what)) fail(`R-EXIT plant (${label}): call not at the top: first line ${JSON.stringify(top)}, ${added && added.what}`);
+      const again = planBeat(v314, res.files);
+      if (again.results.some((r) => r.status !== 'SKIP')) fail(`R-EXIT plant (${label}): rerun is not all SKIP`);
+      const below = { ...texts, [incRel]: texts[incRel].replace(otLine, `${otLine}\n${call}`) };
+      try {
+        planBeat(v314, below);
+        fail(`R-EXIT plant (${label}): a call below the hazard line was accepted`);
+      } catch (err) {
+        if (!(err instanceof Refusal) || !err.reasons.some((r) => /sits below a line that can end the script/.test(r))) throw err;
+      }
+      console.log(`new_beat: R-EXIT plant (${label}) detected: ${added.what}; rerun SKIP; a call below it refused`);
+    };
+    exitPlant('call_if_eq a subroutine that ends',
+      '\tcall_if_eq VAR_TEMP_1, 1, MossdeepCity_EventScript_SelftestExit',
+      'MossdeepCity_EventScript_SelftestExit::\n\tsetvar VAR_TEMP_2, 1\n\tend',
+      /R-EXIT: MossdeepCity_OnTransition -> call_if_eq MossdeepCity_EventScript_SelftestExit -> end\)$/);
+    exitPlant('goto_if_set a label that ends',
+      '\tgoto_if_set FLAG_TEMP_5, MossdeepCity_EventScript_SelftestSkip',
+      'MossdeepCity_EventScript_SelftestSkip::\n\tend',
+      /R-EXIT: MossdeepCity_OnTransition -> goto_if_set MossdeepCity_EventScript_SelftestSkip\)$/);
+    exitPlant('call a subroutine whose goto_if target ends',
+      '\tcall MossdeepCity_EventScript_SelftestDeep',
+      'MossdeepCity_EventScript_SelftestDeep::\n\tgoto_if_set FLAG_TEMP_5, MossdeepCity_EventScript_SelftestDeepEnd\n\treturn\n\nMossdeepCity_EventScript_SelftestDeepEnd::\n\tend',
+      /-> call MossdeepCity_EventScript_SelftestDeep -> goto_if_set MossdeepCity_EventScript_SelftestDeepEnd -> end\)$/);
 
     // Sound-shape fixture on a temp copy: stub shape, skeleton screenshot order, rerun no-op.
     const sound = loadConfig(path.join(CONFIGS_DIR, 'selftest-sound.json'));
@@ -859,7 +1021,7 @@ function selftest() {
   const p = parity(v314);
   for (const l of p.lines) console.log(l);
   if (!p.ok) fail('v3.14 parity');
-  console.log(`new_beat: selftest ok (${n} plants refused, sound fixture, parity)`);
+  console.log(`new_beat: selftest ok (${n} plants refused, 3 R-EXIT plants, sound fixture, parity)`);
 }
 
 // ---- main -----------------------------------------------------------------------
@@ -931,6 +1093,6 @@ function main() {
   for (const s of plan.skeletons) console.log(`WROTE ${path.join(outDir, 'playtests', `${s.name}.json`)} (failing ${TODO} skeleton)`);
 }
 
-module.exports = { lintConfig, planBeat, stripBeat, parity, lintTodos, genSetupLines, genSkeletons, genRow, parseGates, appendElement, removeElement, arraySpans };
+module.exports = { lintConfig, planBeat, exitHazard, onTransition, stripBeat, parity, lintTodos, genSetupLines, genSkeletons, genRow, parseGates, appendElement, removeElement, arraySpans };
 
 if (require.main === module) main();

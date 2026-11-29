@@ -1,0 +1,92 @@
+{
+  "name": "sootopolis-evening-state4-gate",
+  "checks": "C406 v3.15 E5: state 4 with FLAG_LEGENDARIES_IN_SOOTOPOLIS unset (artificial): both objects are absent. Vanilla OnTransition ends in SetExitCaveOfOriginObjPos in this state, so a Setup call placed before the final `end` would never run and FLAG_TEMP_1/2 would stay clear; this proves the top-placed call gates.",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY",
+    "x": 20,
+    "y": 37,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_STEVEN_GUIDES_TO_CAVE_OF_ORIGIN"
+    ],
+    "vars": {
+      "VAR_SOOTOPOLIS_CITY_STATE": 4
+    },
+    "clearFlags": [
+      "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WHISCASH",
+        "level": 42,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_EARTHQUAKE",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "absent": true
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_SOOTOPOLIS_CITY",
+        "x": 19,
+        "y": 34
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "absent": true
+      }
+    }
+  ]
+}

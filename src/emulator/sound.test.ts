@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findSoundStart, sePlayerActive, type SePlayerSample } from "./sound.js";
+import { cryId, findCryStart, findSoundStart, sePlayerActive, type CryPlayerSample, type SePlayerSample } from "./sound.js";
 import { messageBoxes, parsePlaytest } from "./playtest.js";
 
 const SKETCH = 0x086f0000;
@@ -66,5 +66,47 @@ describe("sound steps", () => {
 
   it("keeps the sound marker out of message box counts", () => {
     expect(messageBoxes(["[sound: SE_M_SKETCH started at +31 frames on gMPlayInfo_SE1]"])).toEqual([]);
+  });
+});
+
+describe("cries", () => {
+  const AZUMARILL = 0x086c30a8 + 183 * 12;
+  const REVERSE = 0x086c435c + 183 * 12;
+  const MARILL = 0x086c30a8 + 182 * 12;
+  const idleCry: CryPlayerSample = { tone: 0, status: 0 };
+
+  it("sees a cry's tone appear on a cry player, plain or reversed", () => {
+    expect(findCryStart([idleCry, idleCry], [idleCry, { tone: AZUMARILL, status: 0x3 }], [AZUMARILL, REVERSE])).toBe(1);
+    expect(findCryStart([idleCry, idleCry], [{ tone: REVERSE, status: 0x3 }, idleCry], [AZUMARILL, REVERSE])).toBe(0);
+  });
+
+  it("counts a cry that already finished (waitmoncry ran inside the talk)", () => {
+    expect(findCryStart([idleCry, idleCry], [{ tone: AZUMARILL, status: 0x80000000 }, idleCry], [AZUMARILL, REVERSE])).toBe(0);
+  });
+
+  it("ignores another species and a cry that keeps playing", () => {
+    expect(findCryStart([idleCry, idleCry], [{ tone: MARILL, status: 0x3 }, idleCry], [AZUMARILL, REVERSE])).toBe(-1);
+    const on = { tone: AZUMARILL, status: 0x3 };
+    expect(findCryStart([on, idleCry], [on, idleCry], [AZUMARILL, REVERSE])).toBe(-1);
+  });
+
+  it("maps species to cry ids like SpeciesToCryId(species - 1)", () => {
+    const ids = { celebi: 251, treecko: 277, unown: 201 };
+    expect(cryId(184, ids)).toEqual({ id: 183 }); // AZUMARILL
+    expect(cryId(252, ids)).toEqual({ id: 200 }); // OLD_UNOWN_B: the Unown cry
+    expect(cryId(277, ids)).toEqual({ hoennIndex: 0 }); // TREECKO
+  });
+
+  it("parses expectCry and rejects a species that is not a constant", () => {
+    const scenario = { map: "MAP_ROUTE102", x: 1, y: 1 };
+    const t = parsePlaytest({ name: "c", checks: "x", scenario, steps: [{ expectCry: { species: "SPECIES_AZUMARILL" } }] });
+    expect(t.steps).toEqual([{ expectCry: { species: "SPECIES_AZUMARILL" } }]);
+    expect(() => parsePlaytest({ name: "c", checks: "x", scenario, steps: [{ expectCry: { species: "azumarill" } }] })).toThrow();
+  });
+
+  it("keeps the cry marker out of message box counts", () => {
+    expect(messageBoxes(["Same as every evening.", "[cry: SPECIES_AZUMARILL started before this step (since the last cry check) on gPokemonCryMusicPlayers[0]]"])).toEqual([
+      "Same as every evening.",
+    ]);
   });
 });

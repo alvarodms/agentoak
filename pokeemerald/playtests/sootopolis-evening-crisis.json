@@ -1,0 +1,149 @@
+{
+  "name": "sootopolis-evening-crisis",
+  "checks": "C406 v3.15 E1/E2/E6: state 2, FLAG_LEGENDARIES_IN_SOOTOPOLIS set. Seen from 20,37 (where the player lands to meet Steven) before any box: the old man at 18,33 faces left, his back to the lake, with his AZUMARILL at 17,33 facing him. On 19,33 facing left, A gives exactly one box, \"Same as every evening. / Hold still, now.\", then the AZUMARILL cry; he never turns.",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY",
+    "x": 20,
+    "y": 37,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_LEGENDARIES_IN_SOOTOPOLIS"
+    ],
+    "vars": {
+      "VAR_SOOTOPOLIS_CITY_STATE": 2
+    },
+    "clearFlags": [
+      "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_GROUDON",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_KYOGRE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WHISCASH",
+        "level": 42,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_EARTHQUAKE",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 20,
+        "y": 37
+      }
+    },
+    {
+      "comment": "the map-name popup covers row 33 for its first seconds; a player who surfs to 20,37 never sees it there"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "sootopolis-evening-before-box-1"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "x": 18,
+        "y": 33,
+        "facing": "left"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "x": 17,
+        "y": 33,
+        "facing": "right"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_STEVEN",
+        "x": 20,
+        "y": 36
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_SOOTOPOLIS_CITY",
+        "x": 19,
+        "y": 34
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "x": 18,
+        "y": 33,
+        "facing": "left"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "x": 17,
+        "y": 33,
+        "facing": "right"
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": "Same as every evening.\nHold still, now."
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_AZUMARILL"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "x": 18,
+        "y": 33,
+        "facing": "left"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "x": 17,
+        "y": 33,
+        "facing": "right"
+      }
+    },
+    {
+      "screenshot": "sootopolis-evening-after-box"
+    }
+  ]
+}

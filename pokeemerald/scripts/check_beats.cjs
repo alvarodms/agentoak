@@ -108,9 +108,13 @@ const LABEL_RE = /^(\w+)::?$/;
 // with check_beat_visibility (reaches/labelBody) and check_playtest.
 //
 // Pure. scriptsIncText: one map's scripts.inc; startLabels: labels to start from.
-// Returns { textLabels: Set, edges: [[from, to]], missing: [label], problems: [string] }.
+// Returns { textLabels: Set, edges: [[from, to, cmd]], stops: Map(label -> cmd),
+// missing: [label], problems: [string] }.
 // A label's body runs to `end`/`return`/an unconditional `goto`; falling into the
-// next label counts as an edge to it. Only labels defined in this text are followed.
+// next label counts as an edge to it (cmd 'fall-through'). stops holds the command
+// that ended each walked body ('fall-through', or 'eof' when nothing did). Only
+// labels defined in this text are followed. new_beat's R-EXIT rule (exitHazard)
+// reads edges + stops to find a called subroutine that can `end` its caller.
 function walkLabels(scriptsIncText, startLabels) {
   const lines = scriptsIncText.split('\n').map((l) => stripComment(l).trim());
   const index = new Map();
@@ -120,6 +124,7 @@ function walkLabels(scriptsIncText, startLabels) {
   });
   const textLabels = new Set();
   const edges = [];
+  const stops = new Map();
   const missing = [];
   const problems = [];
   const seen = new Set();
@@ -132,16 +137,18 @@ function walkLabels(scriptsIncText, startLabels) {
     const label = queue.shift();
     if (seen.has(label)) continue;
     seen.add(label);
-    const follow = (to) => {
-      edges.push([label, to]);
+    const follow = (to, cmd) => {
+      edges.push([label, to, cmd]);
       if (index.has(to) && !seen.has(to)) queue.push(to);
     };
+    stops.set(label, 'eof');
     for (let i = index.get(label) + 1; i < lines.length; i++) {
       const line = lines[i];
       if (!line) continue;
       const lm = LABEL_RE.exec(line);
       if (lm) {
-        follow(lm[1]); // fall-through
+        follow(lm[1], 'fall-through');
+        stops.set(label, 'fall-through');
         break;
       }
       const m = /^(\S+)\s*(.*)$/.exec(line);
@@ -150,20 +157,23 @@ function walkLabels(scriptsIncText, startLabels) {
       const pos = ARG_POSITION[cmd];
       if (pos) {
         for (const p of pos.text || []) if (args[p - 1]) textLabels.add(args[p - 1]);
-        for (const p of pos.script || []) if (args[p - 1] && index.has(args[p - 1])) follow(args[p - 1]);
+        for (const p of pos.script || []) if (args[p - 1] && index.has(args[p - 1])) follow(args[p - 1], cmd);
       } else if (/^trainerbattle/.test(cmd)) {
         problems.push(`${label}: ${cmd} is not in ARG_POSITION; add its text/script argument positions`);
       } else if (BRANCH.test(cmd)) {
         const target = args[args.length - 1];
-        if (target && index.has(target)) follow(target);
+        if (target && index.has(target)) follow(target, cmd);
       } else {
         const textArg = args.find((a) => /_Text_\w+$/.test(a));
         if (textArg) problems.push(`${label}: ${cmd} passes ${textArg} but is not in ARG_POSITION; add it`);
       }
-      if (TERMINATORS.has(cmd) || cmd === 'goto') break;
+      if (TERMINATORS.has(cmd) || cmd === 'goto') {
+        stops.set(label, cmd);
+        break;
+      }
     }
   }
-  return { textLabels, edges, missing, problems };
+  return { textLabels, edges, stops, missing, problems };
 }
 
 // The concatenated .string contents of `label` in `text`, or null if it is not defined there.

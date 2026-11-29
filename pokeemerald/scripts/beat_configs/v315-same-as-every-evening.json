@@ -1,0 +1,105 @@
+{
+  "_cite": "C406 spec+build, the first beat applied by new_beat.cjs. Tiles from the C406 decision procedure (memory/completed-work/v315-same-as-every-evening.md): all six listed candidates fail, the x11-18 y33-38 row scan's first pass is M=18,33 P=17,33. Hypothesis verbatim from the C406 Game Designer plan.",
+  "id": "v315-same-as-every-evening",
+  "arc": "v3.15 Same as every evening: during the Sootopolis crisis one resident brushes his AZUMARILL with his back to the legendaries (C406 spec+build)",
+  "register": "place",
+  "shape": "object",
+  "map": "SootopolisCity",
+  "stem": "Evening",
+  "hypothesis": "If, while the sky over Sootopolis is breaking, the player passes one resident calmly doing something ordinary and gets one box with no explanation, the dread gets heavier, because someone here has a life to lose. If the player reads it as comic relief or a hint, the beat failed.",
+  "seeFirst": "On the west shore the residents stand facing the lake and the fight; one old man stands with his back to it, brushing his AZUMARILL.",
+  "missPath": "Outside the crisis no old man and no AZUMARILL stand on the west shore; A on the interaction tile shows nothing.",
+  "d1Check": "Sootopolis is not Dewford/Route 106/Granite Cave/Lilycove and neither line references page 3 or GLIGAR_HOENN.",
+  "namesCause": false,
+  "requires": [
+    {
+      "flag": "FLAG_LEGENDARIES_IN_SOOTOPOLIS"
+    }
+  ],
+  "endsWhen": [],
+  "objects": [
+    {
+      "localId": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+      "gfx": "OBJ_EVENT_GFX_OLD_MAN",
+      "x": 18,
+      "y": 33,
+      "movement": "MOVEMENT_TYPE_WALK_SLOWLY_IN_PLACE_LEFT",
+      "script": "SootopolisCity_EventScript_EveningBrush",
+      "hideFlag": "FLAG_TEMP_1"
+    },
+    {
+      "localId": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+      "gfx": "OBJ_EVENT_GFX_AZUMARILL",
+      "x": 17,
+      "y": 33,
+      "movement": "MOVEMENT_TYPE_FACE_RIGHT",
+      "script": "SootopolisCity_EventScript_EveningBrush",
+      "hideFlag": "FLAG_TEMP_2"
+    }
+  ],
+  "layouts": [
+    "LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE"
+  ],
+  "talkScripts": [
+    "SootopolisCity_EventScript_EveningBrush"
+  ],
+  "texts": {
+    "SootopolisCity_Text_EveningBrush": "Same as every evening.\nHold still, now."
+  },
+  "spawn": {
+    "x": 20,
+    "y": 37,
+    "facing": "up"
+  },
+  "playtestPrefix": "sootopolis-evening",
+  "skeletonFlags": [
+    "FLAG_SYS_POKEMON_GET",
+    "FLAG_SYS_POKEDEX_GET",
+    "FLAG_BADGE01_GET",
+    "FLAG_BADGE02_GET",
+    "FLAG_BADGE03_GET",
+    "FLAG_BADGE04_GET",
+    "FLAG_BADGE05_GET",
+    "FLAG_BADGE06_GET",
+    "FLAG_BADGE07_GET",
+    "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN"
+  ],
+  "skeletonVars": {
+    "VAR_SOOTOPOLIS_CITY_STATE": 2
+  },
+  "beatsRow": {
+    "object": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+    "gate": {
+      "flag": "FLAG_LEGENDARIES_IN_SOOTOPOLIS"
+    },
+    "tiles": [
+      [
+        19,
+        33,
+        "left"
+      ],
+      [
+        18,
+        32,
+        "down"
+      ],
+      [
+        18,
+        34,
+        "up"
+      ]
+    ],
+    "labels": [
+      "SootopolisCity_EventScript_EveningBeatSetup",
+      "SootopolisCity_EventScript_EveningBrush"
+    ],
+    "playtests": [
+      "sootopolis-evening-crisis",
+      "sootopolis-evening-ungated",
+      "sootopolis-evening-after-sky",
+      "sootopolis-evening-state4",
+      "sootopolis-evening-state4-gate"
+    ],
+    "speaker": "stranger"
+  }
+}

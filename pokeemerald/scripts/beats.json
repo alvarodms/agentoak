@@ -928,5 +928,46 @@
     ],
     "speaker": "stranger",
     "seeFirst": "On the clifftop below the GAME CORNER, a LOTAD DOLL faces the sea beside an Aqua grunt, and WREN stands next to him, watching."
+  },
+  {
+    "id": "v315-same-as-every-evening",
+    "arc": "v3.15 Same as every evening: during the Sootopolis crisis one resident brushes his AZUMARILL with his back to the legendaries (C406 spec+build)",
+    "register": "place",
+    "map": "SootopolisCity",
+    "object": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+    "gate": {
+      "flag": "FLAG_LEGENDARIES_IN_SOOTOPOLIS"
+    },
+    "hideFlag": "FLAG_TEMP_1",
+    "tiles": [
+      [
+        19,
+        33,
+        "left"
+      ],
+      [
+        18,
+        32,
+        "down"
+      ],
+      [
+        18,
+        34,
+        "up"
+      ]
+    ],
+    "labels": [
+      "SootopolisCity_EventScript_EveningBeatSetup",
+      "SootopolisCity_EventScript_EveningBrush"
+    ],
+    "playtests": [
+      "sootopolis-evening-crisis",
+      "sootopolis-evening-ungated",
+      "sootopolis-evening-after-sky",
+      "sootopolis-evening-state4",
+      "sootopolis-evening-state4-gate"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "On the west shore the residents stand facing the lake and the fight; one old man stands with his back to it, brushing his AZUMARILL."
   }
 ]

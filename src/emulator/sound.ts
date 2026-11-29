@@ -59,3 +59,60 @@ export async function songHeaderAddress(s: EmulatorSession, song: string): Promi
   const id = s.constant(song);
   return s.readU32(s.symbols.address("gSongTable") + id * SONG_TABLE_ENTRY_SIZE);
 }
+
+/*
+ * Pokémon cries (expectCry). PlayCry_* (src/sound.c) plays no gSongTable song: SetPokemonCryTone
+ * (src/m4a.c) points gPokemonCrySongs[i].tone at the species' ToneData in gCryTable (12 bytes each) or,
+ * for the reversed modes, gCryTable_Reverse, and starts player gPokemonCryMusicPlayers[i] on it;
+ * MPlayStart copies that pointer into the player's `tone` (struct MusicPlayerInfo offset 0x30). So a cry
+ * is identified by the player's tone, not its header. (waitmoncry's IsCryFinished zeroes
+ * gPokemonCrySongs once the cry ends; the player's copy stays, so a cry is still seen after its talk.)
+ */
+export const MAX_POKEMON_CRIES = 2;
+const MUSICPLAYER_TONE = 0x30;
+const TONE_DATA_SIZE = 12;
+
+/** One cry player at one moment: the player's tone pointer and status. */
+export interface CryPlayerSample {
+  tone: number;
+  status: number;
+}
+
+/** Index of the cry player on which one of `tones` started between two samples, or -1 (findSoundStart's rule). */
+export function findCryStart(prev: readonly CryPlayerSample[], cur: readonly CryPlayerSample[], tones: readonly number[]): number {
+  return findSoundStart(
+    prev.map((p) => ({ header: tones.includes(p.tone) ? 1 : 0, status: p.status })),
+    cur.map((p) => ({ header: tones.includes(p.tone) ? 1 : 0, status: p.status })),
+    1,
+  );
+}
+
+/**
+ * SpeciesToCryId (src/pokemon.c) on `species - 1`, as PlayCryInternal passes it: the cry id, or for
+ * Treecko onwards the gSpeciesIdToCryId index to read it from.
+ */
+export function cryId(species: number, ids: { celebi: number; treecko: number; unown: number }): { id: number } | { hoennIndex: number } {
+  const s = species - 1;
+  if (s <= ids.celebi - 1) return { id: s };
+  if (s < ids.treecko - 1) return { id: ids.unown - 1 };
+  return { hoennIndex: s - (ids.treecko - 1) };
+}
+
+/** Reads the tone pointer and status of each cry player (stride from the symbol's size). */
+export async function sampleCryPlayers(s: EmulatorSession): Promise<CryPlayerSample[]> {
+  const players = s.symbols.get("gPokemonCryMusicPlayers");
+  const out: CryPlayerSample[] = [];
+  for (let i = 0; i < MAX_POKEMON_CRIES; i++) {
+    const buf = await s.read(players.address + i * (players.size / MAX_POKEMON_CRIES), MUSICPLAYER_TONE + 4);
+    out.push({ tone: buf.readUInt32LE(MUSICPLAYER_TONE), status: buf.readUInt32LE(4) });
+  }
+  return out;
+}
+
+/** The ToneData addresses a species' cry can start with: [gCryTable entry, gCryTable_Reverse entry]. */
+export async function cryToneAddresses(s: EmulatorSession, species: string): Promise<number[]> {
+  const ids = { celebi: s.constant("SPECIES_CELEBI"), treecko: s.constant("SPECIES_TREECKO"), unown: s.constant("SPECIES_UNOWN") };
+  const c = cryId(s.constant(species), ids);
+  const cry = "id" in c ? c.id : await s.readU16(s.symbols.address("gSpeciesIdToCryId") + c.hoennIndex * 2);
+  return ["gCryTable", "gCryTable_Reverse"].map((t) => s.symbols.address(t) + cry * TONE_DATA_SIZE);
+}

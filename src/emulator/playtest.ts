@@ -22,7 +22,7 @@ import { z } from "zod";
 import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
 import { BUTTONS, EmulatorSession, type Button, type RomBuild, type StartOptions } from "./session.js";
-import { SE_PLAYERS, findSoundStart, sampleSePlayers, songHeaderAddress } from "./sound.js";
+import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
 import { SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
@@ -207,6 +207,14 @@ const StepSchema = z.union([
      * the field appeared at boot) counts too, e.g. an SE the boot settle or a warp already played.
      */
     expectSound: z.strictObject({ song: z.string().regex(/^(SE|MUS)_[A-Z0-9_]+$/), maxFrames: z.number().int().positive().optional() }),
+  }),
+  z.strictObject({
+    /**
+     * Advance frame by frame until a Pokémon cry of `species` (a SPECIES_* constant) starts on one of the
+     * two cry players (playmoncry, PlayCry_*); fails after maxFrames (default 240). A start since the last
+     * expectCry (or since the field appeared at boot) counts too, so it can follow the `talk` that played it.
+     */
+    expectCry: z.strictObject({ species: z.string().regex(/^SPECIES_[A-Z0-9_]+$/), maxFrames: z.number().int().positive().optional() }),
   }),
   z.strictObject({
     /** Advance `frames` frames (default 240); fails if the SE starts, or started since the last sound check. */
@@ -412,7 +420,7 @@ const flatten = (s: string) =>
 
 /** A talk transcript without its `[screen: …]`, `[answered …]` and `[sound: …]` markers: the message boxes alone. */
 export const messageBoxes = (transcript: readonly string[]) =>
-  transcript.filter((b) => !b.startsWith("[screen:") && !b.startsWith("[answered") && !b.startsWith("[sound:"));
+  transcript.filter((b) => !b.startsWith("[screen:") && !b.startsWith("[answered") && !b.startsWith("[sound:") && !b.startsWith("[cry:"));
 
 export interface RunOptions extends StartOptions {
   /** Directory for this test's screenshots (created on demand). */
@@ -668,6 +676,25 @@ async function runStep(
         return;
       }
       if (f >= maxFrames) fail(`expectSound ${song}: did not start within ${maxFrames} frames`);
+      prev = cur;
+      await s.run(1);
+    }
+  }
+
+  if ("expectCry" in step) {
+    const { species, maxFrames = 240 } = step.expectCry;
+    const tones = await cryToneAddresses(s, species);
+    let prev = s.crySamples ?? (await sampleCryPlayers(s));
+    for (let f = 0; ; f++) {
+      const cur = await sampleCryPlayers(s);
+      const player = findCryStart(prev, cur, tones);
+      s.crySamples = cur;
+      if (player >= 0) {
+        const when = f === 0 ? "before this step (since the last cry check)" : `at +${f} frames`;
+        result.transcripts.push([`[cry: ${species} started ${when} on gPokemonCryMusicPlayers[${player}]]`]);
+        return;
+      }
+      if (f >= maxFrames) fail(`expectCry ${species}: did not start within ${maxFrames} frames`);
       prev = cur;
       await s.run(1);
     }

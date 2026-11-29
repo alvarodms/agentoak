@@ -1,0 +1,90 @@
+{
+  "name": "sootopolis-evening-after-sky",
+  "checks": "C406 v3.15 E4: state 5, VAR_SKY_PILLAR_STATE 3, FLAG_LEGENDARIES_IN_SOOTOPOLIS cleared by the Rayquaza scene: the crisis is over, the old man and AZUMARILL are gone, and A on 19,33 shows nothing.",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY",
+    "x": 20,
+    "y": 37,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN"
+    ],
+    "vars": {
+      "VAR_SOOTOPOLIS_CITY_STATE": 5,
+      "VAR_SKY_PILLAR_STATE": 3
+    },
+    "clearFlags": [
+      "FLAG_HIDE_SOOTOPOLIS_CITY_STEVEN",
+      "FLAG_HIDE_SOOTOPOLIS_CITY_RESIDENTS"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WHISCASH",
+        "level": 42,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_EARTHQUAKE",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "absent": true
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_SOOTOPOLIS_CITY",
+        "x": 19,
+        "y": 34
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_MAN",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SOOTOPOLIS_EVENING_AZUMARILL",
+        "absent": true
+      }
+    }
+  ]
+}

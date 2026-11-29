@@ -10,10 +10,13 @@
 // Use it before any tile placement instead of ad hoc map.bin reads.
 //
 // Usage:
-//   node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> [--behavior MB_X] [--metatile 0xNNN] [--walkable]
-//   node scripts/map_scan.cjs <MAP> --at x,y
+//   node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> [--behavior MB_X] [--metatile 0xNNN] [--walkable] [--layout LAYOUT_X]
+//   node scripts/map_scan.cjs <MAP> --at x,y [--layout LAYOUT_X]
 //   node scripts/map_scan.cjs --selftest       (run by `make check_map_scan`, part of `make check_all`)
 // <MAP> is MAP_ROUTE113, ROUTE113 or the directory name Route113.
+// --layout reads the tiles from another layout the map switches to at runtime
+// (setmaplayoutindex, e.g. LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE); markers still
+// come from the map's own events and scripts. Default: the map's own layout.
 //
 // One line per tile: `x,y  0x20A Fallarbor_AshGrass  MB_ASHGRASS  c0 e3` plus markers
 //   [obj LOCALID_X|#index]  map.json object start tile
@@ -112,8 +115,9 @@ function scan(mapArg, x0, x1, y0, y1, opts = {}) {
   const dir = resolveMap(mapArg);
   if (!dir) return { error: `unknown map ${mapArg}` };
   const map = cot.readMapJson(dir);
-  const layout = layouts[map.layout];
-  if (!layout) return { error: `${dir}: no layout ${map.layout}` };
+  const layoutId = opts.layout || map.layout;
+  const layout = layouts[layoutId];
+  if (!layout) return { error: `${dir}: no layout ${layoutId}` };
   const markers = collectMarkers(dir, map);
   const rows = [];
   for (let y = y0; y <= y1; y++)
@@ -192,6 +196,11 @@ function selftest() {
     checkMasks('#define MAPGRID_METATILE_ID_MASK 0x07FF\n#define MAPGRID_COLLISION_MASK 0x0C00\n' +
       '#define MAPGRID_ELEVATION_MASK 0xF000\n').length > 0);
   check('MUST-FAIL unknown map ROUTE999', !!scan('ROUTE999', 0, 0, 0, 0).error);
+  check('MUST-FAIL unknown --layout LAYOUT_NOPE', !!scan('SootopolisCity', 0, 0, 0, 0, { layout: 'LAYOUT_NOPE' }).error);
+  const legends = scan('SootopolisCity', 0, 59, 0, 59, { layout: 'LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE' });
+  const own = scan('SootopolisCity', 0, 59, 0, 59);
+  check('SootopolisCity --layout LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE reads a different map.bin (some tile differs)',
+    !legends.error && !own.error && legends.rows.some((r, i) => r.tile.metatile !== own.rows[i].tile.metatile));
   check('MUST-FAIL out-of-bounds tile', !!scan('ROUTE113', layout.width, layout.width, 0, 0).error);
 
   const total = passed + failures.length;
@@ -204,7 +213,7 @@ function selftest() {
 
 function usage(msg) {
   console.error(`map_scan: ${msg}\nusage: node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> ` +
-    '[--behavior MB_X] [--metatile 0xNNN] [--walkable] | <MAP> --at x,y | --selftest');
+    '[--behavior MB_X] [--metatile 0xNNN] [--walkable] [--layout LAYOUT_X] | <MAP> --at x,y [--layout LAYOUT_X] | --selftest');
   process.exit(1);
 }
 
@@ -227,6 +236,7 @@ function main(argv) {
       if (!/^(0x[0-9A-Fa-f]+|\d+)$/.test(argv[i + 1] || '')) usage('--metatile needs 0xNNN');
       opts.metatile = Number(argv[++i]);
     } else if (a === '--at') opts.at = argv[++i] || usage('--at needs x,y');
+    else if (a === '--layout') opts.layout = argv[++i] || usage('--layout needs LAYOUT_X');
     else if (a.startsWith('--')) usage(`unknown option ${a}`);
     else pos.push(a);
   }

@@ -305,7 +305,7 @@ check_generate_trainer:
 
 # Beat scaffolder (C405): planted refusals + sound fixture, v3.14 strip/regenerate parity, no TODO(new_beat) stub or skeleton in the live tree
 check_new_beat:
-	@node scripts/new_beat.cjs --selftest && node scripts/new_beat.cjs scripts/beat_configs/v314-mine-to-give.json --parity && node scripts/new_beat.cjs --lint-todos
+	@node scripts/new_beat.cjs --selftest && node scripts/new_beat.cjs scripts/beat_configs/v314-mine-to-give.json --parity && node scripts/new_beat.cjs scripts/beat_configs/v315-same-as-every-evening.json --parity && node scripts/new_beat.cjs --lint-todos
 
 # Memory claim checker (C390): artifact tags, memory/claims.json, symbol refs in strategy-notes/codebase-facts
 check_memory:

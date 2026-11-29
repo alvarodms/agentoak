@@ -32,6 +32,7 @@ SootopolisCity_EventScript_LockGymDoor::
 	return
 
 SootopolisCity_OnTransition:
+	call SootopolisCity_EventScript_EveningBeatSetup
 	setflag FLAG_VISITED_SOOTOPOLIS_CITY
 	call_if_eq VAR_SOOTOPOLIS_CITY_STATE, 1, SootopolisCity_EventScript_HideMapNamePopup
 	call_if_eq VAR_SKY_PILLAR_STATE, 1, SootopolisCity_EventScript_HideMapNamePopup
@@ -1790,3 +1791,25 @@ SootopolisCity_Text_CraterElder_Uneasy:
 	.string "She was old even then. I thought\n"
 	.string "it was just a story.\p"
 	.string "...The lake is warm.$"
+
+@ new_beat:v315-same-as-every-evening
+SootopolisCity_EventScript_EveningBeatSetup::
+	goto_if_unset FLAG_LEGENDARIES_IN_SOOTOPOLIS, SootopolisCity_EventScript_EveningBeatHide
+	return
+
+SootopolisCity_EventScript_EveningBeatHide::
+	setflag FLAG_TEMP_1
+	setflag FLAG_TEMP_2
+	return
+
+SootopolisCity_EventScript_EveningBrush::
+	lock
+	msgbox SootopolisCity_Text_EveningBrush, MSGBOX_DEFAULT
+	closemessage
+	playmoncry SPECIES_AZUMARILL, CRY_MODE_NORMAL
+	waitmoncry
+	release
+	end
+
+SootopolisCity_Text_EveningBrush:
+	.string "Same as every evening.\nHold still, now.$"
