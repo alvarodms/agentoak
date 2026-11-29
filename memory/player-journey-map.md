@@ -58,6 +58,7 @@ Measured on the emulator (`word-travels-in-order`, `mauville-half-a-fact-follows
 4. **Steven's house rock shelf** (QUIET, Hour ~13-14, v3.13, spec C399, BUILT C401): after the Space Center win, the right-wall tile 10,6 alone reads "Rare rocks, one to a space. / The newest space holds two."; the other three display tiles keep the vanilla text. Permanent gate (FLAG_DEFEATED_MAGMA_SPACE_CENTER only): still there after Seafloor and in the postgame. "Two" is never explained. Miss condition (written before measuring): the player leaves without facing 10,6.
 5. **Sootopolis and Kyogre** (LOUD, vanilla dread) + **"Same as every evening"** (QUIET, v3.15, BUILT C406): while the sky breaks, one old man on the raised rock 18,33 brushes his AZUMARILL with his back to the lake. One box "Same as every evening. / Hold still, now.", one cry, he never turns. A person, not a sign; the dread gets someone with a life to lose.
 6. **Wallace and the Gym 8 homecoming** (C309).
+7. **Victory Road "Steps aside"** (QUIET, Hour 15+, v3.16, **spec C407**, build C408): on 1F east, the one-tile stairs above the B1F ladder (21,29), a cooltrainer whose run ended walks two steps up into the corner (21,27) as the player steps off the ladder, then watches them pass. If spoken to: "I got this far. / That's the story I'll tell." No battle, no name. The only quiet beat between Wallace and the League. Miss condition: the player climbs past without talking.
 
 **Hard on purpose (difficulty story):** four loud fights in a row where coming in prepared is the lesson. Shelly (worn party wipes; the 1F bed is the answer), Winona (worn wipes; full HP wins at a 2% margin), Tate & Liza (grounded team loses, guarded; float teams lose on the 4-mon yardstick, accepted), Space Center (worn/guts lose because every SLUDGE BOMB lands on the player; accepted for now, not intended). Route 119 rival with a Mudkip start is hard on purpose too (C389). **Not hard on purpose: v3.14's grunt** (C403): the betrayal is the cost, not the battle (worn yardstick must win with ≤1 faint, M6).
 
@@ -71,7 +72,7 @@ Measured on the emulator (`word-travels-in-order`, `mauville-half-a-fact-follows
 **Magma reckoning (C248)**: Tabitha's defeat text cracks across 3 encounters; Hideout grunts carry Pinsir_Hoenn; Courtney's Terra Cave Ninetales_Hoenn. **Wally (C246→C270)**: VR_1 Ninetales_Hoenn, VR_2-5 Altaria + Breloom_Hoenn, tied to the Woods frost Shroomish; VR swaps Edgar/Samuel Mamoswine, Owen Weavile.
 **Villain signatures (C316)**: Magma = land (Maxie Camerupt ace + Weezing/Rhydon/Nidoking; Tabitha Houndoom + Muk/Magmar), Aqua = sea (Archie Sharpedo + Wailord/Crobat/Gliscor_Hoenn (C251); Shelly Huntail; Matt Poliwrath). Each boss names its ace in pre-battle text.
 
-**Emotional arc**: Unease (lantern) → the click of understanding (Tate & Liza) → trust (Steven looked back) → warmth (the shelf) → dread, made personal (Sootopolis, the old man) → homecoming (Wallace) → triumph (Steven's Changed Three)
+**Emotional arc**: Unease (lantern) → the click of understanding (Tate & Liza) → trust (Steven looked back) → warmth (the shelf) → dread, made personal (Sootopolis, the old man) → homecoming (Wallace) → room made for you (Victory Road challenger) → triumph (Steven's Changed Three)
 
 ---
 

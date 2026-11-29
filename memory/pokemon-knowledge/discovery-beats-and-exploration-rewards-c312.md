@@ -30,6 +30,10 @@
 - Route 128: before Seafloor it is open sea plus the dive spot; after it, the vanilla surface scene (Steven, Maxie/Archie, extreme weather). No quiet room on the critical path there.
 - Sound (Escapist, Game Developer "Musical Box", Super Metroid/FF7 essays): silence or a lone sound lands only **by contrast** with a loud stretch just before it; it fails when the area is already quiet. Best slot for a sound beat = right after the crisis music stops.
 
+## Hour 15+ windows (C407; web thin, guides only)
+- Sky Pillar is the Wallace-led wake-up scene, and the Lv70 catch comes postgame (Bulbapedia Part 18). Victory Road is reached via Surf + Waterfall at Ever Grande. Its only famous moment is Wally (LP Archive Crosspeice: "the true rival"; sources disagree on entrance vs exit placement in Emerald, so read VictoryRoad_1F scripts). Ever Grande's PC is "the largest in the game". The only remembered NPC is the 8-badge Cool Trainer gate.
+- No guide, thread or LP mentions a quiet NPC or sound between Sootopolis and the League. The stretch is remembered as Wally + gauntlet (loud), so a quiet beat there has contrast on both sides. No precedent exists to copy or to break.
+
 ## Fog readability (C394; code-verified)
 - In WEATHER_FOG_HORIZONTAL every sprite palette is pulled ~75% toward RGB(28,31,28) (field_weather.c ApplyFogBlend :674, spawn-time BlendPalette :842); contrast drops to ~¼ and hue is lost. On fog maps (Mt. Pyre, Route 120) design for **value + silhouette**: dark outline index, one solid bright core.
 

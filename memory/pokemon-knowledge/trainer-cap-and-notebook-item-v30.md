@@ -1,6 +1,6 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
 
-**Cycle**: 390 (trimmed; last research C363) | **Date**: November 2026
+**Cycle**: 407 (trimmed C390; last research C407) | **Date**: November 2026
 
 ---
 
@@ -40,6 +40,7 @@
 - C328-C329: believers read dex-caught (passive); Bombers' Notebook stamps *who* was helped; one line per deed.
 - C327: Legends: Arceus manual turn-ins are the cautionary case: react passively, on a road the player already walks, naming the actual deed. A dialogue-only NPC needs no trainer slot.
 - C326: reclaim zero-ref trainer IDs only, keep constant/party names; a MAX_TRAINERS_COUNT bump shifts system flags.
+- C407 (PokeCommunity post 9488210): a hacker who ran out of all 743 vanilla slots was told to move TRAINER_FLAGS_START off the existing flags and append at the end of the list. That is a save-breaking relocation, so it suits only a full reset. The non-breaking option is to recycle never-reached rematch tiers (_4/_5 parties), since flags past TRAINERS_COUNT are swept by loops (thread 445089: "battles won't start" when flags overlap).
 
 ## Sources
 - C363: nomadsreviews.co.uk design-sins-taking-control-away-from-the-player · pokecommunity.com/threads/movesprite-command.371236 · pokecommunity.com/threads/camera-movement.441483 · github.com/pret/pokeemerald/wiki/Keep-the-Camera-from-Making-Waves
