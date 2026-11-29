@@ -969,5 +969,32 @@
     ],
     "speaker": "stranger",
     "seeFirst": "On the west shore the residents stand facing the lake and the fight; one old man stands with his back to it, brushing his AZUMARILL."
+  },
+  {
+    "id": "v316-steps-aside",
+    "arc": "v3.16 Steps aside: on Victory Road 1F east a challenger whose run ended steps off the one-tile stairs to let the player pass (C407 spec, C408 build; ungated, always present; persistent flag FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE, trigger 21,31 on VAR_TEMP_1)",
+    "register": "place",
+    "map": "VictoryRoad_1F",
+    "object": "LOCALID_VICTORY_ROAD_CHALLENGER",
+    "tiles": [
+      [
+        21,
+        28,
+        "up"
+      ]
+    ],
+    "labels": [
+      "VictoryRoad_1F_EventScript_StepsAsideTrigger",
+      "VictoryRoad_1F_EventScript_Challenger",
+      "VictoryRoad_1F_EventScript_StepsAsideMoved"
+    ],
+    "playtests": [
+      "victory-road-steps-aside-first",
+      "victory-road-steps-aside-walk-through",
+      "victory-road-steps-aside-reentry",
+      "victory-road-steps-aside-talk"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "Coming up the ladder, a trainer stands on the narrow stairs ahead with her back to the player, looking up toward the League."
   }
 ]

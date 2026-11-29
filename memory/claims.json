@@ -1,5 +1,6 @@
 [
-  { "id": "next-free-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_UNUSED_0x03C", "why": "strategy-notes: next free flag is 0x3C (0x3B = C404 FLAG_MOSSDEEP_WREN_GAVE_CHARM)" },
+  { "id": "next-free-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_UNUSED_0x03D", "why": "strategy-notes: next free flag is 0x3D (0x3C = C408 FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE)" },
+  { "id": "steps-aside-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE  0x3C", "why": "0x3C spent C408 (v3.16 Steps aside)" },
   { "id": "forager-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_PETALBURG_WOODS_FORAGER_MOVED", "why": "0x36 spent C363 (v3.3 forager walk)" },
   { "id": "charm-grunt-slot-633", "file": "include/constants/opponents.h", "contains": "#define TRAINER_MOSSDEEP_CHARM_GRUNT        633", "why": "v3.14 C404: slot 633 reclaimed from LUCAS_2" },
   { "id": "free-slot-634", "file": "include/constants/opponents.h", "contains": "#define TRAINER_MIKE_1                      634", "why": "634 is the LAST free trainer slot (check_trainer_slots C404); fails once reclaimed, then update memory" },

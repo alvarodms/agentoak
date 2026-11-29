@@ -1,0 +1,92 @@
+{
+  "name": "route102-glimpse-seen",
+  "checks": "C408: FLAG_MIGRATION_GLIMPSE_ROUTE102 already set: walking on and off 23,13 twice plays nothing and never locks the player",
+  "scenario": {
+    "map": "MAP_ROUTE102",
+    "x": 23,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_MIGRATION_GLIMPSE_ROUTE102"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_RICK",
+      "TRAINER_CALVIN_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "23,12 / 24,13 are walkable e3 grass with no event; 22,13 (the other trigger tile) is c1, 23,14 is c1; Rick (25,15, faces up, sight 2) and Calvin are marked beaten so no sight line interferes"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 12
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 13
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "metallic clicking"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 24,
+        "y": 13
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 13
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "metallic clicking"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 12
+      }
+    }
+  ]
+}

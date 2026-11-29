@@ -144,6 +144,20 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "VictoryRoad_1F_EventScript_ClawMarkHiker",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_VICTORY_ROAD_CHALLENGER",
+      "graphics_id": "OBJ_EVENT_GFX_WOMAN_5",
+      "x": 21,
+      "y": 29,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "VictoryRoad_1F_EventScript_Challenger",
+      "flag": "0"
     }
   ],
   "warp_events": [
@@ -201,6 +215,15 @@
       "var": "VAR_VICTORY_ROAD_1F_STATE",
       "var_value": "0",
       "script": "VictoryRoad_1F_EventScript_WallyBattleTrigger2"
+    },
+    {
+      "type": "trigger",
+      "x": 21,
+      "y": 31,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "VictoryRoad_1F_EventScript_StepsAsideTrigger"
     }
   ],
   "bg_events": [

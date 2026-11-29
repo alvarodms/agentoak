@@ -39,5 +39,7 @@ new_beat --lint-todos: OK (no TODO(new_beat) in playtests/*.json checks or data/
 - Maps without a MAP_SCRIPT_ON_TRANSITION refuse instead of getting one.
 - Tech-debt 401-402 (before/neighbour playtests + text oracle) can be added as a new_beat mode.
 
+- **C408: v3.16 was hand-written, not scaffolded.** The C405 schema cannot express an ungated always-present object (hideFlag "0", requires []), a coord_event `trigger` (tiles + VAR_TEMP gate + script), or a flag-keyed re-entry move (call_if_set flag → setobjectxyperm + setobjectmovementtype). Teach new_beat those three before the next beat that needs them; the movement-path scan is also still unbuilt.
+
 ## Index row
 - **Cycles**: **405** (refactor, no ROM change) · **Files**: scripts/new_beat.cjs (new), scripts/beat_configs/v314-mine-to-give.json + selftest-sound.json (new), scripts/check_text_width.cjs (exports), Makefile (check_new_beat)

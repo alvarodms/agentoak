@@ -8,7 +8,7 @@ Moved verbatim from memory/codebase-facts.md in C380 (index: [../codebase-facts.
 
 **Safety**: `MSGBOX_NPC` labels safe to rewrite. `MSGBOX_DEFAULT` may have story logic.
 
-**Script temp vars**: Only VAR_0x8000 through VAR_0x800B exist. VAR_TEMP_* reset on map transition — coord_events using them as guards fire once per visit.
+**Script temp vars**: Only VAR_0x8000 through VAR_0x800B exist. VAR_TEMP_* reset on map transition — coord_events using them as guards fire once per visit. A coord trigger runs when `VarGet(var) == var_value` (field_control_avatar.c TryRunCoordEventScript) through the global script context, so it may lock, talk and move. The script must `setvar` its guard on EVERY path, the early-out ones included, or it re-fires on each step onto the tile. `"var": "0"` is the exception (RunScriptImmediately, no waits allowed, C408 failure-patterns).
 
 ## Flag System Layout
 

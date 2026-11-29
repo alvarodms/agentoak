@@ -479,6 +479,7 @@ Route116_EventScript_MigrationGlimpse::
 	msgbox Route116_Text_MigrationGlimpse2, MSGBOX_DEFAULT
 	setflag FLAG_MIGRATION_GLIMPSE_ROUTE116
 Route116_EventScript_MigrationGlimpse_End::
+	setvar VAR_TEMP_2, 1
 	release
 	end
 

@@ -152,6 +152,7 @@ Route102_EventScript_MigrationGlimpse::
 	msgbox Route102_Text_MigrationGlimpse2, MSGBOX_DEFAULT
 	setflag FLAG_MIGRATION_GLIMPSE_ROUTE102
 Route102_EventScript_MigrationGlimpse_End::
+	setvar VAR_TEMP_2, 1
 	release
 	end
 

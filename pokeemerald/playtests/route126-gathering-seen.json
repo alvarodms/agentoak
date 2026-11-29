@@ -1,0 +1,111 @@
+{
+  "name": "route126-gathering-seen",
+  "checks": "C408: FLAG_GATHERING_EVENT already set: crossing the Route 126 Gathering tiles 31,35 and 30,35 plays nothing and never locks the player",
+  "scenario": {
+    "map": "MAP_ROUTE126",
+    "x": 31,
+    "y": 34,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WAILMER",
+        "level": 50,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_REST",
+          "MOVE_WATER_GUN"
+        ]
+      }
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    }
+  },
+  "steps": [
+    {
+      "comment": "the harness cannot surf yet: the player boots standing on the ocean at 31,34 (e1), so steps to other e1 water tiles pass the elevation check and the trigger fires as it does for a surfer (its elevation is 0, any elevation). No object within 13 tiles; VAR_REPEL_STEP_COUNT keeps surf encounters off (a level-50 lead)"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 34
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 35
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "sea churns"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 35
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 34
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 35
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 34
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_GATHERING_EVENT": true
+      }
+    }
+  ]
+}

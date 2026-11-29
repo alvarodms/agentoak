@@ -1,51 +1,69 @@
-# v3.16 "Steps aside": tile scans and spec evidence (C407 planning; build C408)
+# v3.16 "Steps aside": tile scans and spec evidence (C407 planning) + build record (C408, end of file)
 
 No pokeemerald file changed in C407. The spec lives in strategy-notes.md "v3.16 Steps aside". This file holds the scans behind it. Scratch tools: /tmp/c407/bfs.cjs (player BFS over `map_scan` output that applies collision, MB_IMPASSABLE_* in both directions, MB_JUMP_* ledges, and the elevation rules of event_object_movement.c:7707 IsElevationMismatchAt + :7759 ObjectEventUpdateElevation). It was not committed; tech-debt 406's tracer would replace it.
 
-## Victory Road topology (C407, LAYOUT_VICTORY_ROAD_1F 46x45, B1F/B2F 46x31)
-- **1F holds two disconnected regions.** West (480 tiles): entrance warp 15,40 → stairs 13,27-28 → e4 bridge rows 25-26 → Wally triggers 2,23/3,23 → ladder 9,14 (to B1F 8,3). East (186 tiles): ladder 21,32 (from B1F warp 5 = 20,21) → exit 39,5. Region reachability came from the BFS run from each warp.
-- **B1F**: from 8,3 the player reaches only 22 tiles before the Strength boulders 4,7 / 9,10. The 20,21 ladder up to 1F east sits behind boulder/rock pairs 20-21,25-26. All B1F boulders and rocks are FLAG_TEMP_11-1F (reset every load). Every player pushes them (vanilla HM gate), so there is no persistent state.
-- **1F west, after the Wally battle (2,23 → 9,14)**: the BFS chokepoint pass (remove a tile, check whether the target is still reachable) finds **no one-tile chokepoint**. The column is 2-3 wide (x 2-4). The only west chokepoint is 13,26-29, BEFORE Wally.
-- **1F east (21,31 → 31,10 / 39,5)**: the chokepoints are **21,28 21,29 21,30** (and 21,31, the start tile) plus **33,28 33,29 33,30 33,31**. After 33,31 there are two routes north: the e3 column under the e15 bridge 29-33,17-18, and stairs 39,19-21 to the e4 bridge.
+## C407 scans (collapsed C408; full tables in git history at d649883)
+- Player BFS: 1F east one-tile chokepoints 21,28-31 and 33,28-31; none on 1F west after Wally. East reached only via B1F 20,21. Chosen S 21,29 (stairs, e0), A 21,27 (MB_IMPASSABLE_NORTH dead-end), T 21,31 (only link to the 21,32 ladder pocket); no warp/coord/bg/object on any.
+- Rule (d): every reference M ≥4 (closest ClawMarkHiker talk tile 20,34, M4/C3, in 1F west behind c1 + elevation). Rejected: 33 stretch (T 33,28 M3 from Edgar sight 33,25), S 21,30 (T on a warp), B1F (boulders), B2F (Surf).
+- Engine: var-0 coord triggers run RunScriptImmediately and cannot waitmovement (codebase-facts/maps-and-objects.md); object elevation comes from map.bin and is re-read per tile.
+- Planned scaffolder steps 1-2 (walk-path scan, ungated object/trigger/re-entry schema) not built; tech-debt 408.
 
-## Chosen tiles (map_scan C407)
+# C408 build record
+
+## Part A/C: the immediate coord-trigger hang (LIVE BUG, observed in the emulator C408)
+**Triage on the unfixed tree** (ROM built from d649883, `npm run playtest -- --filter glimpse`, then `--filter route126-gathering`), run before any script edit:
 ```
-21,27  0x209 ?  MB_IMPASSABLE_NORTH  c0 e4      A (aside). Entered moving north (IsSouthBlocked false), wall north/west
-21,28  0x211 ?  MB_CAVE  c0 e4                  walk path (stairhead)
-21,29  0x204 ?  MB_NORMAL  c0 e0                S (stand), the stairs: 20,29 and 22,29 are c1
-21,30  0x204 ?  MB_NORMAL  c0 e0                between T and S (stairs)
-21,31  0x201 ?  MB_CAVE  c0 e3                  T (trigger); only tile linking the ladder pocket 20-22,31/20,32/22,32 to the stairs
-21,32  0x205 ?  MB_LADDER  c0 e3  [warp -> MAP_VICTORY_ROAD_B1F]   arrival
+✗ route102-glimpse-first (296 frames) — step 6: text missing "A sharp, metallic clicking echoed"; got []
+✗ route102-glimpse-not-started (344 frames) — step 7: walk up: blocked at 23,13 (tile 1 of 1)
+✗ route102-glimpse-seen (344 frames) — step 7: walk right: blocked at 23,13 (tile 1 of 1)
+✗ route116-glimpse-first (304 frames) — step 6: text missing "A tremor rippled through the ground"; got []
+✗ route116-glimpse-seen (352 frames) — step 7: walk left: blocked at 38,14 (tile 1 of 1)
+✗ route126-gathering-first (306 frames) — step 6: text missing "The sea churns with movement."; got []
 ```
-- None of S/A/T/21,28 carries a warp, coord, bg or object marker (`map_scan VictoryRoad_1F 19-23 26-33`, 40 tiles).
-- **new_beat --dry-run** (draft config in /tmp/c407/cfg, not committed; the gate and hide flag were placeholders): `ADDED data/maps/VictoryRoad_1F/map.json: object LOCALID_VICTORY_ROAD_CHALLENGER (21,29 elevation 0 from map.bin)`, and `call ... before VictoryRoad_1F_OnTransition's end`, so R-EXIT does not fire. Same verdict for 21,28 (e4), 21,27 (e4), 21,31 (e3). The text lint passed: measure() gives 75 px / 132 px (MAX_WIDTH 208).
-- **Visibility**: screen rows pos.y-4..pos.y+5 (codebase-facts/maps-and-objects.md:44). From arrival 21,32, S is 3 rows up (on screen). From T 21,31, A is 4 rows up (top row, on screen).
-- **North approach is impossible before T**: the 1F east region touches only warps 21,32 and 39,5. 39,5 leads to Ever Grande's League half. The League fly point needs FLAG_LANDMARK_POKEMON_LEAGUE (src/region_map.c:2007), which the player only gets after the exit, so every first visit arrives at 21,32 and must step on T. That makes the talk script's unset-flag branch defensive only. Its N,N walk moves away from a player on 21,30, the only tile she can be spoken to from before T fires.
+The harness does not time out: the step onto the trigger tile lands (the position updates), then the game's main loop spins inside RunScriptImmediately. `talk {start:false}` sees an idle global script context and returns no text, and the next walk is "blocked". failure.png for route102-glimpse-first shows the "ROUTE 102" popup frozen mid-slide, so the frame is stuck. **Every path hangs, including "seen" and "adventure not started"**, because the glimpses start with an unconditional `lock` (Task_FreezePlayer never runs inside the loop). Chain: field_control_avatar.c:886-889 (TRIGGER_RUN_IMMEDIATELY → RunScriptImmediately) → script.c:265-270 (`while (RunScriptCommand(...))`) → event_object_lock.c:20-46 (IsFreezePlayerFinished waits on a task).
+**Third live case, not in the C407 suspicion list**: Route126_EventScript_TheGathering (C189, coord 30-32,35, ocean, elevation 0) reached `lockall` with Badge 7 and FLAG_GATHERING_EVENT unset, so every player surfing past Route 126 after Badge 7 froze there. Pre-badge players and repeat visits were safe (the two goto_if lines come before lockall). check_coord_triggers found it, and route126-gathering-first reproduced it.
+**Fix**: every one of those 7 coord events now uses `"var": "VAR_TEMP_2", "var_value": "0"`. Route102/116 `*_MigrationGlimpse_End` (every path falls into it) gets `setvar VAR_TEMP_2, 1` before `release`. Route126 sets it on the main path (before releaseall) and in TheGathering_End. Grep C408: VAR_TEMP_2 had no use on Route102 (VAR_TEMP_7 only), Route116 (no VAR_TEMP) or Route126 (VAR_TEMP_1 DiveSpot only), nor in the common scripts they call (FieldNotes_*, AbnormalWeather_*).
+**After**: the 5 glimpse and 2 gathering playtests all PASS.
+**Route 126 playtests**: the harness cannot surf. A scenario booted on ocean 31,34 puts the player on the surf blob at e1, and steps to other e1 water tiles work. They need VAR_REPEL_STEP_COUNT plus a level-50 lead, because a surf encounter showed up as "blocked".
+**Side note (not fixed)**: Route126_EventScript_DiveSpotTrigger (VAR_TEMP_1-gated, so it doesn't hang) does `lock; release; end` without setting VAR_TEMP_1 when neither quest flag is set, so it re-locks the player for a frame on every step onto 10,38. Harmless; tech-debt candidate.
 
-## Rule (d) distances (Manhattan M = 4-connected tile steps; Chebyshev C listed too)
-| Reference | S 21,29 | path 21,28 | A 21,27 | T 21,31 |
-|---|---|---|---|---|
-| Edgar 33,22 sight 33,23-25 | M16 | M15 | M14 | M18 |
-| Hope 6,15 sight 2-5,15 | M29 | M28 | M27 | M31 |
-| Albert 27,34 sight 27,35-37 / 28-30,34 | M11 | M12 | M13 | M9 |
-| Katelynn 29,17 / Quincy 32,17 sight 30-31,17 | M20 | M19 | M18 | M22 |
-| Wally triggers 2,23/3,23 | M24 | M23 | M22 | M26 |
-| Entrance Wally 12,25 (+2,24/3,24) | M13 | M12 | M11 | M15 |
-| Exit Wally 31,9 | M30 | M29 | M28 | M32 |
-| ClawMarkHiker 20,35 + talk tiles 20,34 / 19,35 / 21,35 (20,36 is c1) | M6 | M7 | M8 | **M4, C3** (20,34) |
+## Part B: check_coord_triggers (scripts/check_coord_triggers.cjs, `make check_coord_triggers`, in check_all)
+Before the fix (7 events, not the 4 the plan expected: Route126 was found by the lint):
+```
+check_coord_triggers: 7 var-0 trigger(s) reach a blocking command (RunScriptImmediately would hang; var-gate them with a VAR_TEMP):
+  Route102 22,13 Route102_EventScript_MigrationGlimpse -> lock (data/maps/Route102/scripts.inc:145)
+  Route102 23,13 Route102_EventScript_MigrationGlimpse -> lock (data/maps/Route102/scripts.inc:145)
+  Route116 38,14 Route116_EventScript_MigrationGlimpse -> lock (data/maps/Route116/scripts.inc:472)
+  Route116 39,14 Route116_EventScript_MigrationGlimpse -> lock (data/maps/Route116/scripts.inc:472)
+  Route126 30,35 Route126_EventScript_TheGathering -> lockall (data/maps/Route126/scripts.inc:194)
+  Route126 31,35 Route126_EventScript_TheGathering -> lockall (data/maps/Route126/scripts.inc:194)
+  Route126 32,35 Route126_EventScript_TheGathering -> lockall (data/maps/Route126/scripts.inc:194)
+```
+After: `check_coord_triggers selftest OK (8 cases)` / `check_coord_triggers: OK (12 var-0 triggers scanned, 0 blocking)`. The 12 are Route119_EventScript_StormTailStep (C383), which only does setweather/doweather (correct use). ALLOWLIST empty; no vanilla var-0 trigger exists.
 
-The metric used is Manhattan, the tile-step count, which is also how trainer sight is counted along a line. **Open item**: under Chebyshev, T is 3 from the hiker's north talk tile 20,34. That tile belongs to the WEST region (BFS: 20,34 is in west, not east), behind c1 rows 32-33 x19-26 and an elevation change, so no player can stand on both in one visit. If a reviewer reads (d) as Chebyshev, the closest passing candidate is S 21,28 / T 21,30 / A 22,27 (T C4 from 20,34). It **breaks (b)**: 22,27 is the top row of the 2-wide corridor rows 27-28, not a nook.
+## Part D: v3.16 build (C408)
+- include/constants/flags.h:74 FLAG_UNUSED_0x03C → FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE (0x3C). check_flag_values / check_flags (101 custom flags) OK. Next free 0x3D.
+- VictoryRoad_1F/map.json: object 12 (appended, existing indices unchanged) LOCALID_VICTORY_ROAD_CHALLENGER WOMAN_5 21,29 e0 **MOVEMENT_TYPE_FACE_UP**, flag 0; coord_event 21,31 e3 VAR_TEMP_1 == 0 → StepsAsideTrigger.
+- VictoryRoad_1F/scripts.inc: OnTransition `call_if_set ... StepsAsideMoved` before `end`; new section at the end of the file: StepsAsideMoved / StepsAsideTrigger / StepsAsideTriggerEnd / Challenger / ChallengerTalk / Movement_ChallengerStepsAside (face_down, delay_16, walk_slow_up ×2, face_player) / Text_StepsAside. Wally scripts untouched.
+- beats.json row v316-steps-aside (place, stranger, tiles [[21,28,"up"]], 3 labels, 4 playtests, seeFirst); MIN_ROWS 27. check_beats: 27 rows OK; "RM pending: v3.16 has 1 row".
+- Scenario boots on the 21,32 ladder tile itself (no warp fires on boot), so no fallback tile was needed.
 
-## Rejected
-- **33,28-31 stretch** (S 33,30 / A 32,31 dead-end nook / T 33,28): breaks (d). T 33,28 is M3 from Edgar's sight tile 33,25.
-- **S 21,30**: T would be 21,32, a warp (breaks e).
-- **B1F/B2F**: B1F's only 1-wide stretch on the path (x 9 rows 8-9) runs through the Strength-boulder puzzle (breaks a). B2F needs Surf (238 MB_OCEAN_WATER, 18 MB_WATERFALL tiles).
+## S1-S7 verdict (C408, measured on the built ROM)
+| | Criterion | Evidence | Verdict |
+|---|---|---|---|
+| S1 | first walk over T moves her to A facing the player | victory-road-steps-aside-first: expectObject 21,27 facing down, flag true, screenshot steps-aside-after | PASS |
+| S2 | player walks through S unobstructed | -walk-through: 21,31 → 21,28 → 23,28; back to 21,31, she stays on 21,27, then 21,30 | PASS |
+| S3 | re-entry: she's on A, T silent | -reentry: 21,27 facing down at load; onto T, wait 60, field still CB2_Overworld, then a step to 21,30 | PASS |
+| S4 | exactly one box | -talk: expectBoxCount 1, exact text | PASS |
+| S5 | no battle; free trainer slots unchanged | -first: no box during the move; -talk: still on 21,28 in CB2_Overworld; check_trainer_slots "1 candidate free slots" (634 TRAINER_MIKE_1) | PASS |
+| S6 | existing Victory Road / Wally playtests pass | no Victory Road playtest existed before C408; the Wally-named ones (mauville-half-a-fact-wally-unblocked, checkpoint-mauville-pre-wattson-boot) pass; full suite 183/183 | PASS (vacuous for VR itself) |
+| S7 | see-first screenshot shows her on S before T | -first: wait 240, screenshot steps-aside-before, expectObject 21,29 facing up | PASS |
+The hypothesis ("League feels like something others didn't finish") is human-only; miss signals are in playtest-checklist.md for C411.
 
-## Engine facts found on the way
-- **Immediate coord triggers cannot move NPCs**: `"var": "0"` = TRIGGER_RUN_IMMEDIATELY (include/constants/vars.h:312) → RunScriptImmediately (src/script.c:265-270, field_control_avatar.c:886-889), which runs synchronously and stops at the first wait. So the v3.16 trigger must be var-gated: VAR_TEMP_1 == 0 (unused on VictoryRoad_1F, grep C407). **Suspected hang (not run; there is no ROM in a planning cycle)**: Route102_EventScript_MigrationGlimpse (data/maps/Route102/scripts.inc:144-156, coord 22,13 c1 + 23,13 walkable) and Route116_EventScript_MigrationGlimpse (coord 38,14 / 39,14, open grass) are immediate triggers (`"var": "0"`) that `lock`, `applymovement` + `waitmovement` and `msgbox`. In RunScriptImmediately a native wait returns TRUE every pass (script.c:80-88), so the `while` at :269 should spin forever on waitmovement. Route104's copy is var-gated (VAR_ROUTE104_STATE 0), so it is safe. The script runs only with FLAG_ADVENTURE_STARTED set and its own glimpse flag unset. No playtest walks those tiles (grep "Glimpse" in playtests/: 0). **C408 step 0**: one playtest per route.
-- **Object elevation on stairs**: the template elevation comes from map.bin (0 at 21,29). UpdateObjectEventElevationAndPriority (event_object_movement.c:7736) re-reads the tile each frame, so after setobjectxyperm to 21,27 she draws at e4 priority (sElevationToPriority[4] = 1).
+## C408 verification
+- Full suite: `183/183 passed` (172 + 5 glimpse + 2 gathering + 4 steps-aside).
+- `make -k check_all`: `=== All validation checks passed ===` (after updating memory/claims.json next-free-flag → 0x03D, plus a new steps-aside-flag claim).
+- `npm run build:check` clean; `npm test` 549/549. No src/emulator change.
 
-## C408 build steps (order)
-1. new_beat.cjs walk-path scan: a `path` key on an object (list of steps). Every tile must be collision 0, have no warp/coord/bg event, no other object and no setobjectxyperm destination, and pass the same elevation rule as the player BFS. Planted fail: a path through 20,29 (c1) must be refused.
-2. Schema additions this beat needs (the C405 schema refuses them today): `hideFlag: "0"` with `requires: []` for an ungated always-present object; a `trigger` (coord_event tiles + var + script); a `persist` re-entry block (call_if_set flag → setobjectxyperm + setobjectmovementtype). Teach them, or hand-write the coord_event and re-entry block and record why.
-3. Rename FLAG_UNUSED_0x03C in place (`make check_flag_values` / `check_flags` must stay green), write the scripts, add beats.json row v316-steps-aside, MIN_ROWS 26 → 27 (scripts/lib/beats.cjs:36), add the 4 playtests, measure S1-S7.
+## Index row (C408)
+Files: data/maps/Route102/{map.json,scripts.inc}, data/maps/Route116/{map.json,scripts.inc}, data/maps/Route126/{map.json,scripts.inc}, data/maps/VictoryRoad_1F/{map.json,scripts.inc}, include/constants/flags.h (0x3C), scripts/beats.json, scripts/lib/beats.cjs (MIN_ROWS 27), scripts/check_coord_triggers.cjs (new), Makefile (check_coord_triggers + check_all), memory/claims.json, playtests (new): route102-glimpse-first / -seen / -not-started, route116-glimpse-first / -seen, route126-gathering-first / -seen, victory-road-steps-aside-first / -walk-through / -reentry / -talk.

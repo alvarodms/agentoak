@@ -1,0 +1,94 @@
+{
+  "name": "route116-glimpse-seen",
+  "checks": "C408: FLAG_MIGRATION_GLIMPSE_ROUTE116 already set: walking on and off 38,14 twice plays nothing and never locks the player",
+  "scenario": {
+    "map": "MAP_ROUTE116",
+    "x": 38,
+    "y": 15,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_MIGRATION_GLIMPSE_ROUTE116"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_JOHNSON",
+      "TRAINER_DEVAN",
+      "TRAINER_CLARK"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "38,15 / 37,14 are walkable e3 grass with no event (39,14 is the other trigger tile, 36,14 tall grass); Johnson (36,13) watches row 13 and Devan (42,13) row 13, Clark (36,17) column 36, all marked beaten anyway"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 15
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 14
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "tremor rippled"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 37,
+        "y": 14
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 14
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "tremor rippled"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 15
+      }
+    }
+  ]
+}

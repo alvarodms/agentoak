@@ -5,6 +5,7 @@ VictoryRoad_1F_MapScripts::
 VictoryRoad_1F_OnTransition:
 	call_if_eq VAR_VICTORY_ROAD_1F_STATE, 1, VictoryRoad_1F_EventScript_SetEntranceWallyPos1
 	call_if_eq VAR_VICTORY_ROAD_1F_STATE, 2, VictoryRoad_1F_EventScript_SetEntranceWallyPos2
+	call_if_set FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE, VictoryRoad_1F_EventScript_StepsAsideMoved
 	end
 
 VictoryRoad_1F_EventScript_SetEntranceWallyPos1::
@@ -244,3 +245,58 @@ VictoryRoad_1F_Text_ClawMarkHiker:
 	.string "further down you go.\p"
 	.string "Whatever lives down there has\n"
 	.string "a hide like cave rock.$"
+
+@ =============================================
+@ v3.16 "Steps aside" (spec C407, built C408)
+@ A challenger whose run ended stands on the 1F east stairs (21,29), her back
+@ to the ladder. When the player steps on 21,31 she notices, walks two steps up
+@ to the dead-end corner 21,27 and turns to watch them pass. One box if spoken
+@ to. No battle, no name, no reward.
+@ The trigger is gated on VAR_TEMP_1 == 0 and sets it on every path: a var-0
+@ trigger runs RunScriptImmediately and cannot wait on a movement (C408).
+@ =============================================
+
+VictoryRoad_1F_EventScript_StepsAsideMoved::
+	setobjectxyperm LOCALID_VICTORY_ROAD_CHALLENGER, 21, 27
+	setobjectmovementtype LOCALID_VICTORY_ROAD_CHALLENGER, MOVEMENT_TYPE_FACE_DOWN
+	setvar VAR_TEMP_1, 1
+	return
+
+VictoryRoad_1F_EventScript_StepsAsideTrigger::
+	goto_if_set FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE, VictoryRoad_1F_EventScript_StepsAsideTriggerEnd
+	lockall
+	applymovement LOCALID_VICTORY_ROAD_CHALLENGER, VictoryRoad_1F_Movement_ChallengerStepsAside
+	waitmovement 0
+	setflag FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE
+	setvar VAR_TEMP_1, 1
+	releaseall
+	end
+
+VictoryRoad_1F_EventScript_StepsAsideTriggerEnd::
+	setvar VAR_TEMP_1, 1
+	end
+
+VictoryRoad_1F_EventScript_Challenger::
+	lock
+	goto_if_set FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE, VictoryRoad_1F_EventScript_ChallengerTalk
+	applymovement LOCALID_VICTORY_ROAD_CHALLENGER, VictoryRoad_1F_Movement_ChallengerStepsAside
+	waitmovement 0
+	setflag FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE
+	setvar VAR_TEMP_1, 1
+VictoryRoad_1F_EventScript_ChallengerTalk::
+	faceplayer
+	msgbox VictoryRoad_1F_Text_StepsAside, MSGBOX_DEFAULT
+	release
+	end
+
+VictoryRoad_1F_Movement_ChallengerStepsAside:
+	face_down
+	delay_16
+	walk_slow_up
+	walk_slow_up
+	face_player
+	step_end
+
+VictoryRoad_1F_Text_StepsAside:
+	.string "I got this far.\n"
+	.string "That's the story I'll tell.$"

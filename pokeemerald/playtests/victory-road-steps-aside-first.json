@@ -1,0 +1,118 @@
+{
+  "name": "victory-road-steps-aside-first",
+  "checks": "C408 v3.16 S1/S5/S7: arriving from the B1F ladder, the challenger stands on the 21,29 stairs with her back to the player (facing up, toward the League). Stepping on 21,31 makes her turn, pause, walk two slow steps up to the 21,27 corner and face the player, with no message box and no battle; sets FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE",
+  "scenario": {
+    "map": "MAP_VICTORY_ROAD_1F",
+    "x": 21,
+    "y": 32,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 50,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_STRENGTH",
+          "MOVE_EARTHQUAKE",
+          "MOVE_ROCK_SMASH"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "boots on the 21,32 ladder from B1F, the only way into 1F east before the League (the beat's arrival tile)"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 21,
+        "y": 32
+      }
+    },
+    {
+      "comment": "the map-name popup covers the top rows for its first seconds"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "steps-aside-before"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_VICTORY_ROAD_CHALLENGER",
+        "x": 21,
+        "y": 29,
+        "facing": "up"
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE": false
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 21,
+        "y": 31
+      }
+    },
+    {
+      "comment": "presses A until the step-aside script ends, recording any box it shows (it shows none)"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "I got this far"
+    },
+    {
+      "wait": 30
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_VICTORY_ROAD_CHALLENGER",
+        "x": 21,
+        "y": 27,
+        "facing": "down"
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE": true
+      }
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "expectPlayer": {
+        "x": 21,
+        "y": 31
+      }
+    },
+    {
+      "screenshot": "steps-aside-after"
+    }
+  ]
+}

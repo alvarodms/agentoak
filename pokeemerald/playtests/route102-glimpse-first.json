@@ -1,0 +1,102 @@
+{
+  "name": "route102-glimpse-first",
+  "checks": "C408: the Route 102 migration glimpse on 23,13 plays once (both boxes, sets FLAG_MIGRATION_GLIMPSE_ROUTE102) and then hands the field back: the player can step off, step back on (silent: VAR_TEMP_2 is 1 for the rest of the visit) and step off again. Before C408 the coord event was \"var\": \"0\" (RunScriptImmediately), and its lock/waitmovement/msgbox hung the game on this tile",
+  "scenario": {
+    "map": "MAP_ROUTE102",
+    "x": 23,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_RICK",
+      "TRAINER_CALVIN_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "23,12 / 24,13 are walkable e3 grass with no event; 22,13 (the other trigger tile) is c1, 23,14 is c1; Rick (25,15, faces up, sight 2) and Calvin are marked beaten so no sight line interferes"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 12
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 13
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": [
+        "A sharp, metallic clicking echoed",
+        "It locked onto you with a single red"
+      ]
+    },
+    {
+      "expectFlag": {
+        "FLAG_MIGRATION_GLIMPSE_ROUTE102": true
+      }
+    },
+    {
+      "comment": "the field must still respond: one more step proves the script released"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 24,
+        "y": 13
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 13
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "metallic clicking"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 12
+      }
+    }
+  ]
+}

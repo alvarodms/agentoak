@@ -1,0 +1,120 @@
+{
+  "name": "route126-gathering-first",
+  "checks": "C408: with Badge 7 and FLAG_GATHERING_EVENT unset, the C189 Gathering on Route 126 30-32,35 plays once (one box, sets FLAG_GATHERING_EVENT) and hands the field back: step off, step back on (silent: VAR_TEMP_2 is 1), step off again. Before C408 its coord events were \"var\": \"0\" (RunScriptImmediately) and its lockall hung the game on the tile (found by check_coord_triggers)",
+  "scenario": {
+    "map": "MAP_ROUTE126",
+    "x": 31,
+    "y": 34,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_WAILMER",
+        "level": 50,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE",
+          "MOVE_REST",
+          "MOVE_WATER_GUN"
+        ]
+      }
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    }
+  },
+  "steps": [
+    {
+      "comment": "the harness cannot surf yet: the player boots standing on the ocean at 31,34 (e1), so steps to other e1 water tiles pass the elevation check and the trigger fires as it does for a surfer (its elevation is 0, any elevation). No object within 13 tiles; VAR_REPEL_STEP_COUNT keeps surf encounters off (a level-50 lead)"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 34
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 35
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "The sea churns with movement."
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectFlag": {
+        "FLAG_GATHERING_EVENT": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_GATHERING_FOG_SET": true
+      }
+    },
+    {
+      "comment": "the field must still respond: one more step proves the script released"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 34
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 31,
+        "y": 35
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 35
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 30,
+        "y": 34
+      }
+    }
+  ]
+}

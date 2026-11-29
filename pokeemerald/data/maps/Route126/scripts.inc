@@ -184,7 +184,7 @@ Route126_Text_SwimmerQuestDone:
 @ =============================================
 @ The Gathering Event -- "The Gathering" (C189)
 @ The migration converges near Sootopolis.
-@ Triggers once post-Badge 7 via coord_events.
+@ Triggers once post-Badge 7 via coord_events (gated on VAR_TEMP_2 since C408).
 @ No encounter -- the player can only witness.
 @ =============================================
 
@@ -225,10 +225,13 @@ Route126_EventScript_TheGathering::
 	@ Mark event complete, mark fog permanent
 	setflag FLAG_GATHERING_EVENT
 	setflag FLAG_GATHERING_FOG_SET
+	setvar VAR_TEMP_2, 1
 	releaseall
 	end
 
+@ C408: the coord events are gated on VAR_TEMP_2 == 0 (a var-0 trigger runs RunScriptImmediately and hung on lockall)
 Route126_EventScript_TheGathering_End::
+	setvar VAR_TEMP_2, 1
 	end
 
 @ =============================================

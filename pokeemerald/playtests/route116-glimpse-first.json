@@ -1,0 +1,104 @@
+{
+  "name": "route116-glimpse-first",
+  "checks": "C408: the Route 116 migration glimpse on 38,14 plays once (both boxes, sets FLAG_MIGRATION_GLIMPSE_ROUTE116) and then hands the field back: the player can step off, step back on (silent: VAR_TEMP_2 is 1 for the rest of the visit) and step off again. Before C408 the coord event was \"var\": \"0\" (RunScriptImmediately), and its lock/waitmovement/msgbox hung the game on this tile",
+  "scenario": {
+    "map": "MAP_ROUTE116",
+    "x": 38,
+    "y": 15,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_JOHNSON",
+      "TRAINER_DEVAN",
+      "TRAINER_CLARK"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "38,15 / 37,14 are walkable e3 grass with no event (39,14 is the other trigger tile, 36,14 tall grass); Johnson (36,13) watches row 13 and Devan (42,13) row 13, Clark (36,17) column 36, all marked beaten anyway"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 15
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 14
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": [
+        "A tremor rippled through the ground",
+        "A faint, defiant cry echoed from"
+      ]
+    },
+    {
+      "expectFlag": {
+        "FLAG_MIGRATION_GLIMPSE_ROUTE116": true
+      }
+    },
+    {
+      "comment": "the field must still respond: one more step proves the script released"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 37,
+        "y": 14
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 14
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "tremor rippled"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 38,
+        "y": 15
+      }
+    }
+  ]
+}
