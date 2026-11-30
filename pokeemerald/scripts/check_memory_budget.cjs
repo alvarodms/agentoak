@@ -42,11 +42,16 @@ function wordCount(line) {
   return line.replace(/<!--[\s\S]*?-->/g, ' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
+// files{} value -> cap: a number, or { cap, gate } (gate: check_memory M4 fails when over, C410)
+function capValue(v) {
+  return v !== null && typeof v === 'object' ? v.cap : v;
+}
+
 // name -> cap or null (exempt or unbudgeted)
 function capFor(name, config) {
   // exempt globs match the memory-relative path or the basename (*-archive.md in any folder)
   if ((config.exempt || []).some((g) => globToRegExp(g).test(name) || globToRegExp(g).test(path.basename(name)))) return null;
-  if (config.files && Object.prototype.hasOwnProperty.call(config.files, name)) return config.files[name];
+  if (config.files && Object.prototype.hasOwnProperty.call(config.files, name)) return capValue(config.files[name]);
   for (const [glob, cap] of Object.entries(config.globs || {})) {
     if (globToRegExp(glob).test(name)) return cap;
   }
@@ -128,6 +133,7 @@ function selftest() {
     { name: 'unbudgeted.md', text: 'x\n'.repeat(500) },
   ], config);
   expect('clean fixture yields 0 findings', clean.length === 0);
+  expect('{ cap, gate } entry reads its cap', check([{ name: 'gated.md', text: 'a\nb\nc\n' }], { files: { 'gated.md': { cap: 2, gate: true } } }).some((f) => f.text === 'OVER gated.md 3/2'));
   expect('roadmap cycle = highest DONE row', roadmapCycle('## Roadmap\n| 389-395 | **DONE** |\n| 400 | **DONE** x |\n| 401 | next | — |\n') === 400);
 
   console.log(`check_memory_budget selftest: ${passed}/${total}`);
@@ -158,7 +164,7 @@ function main() {
   console.log(summary(findings, cycle, files.filter((f) => capFor(f.name, config) !== null).length));
 }
 
-module.exports = { check, capFor, roadmapCycle, lineCount, wordCount, globToRegExp };
+module.exports = { check, capFor, capValue, roadmapCycle, lineCount, wordCount, globToRegExp };
 
 if (require.main === module) {
   if (process.argv.includes('--selftest')) selftest();

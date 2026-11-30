@@ -1,13 +1,13 @@
 {
-  "_comment": "Line caps for memory/ files; report-only, run `make report_memory_budget` (C400) at the start of every tenth-cycle tidy. A file's own Maintenance/Budget header wins over this table: keep them equal. Archives (*-archive.md, */archive.md) are exempt.",
+  "_comment": "Line caps for memory/ files; report-only, run `make report_memory_budget` (C400) at the start of every tenth-cycle tidy. A file's own Maintenance/Budget header wins over this table: keep them equal. Archives (*-archive.md, */archive.md) are exempt. An entry written { \"cap\": N, \"gate\": true } is also a FAILING gate: `make check_memory` rule M4 (C410) fails when the file exceeds N lines (the two index files).",
   "files": {
     "strategy-notes.md": 200,
     "player-journey-map.md": 100,
     "tech-debt-backlog.md": 50,
     "creative-backlog.md": 30,
-    "pokemon-knowledge.md": 30,
+    "pokemon-knowledge.md": { "cap": 30, "gate": true },
     "failure-patterns.md": 100,
-    "completed-work.md": 60,
+    "completed-work.md": { "cap": 60, "gate": true },
     "sprite-iterations.md": 50,
     "sprite-knowledge.md": 60
   },

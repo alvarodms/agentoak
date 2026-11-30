@@ -28,19 +28,26 @@
 //       (HISTORY_MARKERS) are skipped, as are placeholders (TRAINER_X) and
 //       tokens cut short by the regex (ending `_`). Exceptions go in ALLOWLIST
 //       with a reason. Fewer than MIN_REFS parsed refs = parser failure (C323).
+//   M4. Index size gate (C410). memory/memory-budgets.json `files` entries
+//       written `{ "cap": N, "gate": true }` (the index files completed-work.md
+//       and pokemon-knowledge.md) fail when the file has more than N lines. Other
+//       budgets stay report-only (`make report_memory_budget`). Config and line
+//       counting are check_memory_budget.cjs's own (required, not copied).
 //
-// Fails (exit 1) on any FAIL line.
+// Fails (exit 1) on any FAIL line (M1-M4).
 //
 // Usage: node scripts/check_memory_claims.cjs [--selftest]
 //        (run by `make check_memory`, part of `make check_all`)
 
 const fs = require('fs');
 const path = require('path');
+const { capFor, lineCount } = require('./check_memory_budget.cjs');
 
 const POKEEMERALD = path.resolve(__dirname, '..');
 const REPO = path.resolve(__dirname, '../..');
 const MEMORY = path.join(REPO, 'memory');
 const CLAIMS_JSON = path.join(MEMORY, 'claims.json');
+const BUDGETS_JSON = path.join(MEMORY, 'memory-budgets.json');
 const MIN_REFS = 30;
 
 const HISTORY_MARKERS = ['(was', 'ex-', 'renamed', 'LOST', 'dropped', 'retired'];
@@ -231,6 +238,24 @@ function checkAllowlist(allowlist, tree) {
   return errors;
 }
 
+// ---------- M4 index size gate ----------
+
+// budgets config, files [{ name (memory-relative), text }] -> { count, errors }
+function checkGatedSizes(config, files) {
+  const errors = [];
+  const gated = Object.entries((config && config.files) || {})
+    .filter(([, v]) => v !== null && typeof v === 'object' && v.gate === true)
+    .map(([name]) => name);
+  for (const name of gated) {
+    const cap = capFor(name, config);
+    const file = files.find((f) => f.name === name);
+    if (typeof cap !== 'number') errors.push(`FAIL M4 ${name}: gate entry needs a numeric cap`);
+    else if (!file) errors.push(`FAIL M4 ${name}: gated file does not exist`);
+    else if (lineCount(file.text) > cap) errors.push(`FAIL M4 OVER ${name} ${lineCount(file.text)}/${cap} lines`);
+  }
+  return { count: gated.length, errors };
+}
+
 // ---------- selftest ----------
 
 function selftest() {
@@ -277,6 +302,13 @@ function selftest() {
   expect('M3 placeholders skipped', refs('TRAINER_X and FLAG_HIDE_* and FLAG_TEMP_').errors.length === 0);
   expect('M3 live allowlist row passes', checkAllowlist([{ token: 'TRAINER_REAL', in: 'include/constants/opponents.h', reason: 't' }], tree).length === 0);
   expect('M3 allowlist works', checkRefs([{ name: 'n.md', text: `${filler} TRAINER_OK_ALLOWED` }], headers, [{ token: 'TRAINER_OK_ALLOWED', reason: 't' }]).allowlisted === 1);
+
+  const gateConfig = { files: { 'index.md': { cap: 3, gate: true }, 'free.md': 1 } };
+  const linesOf = (n) => 'x\n'.repeat(n);
+  expect('M4 gated file at cap+1 fails', checkGatedSizes(gateConfig, [{ name: 'index.md', text: linesOf(4) }]).errors.some((e) => e === 'FAIL M4 OVER index.md 4/3 lines'));
+  expect('M4 gated file missing fails', checkGatedSizes(gateConfig, []).errors.length === 1);
+  expect('M4 gated file at cap passes', checkGatedSizes(gateConfig, [{ name: 'index.md', text: linesOf(3) }, { name: 'free.md', text: linesOf(50) }]).errors.length === 0);
+  expect('M4 counts only gate:true entries', checkGatedSizes(gateConfig, [{ name: 'index.md', text: '' }]).count === 1);
 
   for (const f of failures) console.error(`check_memory selftest FAILED: ${f}`);
   console.log(`check_memory selftest: ${passed}/${total}`);
@@ -331,15 +363,27 @@ function main() {
   const m3 = checkRefs(refFiles, headers);
   errors.push(...m3.errors, ...checkAllowlist(ALLOWLIST, tree));
 
+  let m4 = { count: 0, errors: [] };
+  try {
+    const budgets = JSON.parse(fs.readFileSync(BUDGETS_JSON, 'utf8'));
+    const gatedFiles = Object.keys(budgets.files || {})
+      .filter((name) => fs.existsSync(path.join(MEMORY, name)))
+      .map((name) => ({ name, text: fs.readFileSync(path.join(MEMORY, name), 'utf8') }));
+    m4 = checkGatedSizes(budgets, gatedFiles);
+  } catch (e) {
+    m4.errors.push(`FAIL M4 memory/memory-budgets.json: ${e.message}`);
+  }
+  errors.push(...m4.errors);
+
   if (errors.length) {
     for (const e of errors) console.error(e);
     console.error(`check_memory: ${errors.length} failure(s)`);
     process.exit(1);
   }
-  console.log(`check_memory: M1 ${m1.count} tags, M2 ${m2.count} claims, M3 ${m3.count} refs (${m3.allowlisted} allowlisted): OK`);
+  console.log(`check_memory: M1 ${m1.count} tags, M2 ${m2.count} claims, M3 ${m3.count} refs (${m3.allowlisted} allowlisted), M4 ${m4.count} gated files: OK`);
 }
 
-module.exports = { checkSpec, checkArtifactTags, checkClaims, checkRefs, checkAllowlist, makeTargets, isPlaceholder, fakeTree, ALLOWLIST };
+module.exports = { checkSpec, checkArtifactTags, checkClaims, checkRefs, checkAllowlist, checkGatedSizes, makeTargets, isPlaceholder, fakeTree, ALLOWLIST };
 
 if (require.main === module) {
   if (process.argv.includes('--selftest')) selftest();

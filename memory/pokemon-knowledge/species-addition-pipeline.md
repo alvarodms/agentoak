@@ -1,6 +1,6 @@
 ---
 name: Species Addition Pipeline
-description: 19-file checklist for adding new Pokémon species to pokeemerald — verified C222 with gap-filler tool
+description: 19-file checklist for adding new Pokémon species to pokeemerald (gap-filler tool C222; verified C410: `grep -n "19 target files" scripts/complete_species_registration.cjs` → line 6)
 type: reference
 ---
 

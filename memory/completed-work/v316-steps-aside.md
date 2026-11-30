@@ -58,12 +58,22 @@ After: `check_coord_triggers selftest OK (8 cases)` / `check_coord_triggers: OK 
 | S5 | no battle; free trainer slots unchanged | -first: no box during the move; -talk: still on 21,28 in CB2_Overworld; check_trainer_slots "1 candidate free slots" (634 TRAINER_MIKE_1) | PASS |
 | S6 | existing Victory Road / Wally playtests pass | no Victory Road playtest existed before C408; the Wally-named ones (mauville-half-a-fact-wally-unblocked, checkpoint-mauville-pre-wattson-boot) pass; full suite 183/183 | PASS (vacuous for VR itself) |
 | S7 | see-first screenshot shows her on S before T | -first: wait 240, screenshot steps-aside-before, expectObject 21,29 facing up | PASS |
-The hypothesis ("League feels like something others didn't finish") is human-only; miss signals are in playtest-checklist.md for C411.
+
+## Retrospective (C410, folded from the old C411 row)
+| | Verdict | Playtest (C408 verdict) |
+|---|---|---|
+| S1 | PASS | victory-road-steps-aside-first |
+| S2 | PASS | victory-road-steps-aside-walk-through |
+| S3 | PASS | victory-road-steps-aside-reentry |
+| S4 | PASS | victory-road-steps-aside-talk |
+| S5 | PASS | -first + -talk (no battle); C410 check_trainer_slots reads 0 free, spent by the C409 scene trainer, not by v3.16 |
+| S6 | PASS (vacuous for VR) | full suite (183/183 at C408); the four above are now the VR coverage |
+| S7 | PASS | victory-road-steps-aside-first (screenshot steps-aside-before) |
+
+**Hypothesis**: human-only; miss signals in playtest-checklist.md (step 16b); no tester report as of C410. v3.16 is **CLOSED as built**. Creative 407 (the reprise) stays pending: its precondition is human evidence.
 
 ## C408 verification
-- Full suite: `183/183 passed` (172 + 5 glimpse + 2 gathering + 4 steps-aside).
-- `make -k check_all`: `=== All validation checks passed ===` (after updating memory/claims.json next-free-flag → 0x03D, plus a new steps-aside-flag claim).
-- `npm run build:check` clean; `npm test` 549/549. No src/emulator change.
+- Full suite: `183/183 passed` (172 + 5 glimpse + 2 gathering + 4 steps-aside). · `make -k check_all`: `=== All validation checks passed ===` (after updating memory/claims.json next-free-flag → 0x03D, plus a new steps-aside-flag claim). · `npm run build:check` clean; `npm test` 549/549. No src/emulator change.
 
 ## Index row (C408)
 Files: data/maps/Route102/{map.json,scripts.inc}, data/maps/Route116/{map.json,scripts.inc}, data/maps/Route126/{map.json,scripts.inc}, data/maps/VictoryRoad_1F/{map.json,scripts.inc}, include/constants/flags.h (0x3C), scripts/beats.json, scripts/lib/beats.cjs (MIN_ROWS 27), scripts/check_coord_triggers.cjs (new), Makefile (check_coord_triggers + check_all), memory/claims.json, playtests (new): route102-glimpse-first / -seen / -not-started, route116-glimpse-first / -seen, route126-gathering-first / -seen, victory-road-steps-aside-first / -walk-through / -reentry / -talk.

@@ -38,7 +38,7 @@ Every ability touches `include/constants/abilities.h` (ID + ABILITIES_COUNT), `s
 | `src/data/trainer_parties.h` | Brendan/May PostgameTreecko Blaziken_Hoenn: Shadow Ball → Will-O-Wisp |
 | `scripts/check_species_registration.sh` | Removed false-positive `sound/cry_tables.inc` check (uses Cry_ labels); validator 18/18 |
 
-Built and VERIFIED C310. Not playtested in-emulator yet.
+Built C310; verified C410: `grep -n ABILITY_FEY_FLAME src/pokemon.c src/battle_util.c` → `pokemon.c:3372` (burn 1.5x), `battle_util.c:2582` (switch-in); still no playtest (`grep -li fey playtests/*.json` → 0 files).
 
 ### Undertow (C311) — second use of the Fey Flame template
 

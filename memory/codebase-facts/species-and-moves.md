@@ -32,4 +32,4 @@ Moved verbatim from memory/codebase-facts.md in C380 (index: [../codebase-facts.
 
 **Shared subroutines**: `IceCrystalEffectShort` (ice hit particles), `FlamethrowerCreateFlames` (fire stream), `EmberFireHit` (fire flare).
 
-**Species count (C308)**: 40 custom species, all 27/27: 12 cross-gen evos + 25 _HOENN forms (9 Changed Three) + Carbink/Toxapex/Lucario line imports. AMBIPOM=448, CARBINK=449, TOXAPEX=450, EGG=451=NUM_SPECIES. **The Changed Three (439-447), Shroomish/Breloom_Hoenn and Carbink all HAVE tmhm_learnsets.h rows** (grep-verified C309; the old "no TM rows" note was wrong).
+**Species count (C308)**: 40 custom species, all 27/27: 12 cross-gen evos + 25 _HOENN forms (9 Changed Three) + Carbink/Toxapex/Lucario line imports. AMBIPOM=448, CARBINK=449, TOXAPEX=450, EGG=451=NUM_SPECIES. **The Changed Three (439-447), Shroomish/Breloom_Hoenn and Carbink all HAVE tmhm_learnsets.h rows** (verified C410: `grep -c "\[SPECIES_<X>\]" src/data/pokemon/tmhm_learnsets.h` → 1 for each of TREECKO..SWAMPERT_HOENN, SHROOMISH/BRELOOM_HOENN, CARBINK; the old "no TM rows" note was wrong). Counts: claims.json num-species / toxapex-450.
