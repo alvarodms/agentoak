@@ -1,0 +1,10 @@
+{
+  "_note": "C409 scene-trainer playtest fixture B (NavelRock_Down01, unreachable): a second row, battled after A in one session (playtest scene-trainer-rebattle). Prize money 4 x 9 x 12 = 432. Apply with: node scripts/generate_trainer.cjs scripts/trainer_configs/scene_test_b.json --dry-run, then without --dry-run.",
+  "mode": "scene",
+  "cycle": 409,
+  "sceneName": "TEST_B",
+  "partyName": "sSceneParty_TestB",
+  "party": [
+    { "iv": 0, "lvl": 9, "species": "SPECIES_MAKUHITA" }
+  ]
+}

@@ -1,8 +1,13 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
 
-**Cycle**: 407 (trimmed C390; last research C407) | **Date**: November 2026
+**Cycle**: 409 (trimmed C390; last research C409) | **Date**: November 2026
 
 ---
+
+## C409 — One ID, many parties (scene trainer; searched Nov 2026, forum + wiki, no hack ships this exact pattern)
+- **Nearest precedent = pret wiki "Change Enemy Trainer Parties Depending on Difficulty"**: either widen struct Trainer with extra party fields or keep parallel gTrainers arrays, picked at read time. Same "pick the party when it is read" idea as our accessor. The excerpt shows only CreateNPCTrainerParty edits. Nothing says it also patches the level-sum (transition) or prize-money readers, so treat those as ours to prove.
+- **pokeemerald-expansion went the other way**: Trainer Party Pools (1.11.0, PR #5731, docs/tutorials/how_to_trainer_party_pool.md) draw a randomized team per trainer from a pool, and 1.16.0 moved parties into runtime gParties[B_TRAINER_*]. Party = runtime data, ID = identity. Nobody shares one ID across different faces. The community norm for variants (rival starters, PokeCommunity 536344) is a separate ID per party. That supports the C407 note "a second face forces an identity accessor or another slot".
+- **Failure report (PokeCommunity 536053, expansion 1.10, unanswered)**: `special SetRandomTrainerParty` before `trainerbattle_single` → infinite loop after the battle, and release/releaseall don't work. Lesson: the risk is the post-battle script return, not the battle start. A scene playtest must assert control returns (walk a step after the win) and cover a whiteout. A thread on battle vars also notes they reset after a win or whiteout, so set the scene var right before trainerbattle every time.
 
 ## C363 — Watched NPC walk (forager 18,34 → 11,24; searched Nov 2026; thin, mostly forum craft)
 - Cutscene craft (Fable / Half-Life 2 cited; "design sins" critiques): a lock is accepted when brief and purposeful; complaints come from locks held past the story moment. Keep the locked walk short and give the player control back fast.
@@ -43,6 +48,7 @@
 - C407 (PokeCommunity post 9488210): a hacker who ran out of all 743 vanilla slots was told to move TRAINER_FLAGS_START off the existing flags and append at the end of the list. That is a save-breaking relocation, so it suits only a full reset. The non-breaking option is to recycle never-reached rematch tiers (_4/_5 parties), since flags past TRAINERS_COUNT are swept by loops (thread 445089: "battles won't start" when flags overlap).
 
 ## Sources
+- C409: github-wiki-see.page/m/pret/pokeemerald/wiki/Change-Enemy-Trainer-Parties-Depending-on-Difficulty · newreleases.io rh-hideout/pokeemerald-expansion 1.11.0 · rh-hideout.github.io/pokeemerald-expansion/changelogs/1.16.x/1.16.0.html · pokecommunity.com/threads/pokeemerald-expansion-custom-special-causes-loop-after-trainer-battle.536053 · pokecommunity.com/threads/pokefirered-how-to-change-rival-starter.536344
 - C363: nomadsreviews.co.uk design-sins-taking-control-away-from-the-player · pokecommunity.com/threads/movesprite-command.371236 · pokecommunity.com/threads/camera-movement.441483 · github.com/pret/pokeemerald/wiki/Keep-the-Camera-from-Making-Waves
 - C361: upcomer.com (Arceus research tasks) · tcrf.net/Majora%27s_Mask_3D · itch.io/post/8931839
 - C358: filmstories.co.uk/?p=83138 · strayspark.studio dialogue trees · bulbapedia Professor_Birch

@@ -5623,6 +5623,7 @@ static u32 GetTrainerMoneyToGive(u16 trainerId)
     u32 i = 0;
     u32 lastMonLevel = 0;
     u32 moneyReward;
+    struct TrainerPartyFields fields;
 
     if (trainerId == TRAINER_SECRET_BASE)
     {
@@ -5630,30 +5631,31 @@ static u32 GetTrainerMoneyToGive(u16 trainerId)
     }
     else
     {
-        switch (gTrainers[trainerId].partyFlags)
+        GetTrainerPartyFields(trainerId, &fields); /* C409: scene-trainer rows */
+        switch (fields.partyFlags)
         {
         case 0:
             {
-                const struct TrainerMonNoItemDefaultMoves *party = gTrainers[trainerId].party.NoItemDefaultMoves;
-                lastMonLevel = party[gTrainers[trainerId].partySize - 1].lvl;
+                const struct TrainerMonNoItemDefaultMoves *party = fields.party.NoItemDefaultMoves;
+                lastMonLevel = party[fields.partySize - 1].lvl;
             }
             break;
         case F_TRAINER_PARTY_CUSTOM_MOVESET:
             {
-                const struct TrainerMonNoItemCustomMoves *party = gTrainers[trainerId].party.NoItemCustomMoves;
-                lastMonLevel = party[gTrainers[trainerId].partySize - 1].lvl;
+                const struct TrainerMonNoItemCustomMoves *party = fields.party.NoItemCustomMoves;
+                lastMonLevel = party[fields.partySize - 1].lvl;
             }
             break;
         case F_TRAINER_PARTY_HELD_ITEM:
             {
-                const struct TrainerMonItemDefaultMoves *party = gTrainers[trainerId].party.ItemDefaultMoves;
-                lastMonLevel = party[gTrainers[trainerId].partySize - 1].lvl;
+                const struct TrainerMonItemDefaultMoves *party = fields.party.ItemDefaultMoves;
+                lastMonLevel = party[fields.partySize - 1].lvl;
             }
             break;
         case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:
             {
-                const struct TrainerMonItemCustomMoves *party = gTrainers[trainerId].party.ItemCustomMoves;
-                lastMonLevel = party[gTrainers[trainerId].partySize - 1].lvl;
+                const struct TrainerMonItemCustomMoves *party = fields.party.ItemCustomMoves;
+                lastMonLevel = party[fields.partySize - 1].lvl;
             }
             break;
         }

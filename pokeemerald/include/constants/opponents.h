@@ -635,7 +635,7 @@
 #define TRAINER_CLARK                       631
 #define TRAINER_ERIC                        632
 #define TRAINER_MOSSDEEP_CHARM_GRUNT        633  // C404: reclaimed ex-LUCAS_2
-#define TRAINER_MIKE_1                      634
+#define TRAINER_SCENE                       634  // C409: reclaimed ex-MIKE_1
 #define TRAINER_MIKE_2                      635
 #define TRAINER_TRENT_2                     636
 #define TRAINER_TRENT_3                     637

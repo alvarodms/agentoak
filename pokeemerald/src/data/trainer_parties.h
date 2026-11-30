@@ -10598,18 +10598,11 @@ static const struct TrainerMonNoItemCustomMoves sParty_MossdeepCharmGrunt[] = {
     }
 };
 
-static const struct TrainerMonNoItemCustomMoves sParty_Mike1[] = {
+static const struct TrainerMonNoItemDefaultMoves sParty_SceneTrainer[] = {
     {
     .iv = 0,
-    .lvl = 10,
-    .species = SPECIES_PELIPPER,
-    .moves = {MOVE_GUST, MOVE_GROWL, MOVE_NONE, MOVE_NONE}
-    },
-    {
-    .iv = 0,
-    .lvl = 10,
-    .species = SPECIES_POOCHYENA,
-    .moves = {MOVE_BITE, MOVE_SCARY_FACE, MOVE_NONE, MOVE_NONE}
+    .lvl = 40,
+    .species = SPECIES_LINOONE,
     }
 };
 

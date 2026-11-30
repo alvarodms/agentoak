@@ -91,6 +91,17 @@ struct Trainer
     /*0x24*/ union TrainerMonPtr party;
 };
 
+// C409: the three party fields of struct Trainer, as read at battle time through
+// GetTrainerPartyFields (battle_main.c). Shaped so identity fields can be added later.
+struct TrainerPartyFields
+{
+    u8 partyFlags;
+    u8 partySize;
+    union TrainerMonPtr party;
+};
+
+extern const struct TrainerPartyFields gSceneTrainerParties[];
+
 #define TRAINER_ENCOUNTER_MUSIC(trainer) ((gTrainers[trainer].encounterMusic_gender & 0x7F))
 
 extern const u16 gMinigameDigits_Pal[];

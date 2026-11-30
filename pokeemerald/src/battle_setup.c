@@ -742,18 +742,21 @@ static u8 GetSumOfEnemyPartyLevel(u16 opponentId, u8 numMons)
     u8 i;
     u8 sum;
     u32 count = numMons;
+    struct TrainerPartyFields fields;
 
-    if (gTrainers[opponentId].partySize < count)
-        count = gTrainers[opponentId].partySize;
+    GetTrainerPartyFields(opponentId, &fields); /* C409: scene-trainer rows */
+
+    if (fields.partySize < count)
+        count = fields.partySize;
 
     sum = 0;
 
-    switch (gTrainers[opponentId].partyFlags)
+    switch (fields.partyFlags)
     {
     case 0:
         {
             const struct TrainerMonNoItemDefaultMoves *party;
-            party = gTrainers[opponentId].party.NoItemDefaultMoves;
+            party = fields.party.NoItemDefaultMoves;
             for (i = 0; i < count; i++)
                 sum += party[i].lvl;
         }
@@ -761,7 +764,7 @@ static u8 GetSumOfEnemyPartyLevel(u16 opponentId, u8 numMons)
     case F_TRAINER_PARTY_CUSTOM_MOVESET:
         {
             const struct TrainerMonNoItemCustomMoves *party;
-            party = gTrainers[opponentId].party.NoItemCustomMoves;
+            party = fields.party.NoItemCustomMoves;
             for (i = 0; i < count; i++)
                 sum += party[i].lvl;
         }
@@ -769,7 +772,7 @@ static u8 GetSumOfEnemyPartyLevel(u16 opponentId, u8 numMons)
     case F_TRAINER_PARTY_HELD_ITEM:
         {
             const struct TrainerMonItemDefaultMoves *party;
-            party = gTrainers[opponentId].party.ItemDefaultMoves;
+            party = fields.party.ItemDefaultMoves;
             for (i = 0; i < count; i++)
                 sum += party[i].lvl;
         }
@@ -777,7 +780,7 @@ static u8 GetSumOfEnemyPartyLevel(u16 opponentId, u8 numMons)
     case F_TRAINER_PARTY_CUSTOM_MOVESET | F_TRAINER_PARTY_HELD_ITEM:
         {
             const struct TrainerMonItemCustomMoves *party;
-            party = gTrainers[opponentId].party.ItemCustomMoves;
+            party = fields.party.ItemCustomMoves;
             for (i = 0; i < count; i++)
                 sum += party[i].lvl;
         }

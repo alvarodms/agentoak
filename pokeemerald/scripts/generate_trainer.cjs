@@ -14,6 +14,14 @@
 //            referenced outside opponents.h/trainers.h/trainer_parties.h, or
 //            when trainerId already exists. Appends trainerId to
 //            check_trainer_slots.cjs RECLAIMED, so a map script must battle it.
+//   scene    (C409) adds a row to the scene-trainer table instead of taking an ID:
+//            config { sceneName, partyName, party }. Appends the party array and a
+//            [SCENE_TRAINER_<sceneName>] row to src/data/scene_trainer_parties.h,
+//            adds #define SCENE_TRAINER_<sceneName> and bumps SCENE_TRAINER_COUNT in
+//            include/constants/scene_trainers.h. Refuses a duplicate scene name or a
+//            party name already used there or in trainer_parties.h (same data.c scope).
+//            A script battles it with setvar VAR_SCENE_TRAINER + TRAINER_SCENE
+//            (pattern and lint: scripts/check_scene_trainers.cjs).
 //
 // Every file edit is a pure text -> text transform; only main() reads/writes.
 //
@@ -30,6 +38,8 @@ const OPPONENTS_REL = 'include/constants/opponents.h';
 const TRAINERS_REL = 'src/data/trainers.h';
 const PARTIES_REL = 'src/data/trainer_parties.h';
 const SLOTS_REL = 'scripts/check_trainer_slots.cjs';
+const SCENE_CONSTANTS_REL = 'include/constants/scene_trainers.h';
+const SCENE_PARTIES_REL = 'src/data/scene_trainer_parties.h';
 
 // ---------------------------------------------------------------------------
 // Utility helpers (same patterns as generate_species.cjs)
@@ -342,6 +352,78 @@ function planReclaim(cfg, texts, refs) {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Pure transforms — SCENE mode (C409)
+// ---------------------------------------------------------------------------
+
+const SCENE_TABLE_MARKER = 'const struct TrainerPartyFields gSceneTrainerParties[';
+const SCENE_COUNT_RE = /^#define SCENE_TRAINER_COUNT (\d+)[^\n]*$/m;
+const SCENE_NAME_RE = /^[A-Z][A-Z0-9_]*$/;
+
+// Refusal reasons for a scene row (empty = OK). trainerPartiesText is
+// trainer_parties.h: data.c includes both files, so party names share one scope.
+function sceneRefusals(cfg, constantsText, sceneText, trainerPartiesText) {
+  const errors = [];
+  if (!cfg.sceneName || !SCENE_NAME_RE.test(cfg.sceneName)) errors.push(`sceneName must match ${SCENE_NAME_RE} (got ${cfg.sceneName})`);
+  else if (cfg.sceneName === 'COUNT') errors.push('sceneName COUNT is reserved (SCENE_TRAINER_COUNT)');
+  else if (new RegExp(`^#define SCENE_TRAINER_${escapeRe(cfg.sceneName)}\\b`, 'm').test(constantsText)) {
+    errors.push(`SCENE_TRAINER_${cfg.sceneName} already exists in ${SCENE_CONSTANTS_REL}`);
+  }
+  if (!cfg.partyName) errors.push('config has no partyName');
+  else {
+    const arr = new RegExp(`\\b${escapeRe(cfg.partyName)}\\[\\]`);
+    if (arr.test(sceneText)) errors.push(`party ${cfg.partyName}[] already exists in ${SCENE_PARTIES_REL}`);
+    if (arr.test(trainerPartiesText)) errors.push(`party ${cfg.partyName}[] already exists in ${PARTIES_REL}`);
+  }
+  if (!Array.isArray(cfg.party) || cfg.party.length < 1 || cfg.party.length > 6) errors.push('party must have 1-6 mons');
+  if (!SCENE_COUNT_RE.test(constantsText)) errors.push(`${SCENE_CONSTANTS_REL}: cannot find #define SCENE_TRAINER_COUNT`);
+  if (!sceneText.includes(SCENE_TABLE_MARKER)) errors.push(`${SCENE_PARTIES_REL}: cannot find ${SCENE_TABLE_MARKER}`);
+  return errors;
+}
+
+// constants/scene_trainers.h: SCENE_TRAINER_<NAME> = old count, count + 1.
+function transformSceneConstants(content, sceneName) {
+  const m = content.match(SCENE_COUNT_RE);
+  if (!m) throw new Error(`${SCENE_CONSTANTS_REL}: cannot find #define SCENE_TRAINER_COUNT`);
+  const n = parseInt(m[1], 10);
+  const newBlock = `#define SCENE_TRAINER_${sceneName} ${n}\n#define SCENE_TRAINER_COUNT ${n + 1}`;
+  return { content: content.slice(0, m.index) + newBlock + content.slice(m.index + m[0].length), oldBlock: m[0], newBlock, index: n };
+}
+
+// scene_trainer_parties.h: party array before the table, row at the table's end.
+function transformScenePartiesAppend(content, sceneName, partyName, partyType, normalizedParty) {
+  const tableIdx = content.indexOf(SCENE_TABLE_MARKER);
+  if (tableIdx === -1) throw new Error(`${SCENE_PARTIES_REL}: cannot find ${SCENE_TABLE_MARKER}`);
+  const closeIdx = content.indexOf('\n};', tableIdx);
+  if (closeIdx === -1) throw new Error(`${SCENE_PARTIES_REL}: cannot find the closing }; of gSceneTrainerParties`);
+  const arr = genPartyEntry(partyName, partyType, normalizedParty);
+  const row = `    [SCENE_TRAINER_${sceneName}] = { .party = ${TYPE_TO_MACRO[partyType]}(${partyName}) },`;
+  const out = content.slice(0, tableIdx) + arr + '\n\n' + content.slice(tableIdx, closeIdx) + '\n' + row + content.slice(closeIdx);
+  return { content: out, oldBlock: '(append)', newBlock: `${arr}\n...\n${row}` };
+}
+
+// Both scene edits. texts: { constants, scene, parties } -> { errors } or { results }
+function planScene(cfg, texts) {
+  const errors = sceneRefusals(cfg, texts.constants, texts.scene, texts.parties);
+  if (errors.length) return { errors };
+  const partyType = detectPartyType(cfg.party);
+  const normalizedParty = normalizeParty(cfg.party, partyType);
+  try {
+    const co = transformSceneConstants(texts.constants, cfg.sceneName);
+    const sc = transformScenePartiesAppend(texts.scene, cfg.sceneName, cfg.partyName, partyType, normalizedParty);
+    return {
+      errors: [],
+      index: co.index,
+      results: [
+        { relPath: SCENE_CONSTANTS_REL, ...co },
+        { relPath: SCENE_PARTIES_REL, ...sc },
+      ],
+    };
+  } catch (err) {
+    return { errors: [err.message] };
+  }
+}
+
 // References to fromId in the check_trainer_slots scan set (opponents.h,
 // trainers.h and trainer_parties.h excluded) -> [{ file, n }]
 function scanRefs(fromId) {
@@ -472,6 +554,52 @@ function selftest() {
   if (modPa !== parties.replace(partyArr('TrainerMonNoItemDefaultMoves', 'sParty_Used', 'SPECIES_ZUBAT'), genPartyEntry('sParty_Used', 'ItemDefaultMoves', modParty))) {
     fail('modify changed more than the party array');
   }
+  // scene mode (C409): append a row + constant; refuse duplicate scene/party names
+  const sceneConstants = [
+    '#ifndef GUARD_X',
+    '#define SCENE_TRAINER_OLD 0',
+    '#define SCENE_TRAINER_COUNT 1',
+    '#endif',
+    '',
+  ].join('\n');
+  const sceneText = [
+    '// header',
+    partyArr('TrainerMonNoItemDefaultMoves', 'sSceneParty_Old', 'SPECIES_ZUBAT'),
+    '',
+    'const struct TrainerPartyFields gSceneTrainerParties[SCENE_TRAINER_COUNT] =',
+    '{',
+    '    [SCENE_TRAINER_OLD] = { .party = NO_ITEM_DEFAULT_MOVES(sSceneParty_Old) },',
+    '};',
+    '',
+  ].join('\n');
+  const sceneTexts = { constants: sceneConstants, scene: sceneText, parties };
+  const sceneCfg = {
+    mode: 'scene',
+    sceneName: 'NEW',
+    partyName: 'sSceneParty_New',
+    party: [{ species: 'SPECIES_POOCHYENA', lvl: 5, iv: 0, moves: ['MOVE_TACKLE'] }],
+  };
+  const sp = planScene(sceneCfg, sceneTexts);
+  if (sp.errors.length) fail(`valid scene refused: ${sp.errors.join('; ')}`);
+  if (sp.index !== 1) fail(`scene index ${sp.index}, expected 1`);
+  const sOut = Object.fromEntries(sp.results.map((r) => [r.relPath, r.content]));
+  if (sOut[SCENE_CONSTANTS_REL] !== sceneConstants.replace('#define SCENE_TRAINER_COUNT 1', '#define SCENE_TRAINER_NEW 1\n#define SCENE_TRAINER_COUNT 2')) {
+    fail(`scene constants wrong:\n${sOut[SCENE_CONSTANTS_REL]}`);
+  }
+  const sc = sOut[SCENE_PARTIES_REL];
+  const newArr = genPartyEntry('sSceneParty_New', 'NoItemCustomMoves', normalizeParty(sceneCfg.party, 'NoItemCustomMoves'));
+  const expectSc = sceneText
+    .replace('const struct TrainerPartyFields', `${newArr}\n\nconst struct TrainerPartyFields`)
+    .replace('NO_ITEM_DEFAULT_MOVES(sSceneParty_Old) },\n};', 'NO_ITEM_DEFAULT_MOVES(sSceneParty_Old) },\n    [SCENE_TRAINER_NEW] = { .party = NO_ITEM_CUSTOM_MOVES(sSceneParty_New) },\n};');
+  if (sc !== expectSc) fail(`scene parties wrong:\n${sc}`);
+  const sceneRefused = (label, c, needle) => {
+    const p = planScene(c, sceneTexts);
+    if (p.results || !p.errors.some((e) => e.includes(needle))) fail(`scene ${label}: expected refusal '${needle}', got ${JSON.stringify(p.errors)}`);
+  };
+  sceneRefused('duplicate scene name', { ...sceneCfg, sceneName: 'OLD' }, 'SCENE_TRAINER_OLD already exists');
+  sceneRefused('duplicate scene party', { ...sceneCfg, partyName: 'sSceneParty_Old' }, 'already exists in src/data/scene_trainer_parties.h');
+  sceneRefused('party clashes with trainer_parties.h', { ...sceneCfg, partyName: 'sParty_Used' }, 'already exists in src/data/trainer_parties.h');
+  sceneRefused('reserved COUNT', { ...sceneCfg, sceneName: 'COUNT' }, 'reserved');
   console.log('generate_trainer: selftest ok');
 }
 
@@ -486,7 +614,7 @@ function main() {
 
   if (!configPath) {
     console.error('Usage: node scripts/generate_trainer.cjs <config.json> [--dry-run] | --selftest');
-    console.error('       config "mode": create | modify | reclaim');
+    console.error('       config "mode": create | modify | reclaim | scene');
     process.exit(1);
   }
 
@@ -496,6 +624,10 @@ function main() {
   const cfg = JSON.parse(fs.readFileSync(fullConfigPath, 'utf8'));
 
   const mode = cfg.mode || 'create';
+  if (mode === 'scene') {
+    mainScene(cfg, dryRun);
+    return;
+  }
   const partyName = cfg.partyName;
   const partyType = detectPartyType(cfg.party);
   const normalizedParty = normalizeParty(cfg.party, partyType);
@@ -586,11 +718,42 @@ function main() {
   }
 }
 
+function mainScene(cfg, dryRun) {
+  console.log('Mode:       scene');
+  console.log(`Scene:      SCENE_TRAINER_${cfg.sceneName}`);
+  console.log(`Party:      ${cfg.partyName} (${(cfg.party || []).length} mon)`);
+  console.log('');
+  const texts = {
+    constants: readFile(SCENE_CONSTANTS_REL),
+    scene: readFile(SCENE_PARTIES_REL),
+    parties: readFile(PARTIES_REL),
+  };
+  const plan = planScene(cfg, texts);
+  if (plan.errors.length) {
+    console.error(`Refusing to add scene SCENE_TRAINER_${cfg.sceneName} (nothing written):`);
+    for (const e of plan.errors) console.error(`  ${e}`);
+    process.exit(1);
+  }
+  for (const r of plan.results) {
+    if (dryRun) {
+      console.log(`+++ ${r.relPath} +++`);
+      console.log(r.newBlock);
+      console.log('');
+    } else {
+      fs.writeFileSync(path.join(ROOT, r.relPath), r.content, 'utf8');
+      console.log(`  OK ${r.relPath}`);
+    }
+  }
+  console.log(`SCENE_TRAINER_${cfg.sceneName} = ${plan.index}. A script battles it with cleartrainerflag TRAINER_SCENE, setvar VAR_SCENE_TRAINER, SCENE_TRAINER_${cfg.sceneName}, then trainerbattle* TRAINER_SCENE (make check_scene_trainers).`);
+  console.log(dryRun ? 'Dry run complete — no files modified.' : '\nDone. Run `make check_scene_trainers` then `make` to validate.');
+}
+
 module.exports = {
   detectPartyType, normalizeParty, genPartyEntry, genTrainerEntry,
   transformOpponentsCreate, transformPartiesCreate, transformTrainersCreate,
   transformPartiesModify, transformTrainersModify,
   reclaimRefusals, transformOpponentsReclaim, transformTrainersReclaim, transformPartiesReclaim, transformSlotsReclaim, planReclaim,
+  sceneRefusals, transformSceneConstants, transformScenePartiesAppend, planScene,
 };
 
 if (require.main === module) {

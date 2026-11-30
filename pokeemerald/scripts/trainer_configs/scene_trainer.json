@@ -1,0 +1,18 @@
+{
+  "_note": "C409 scene-trainer engine: slot 634 (ex-MIKE_1, never battled, not in gRematchTable) becomes TRAINER_SCENE, the one ID every one-off scripted fight shares. The battle-time party comes from gSceneTrainerParties[VAR_SCENE_TRAINER] (src/data/scene_trainer_parties.h, GetTrainerPartyFields in battle_main.c). This LINOONE 40 party is the deliberate fallback, used only when the var is >= SCENE_TRAINER_COUNT (playtest scene-trainer-fallback). Identity (class/pic/name REMY/AI) is shared by every scene row; the name also seeds every scene mon's nature. Apply with: node scripts/generate_trainer.cjs scripts/trainer_configs/scene_trainer.json --dry-run, then without --dry-run.",
+  "mode": "reclaim",
+  "cycle": 409,
+  "fromId": "TRAINER_MIKE_1",
+  "trainerId": "TRAINER_SCENE",
+  "partyName": "sParty_SceneTrainer",
+  "trainerClass": "TRAINER_CLASS_COOLTRAINER",
+  "encounterMusic": "TRAINER_ENCOUNTER_MUSIC_COOL",
+  "trainerPic": "TRAINER_PIC_COOLTRAINER_M",
+  "trainerName": "REMY",
+  "items": [],
+  "doubleBattle": false,
+  "aiFlags": ["AI_SCRIPT_CHECK_BAD_MOVE", "AI_SCRIPT_TRY_TO_FAINT", "AI_SCRIPT_CHECK_VIABILITY"],
+  "party": [
+    { "iv": 0, "lvl": 40, "species": "SPECIES_LINOONE" }
+  ]
+}

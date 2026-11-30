@@ -78,6 +78,9 @@ bool8 TryRunFromBattle(u8 battler);
 void SpecialStatusesClear(void);
 bool8 IsChallengeBagLocked(void);
 
+struct TrainerPartyFields;
+void GetTrainerPartyFields(u16 trainerNum, struct TrainerPartyFields *out);
+
 extern struct MultiPartnerMenuPokemon gMultiPartnerParty[MULTI_PARTY_SIZE];
 
 extern const struct SpriteTemplate gUnusedBattleInitSprite;
