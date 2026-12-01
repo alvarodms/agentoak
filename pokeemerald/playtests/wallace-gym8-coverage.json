@@ -1,0 +1,162 @@
+{
+  "name": "wallace-gym8-coverage",
+  "checks": "C411 W3, REPORT-ONLY since the C411 measurement: a prepared player (WHISCASH and SWELLOW boxed for MANECTRIC and CACTURNE, LUDICOLO_HOENN with THUNDERBOLT), same levels and policy as wallace-gym8-full. W3 (win, ≤1 faint) FAILED C411: loss, 6 faints, 4 foe KOs (RELICANTH, MILOTIC, GYARADOS, WHISCASH), 15 turns; ARCANINE_HOENN alone took 4.",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY_GYM_1F",
+    "x": 9,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LUDICOLO_HOENN",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_THUNDERBOLT",
+          "MOVE_GIGA_DRAIN",
+          "MOVE_CHARGE",
+          "MOVE_PROTECT"
+        ]
+      },
+      {
+        "species": "SPECIES_MANECTRIC",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_THUNDERBOLT",
+          "MOVE_BITE",
+          "MOVE_QUICK_ATTACK",
+          "MOVE_THUNDER_WAVE"
+        ]
+      },
+      {
+        "species": "SPECIES_CACTURNE",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_NEEDLE_ARM",
+          "MOVE_GIGA_DRAIN",
+          "MOVE_FAINT_ATTACK",
+          "MOVE_PROTECT"
+        ]
+      },
+      {
+        "species": "SPECIES_SHELGON",
+        "level": 46,
+        "ability": 1,
+        "moves": [
+          "MOVE_DRAGON_BREATH",
+          "MOVE_HEADBUTT",
+          "MOVE_BITE",
+          "MOVE_PROTECT"
+        ]
+      },
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_SLASH",
+          "MOVE_FACADE",
+          "MOVE_HEADBUTT",
+          "MOVE_SHADOW_BALL"
+        ]
+      },
+      {
+        "species": "SPECIES_HARIYAMA",
+        "level": 43,
+        "ability": 1,
+        "moves": [
+          "MOVE_BRICK_BREAK",
+          "MOVE_VITAL_THROW",
+          "MOVE_STRENGTH",
+          "MOVE_FAKE_OUT"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Boots on 9,3 below JUAN (as juan-duet); 8,3 below WALLACE is MB_NORMAL c0 (`node scripts/map_scan.cjs SootopolisCity_Gym_1F 6-11 1-5`; 8,4 below it is the ice stair). No FLAG_SYS_GAME_CLEAR (Juan gives the pre-badge cameo, not the duet), no FLAG_DIFFICULTY_CHALLENGE. The battle ends on WALLACE's in-battle defeat line \"Bravo! Your POKéMON moved like water\" or \"whited out\"; \"RAIN BADGE\" is the field message after it."
+    },
+    {
+      "expectObject": {
+        "id": 1,
+        "x": 8,
+        "y": 2
+      }
+    },
+    {
+      "expectObject": {
+        "id": 3,
+        "x": 9,
+        "y": 2
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Show him your elegance"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 8,
+        "y": 3
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1200
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_RELICANTH",
+        "level": 41
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "moveFor": {
+          "SPECIES_WHISCASH": 2
+        },
+        "until": [
+          "Bravo! Your",
+          "whited out"
+        ],
+        "any": true,
+        "replace": true,
+        "maxTurns": 60
+      }
+    },
+    {
+      "expectBattleSummary": {}
+    },
+    {
+      "screenshot": "wallace-gym8-coverage-end"
+    }
+  ]
+}

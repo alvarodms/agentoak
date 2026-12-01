@@ -1,0 +1,47 @@
+# Script-trap lints (C411)
+
+Current state of the two C411 script-trap lints. Index: [lints.md](lints.md). `check_coord_triggers` (C408 var-0 trigger pass) is described there; this file holds its C411 additions and `check_intent`.
+
+## check_coord_triggers additions (C411)
+- **BLOCKING set** (C411 additions): waitdooranim, waitfieldeffect, fadescreenswapbuffers, fadescreenspeed, waitmoncry.
+- **Macros.** A line naming a macro from asm/macros/event_macros.inc is judged by the macro's body (`parseMacros`):
+    - a body with a blocking command is a hit, printed as `lock in macro M`;
+    - a body whose last command is end/return stops the walk.
+    - C411 needed this for MeteorFalls_B1F_2R: `EventMacro_StaticDenTryRemove` ends in `return`. Without it, the walk fell through into the next label's `lock`.
+
+## IMMEDIATE pass
+- **IMMEDIATE pass** (C411, same file, same walker): checks the map-header scripts that run through RunScriptImmediately with no frame passing.
+  - **What runs immediately** (src/script.c): MapHeaderRunScriptType for ON_LOAD, ON_TRANSITION, ON_RESUME, ON_RETURN_TO_FIELD and ON_DIVE_WARP, plus TryRunOnWarpIntoMapScript, which runs each `map_script_2` row of the ON_WARP_INTO_MAP_TABLE. ON_FRAME_TABLE is the only global-context type (ScriptContext_SetupScript), so it is skipped.
+  - **Roots** come from each map's `*_MapScripts::` table (`immediateRoots`). The error format is `IMMEDIATE <Map> <TYPE> <root> -> <cmd> (file:line)`, where TYPE ON_WARP_INTO marks a table row.
+  - **IMMEDIATE_ALLOWLIST** is keyed `"<Map> <TYPE> <root>"`, and a stale entry fails. It holds 10 vanilla roots, all safe in practice because of how each command's handler returns:
+    - 5 frontier/tent battle-room ON_WARP_INTO rows and TrainerHill_Entrance ON_RESUME use `applymovement`. ScrCmd_applymovement returns FALSE without waiting.
+    - PyramidFloor/Top ON_RESUME use `warpsilent`. It returns TRUE after DoDiveWarp, and the immediate loop just goes on.
+    - ContestHall ON_TRANSITION uses `waitstate` (wireless contests only). ScrCmd_waitstate stops the GLOBAL context and returns TRUE.
+    - PetalburgCity_Gym ON_LOAD reaches `waitstate` statically, but it is unreachable: VAR_0x8005 is 1 on that path.
+  - **Hack hits: 0.** No hack-added immediate script waits.
+  - **Gotcha:** `delay` in the immediate context doesn't hang. RunPauseTimer counts down once per loop pass, so it is silently a no-op. The intended wait never happens, and that is still a bug.
+  - **Output** (C411): `check_coord_triggers: OK (12 var-0 triggers scanned, 445 immediate map-script roots scanned (10 allowlisted), 0 blocking)`. Fewer than MIN_IMMEDIATE_ROOTS (100) roots fails as a parser failure.
+  - **Selftest** 16/16: the 8 C408 cases, plus 8 IMMEDIATE cases:
+    - ON_TRANSITION → call → msgbox (exactly one error);
+    - ON_LOAD with metatiles only (PASS);
+    - ON_FRAME_TABLE wait (PASS, skipped);
+    - ON_WARP_INTO row → delay;
+    - macro ending in return (PASS);
+    - macro with lock;
+    - allowlisted (PASS);
+    - stale allowlist.
+  - **Planted** C411: `delay 1` in SootopolisCity_Gym_1F_OnTransition gave `IMMEDIATE SootopolisCity_Gym_1F ON_TRANSITION SootopolisCity_Gym_1F_OnTransition -> delay (data/maps/SootopolisCity_Gym_1F/scripts.inc:10)` and `make: *** [Makefile:312: check_coord_triggers] Error 1`. After the revert it printed the OK line.
+
+## check_intent
+- **`make check_intent`** (C411, scripts/check_intent.cjs, in check_all after check_scene_trainers, before check_memory) enforces strategy-notes "Intent invariants". The prose there stays the source of the reason.
+  - **I1:** VictoryRoad_1F_EventScript_StepsAsideMoved keeps `setobjectmovementtype LOCALID_VICTORY_ROAD_CHALLENGER, MOVEMENT_TYPE_FACE_DOWN`, and nothing in that label says faceplayer or MOVEMENT_TYPE_FACE_UP.
+  - **I2:** RockDisplayNewest still shows Text_NewestSpaceHoldsTwo, that text says "two", and no other text label in MossdeepCity_StevensHouse/scripts.inc says "two" (word boundary, any case; I2_ALLOW is empty, 0 vanilla hits).
+  - **I3:** the OBJ_EVENT_GFX_GRAVE_LANTERN object stays in MtPyre_Summit/map.json (LOCALID_MT_PYRE_SUMMIT_LANTERN, hide flag FLAG_TEMP_1).
+    - No `removeobject` of its local id anywhere (its bare index counts on its own map only).
+    - `setflag FLAG_TEMP_1` is allowed only in MtPyre_Summit/scripts.inc and only in I3_HIDE_ALLOW: HideStillWarmLantern, the before-theft ON_TRANSITION. The scope is that one file because a temp flag only names objects on its own map.
+  - **I4:** the FortreeCity text that says "That peg stays empty now." (found by content: CharmKeeperPegStaysEmpty) is shown by a msgbox/message. No `clearflag FLAG_MOSSDEEP_WREN_GAVE_CHARM` / `FlagClear(FLAG_MOSSDEEP_WREN_GAVE_CHARM)` exists in data/src/include.
+  - **I5:** the ROM files (data/, src/, include/; .inc/.s/.c/.h) naming FLAG_LILYCOVE_GLIGAR_DOUBT must equal I5_READERS, 6 files with roles: flags.h, LilycoveCity, Route104, BirchsLab, Route106 (a comment), match_call.c. A new file fails with "I5 new reader of the page-3 doubt flag: <file> (D1: could this answer the '…?')", and a vanished one fails as stale. Playtests and scripts/ are out of scope.
+  - **Selftest** (7 plants on copies of the real tree, each diffed against the real result; each must add failures with only its own id): I1 FACE_UP, I1 faceplayer, I2 second "two" text, I3 removeobject, I3 setflag after the theft, I4 clearflag, I5 new reader.
+    - If a plant's anchor line is gone, the selftest fails only while the real tree passes. Otherwise it prints "skipped" and lets the real run name the failure.
+  - **Planted** C411: FACE_DOWN → FACE_UP in VictoryRoad_1F gave `FAIL I1 VictoryRoad_1F_EventScript_StepsAsideMoved no longer has "setobjectmovementtype LOCALID_VICTORY_ROAD_CHALLENGER, MOVEMENT_TYPE_FACE_DOWN" ...`, `FAIL I1 data/maps/VictoryRoad_1F/scripts.inc:261 ...` and `make: *** [Makefile:320: check_intent] Error 1`. After the revert it printed `I1-I5: 5 invariants OK`.
+  - **Adding an invariant:** prose in strategy-notes first, then a rule I6 + a plant + a claims.json bump (intent-invariant-count).
