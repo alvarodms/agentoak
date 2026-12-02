@@ -21,7 +21,7 @@ import path from "node:path";
 import { z } from "zod";
 import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
-import { BUTTONS, EmulatorSession, type Button, type RomBuild, type StartOptions } from "./session.js";
+import { BUTTONS, EmulatorSession, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
 import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
 import { SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, type Facing } from "./state.js";
 
@@ -250,6 +250,12 @@ const StepSchema = z.union([
      * single-target move's target prompt is answered with `target` (default "opponentLeft"; the other
      * foe when that one is gone). Spread moves (SURF, EARTHQUAKE) have no prompt.
      * `retargetAfter`: once a battle message containing `text` has shown, every later turn's target prompt uses `target` instead (a player reacting to a tell). Logged as `[retarget TARGET after turn N]`.
+     * `switchFor`: singles only. Per-foe hard switch, foe species constant → your species constant
+     * (e.g. {"SPECIES_WHISCASH": "SPECIES_CACTURNE"}). At a turn's action menu, when that foe is out, your Pokémon
+     * of that species is healthy and not already out, and no switch has been made for this foe's send-out yet,
+     * pick POKéMON → it (found by species in the party menu's current order) → SHIFT instead of FIGHT.
+     * Logged as `[switchFor FOE → PLAYER (menu slot N)]`, or `[switchFor FOE → PLAYER unavailable]` (once per
+     * send-out) when it is fainted or not in the party. A new foe species or a foe faint allows the next switch.
      * In-game partner battles (Steven): only your left battler is prompted; the partner's AI picks, and the summary
      * splits faints and foe KOs between you and the partner (see BattleSummary).
      */
@@ -263,6 +269,7 @@ const StepSchema = z.union([
       any: z.boolean().optional(),
       replace: z.boolean().optional(),
       retargetAfter: z.strictObject({ text: z.string().min(1), target: BattleTarget }).optional(),
+      switchFor: z.record(z.string(), z.string()).optional(),
     }),
   }),
   z.strictObject({
@@ -752,9 +759,9 @@ async function runStep(
   }
 
   if ("battleTurns" in step) {
-    const { move, moveFor, target, until, maxTurns = 10, forbid = [], any = false, replace = false, retargetAfter } = step.battleTurns;
+    const { move, moveFor, target, until, maxTurns = 10, forbid = [], any = false, replace = false, retargetAfter, switchFor } = step.battleTurns;
     result.battleLog ??= [];
-    await battleTurns(s, move, asList(until), maxTurns, asList(forbid), { any, replace, moveFor, target, retargetAfter, log: result.battleLog });
+    await battleTurns(s, move, asList(until), maxTurns, asList(forbid), { any, replace, moveFor, target, retargetAfter, switchFor, log: result.battleLog });
     const hp = (await s.readState()).party.map((mon) => (mon.maxHp ? Math.round((100 * mon.hp) / mon.maxHp) : 0));
     result.battleLog.push(`${PARTY_HP_MARK}${hp.join(",")}]`);
     result.battleSummaries = summarizeBattles(result.battleLog);
@@ -839,6 +846,24 @@ const MOVE_SLOT_PATH: Record<number, Button[]> = { 1: [], 2: ["RIGHT"], 3: ["DOW
 /** battleTurns' move slot for this turn: `moveFor[foe species]` when listed, else the default `move`. */
 export function pickMoveSlot(moveFor: Readonly<Record<string, number>> | undefined, speciesName: string | undefined, move: number): number {
   return (speciesName !== undefined ? moveFor?.[speciesName] : undefined) ?? move;
+}
+
+/**
+ * battleTurns' `switchFor`: the 1-based party menu slot to SHIFT to this turn, else undefined. Undefined when the
+ * foe isn't listed, a switch was already made for this send-out, the listed Pokémon is the active one, or it is
+ * fainted or not in `partyMenuOrder` (the party as the in-battle party menu lists it: slot 1 is the active one).
+ */
+export function pickSwitch(
+  switchFor: Readonly<Record<string, string>> | undefined,
+  foeSpecies: string | undefined,
+  activeSpecies: string | undefined,
+  partyMenuOrder: readonly { speciesName: string; hp: number }[],
+  alreadySwitched: boolean,
+): number | undefined {
+  const want = foeSpecies !== undefined ? switchFor?.[foeSpecies] : undefined;
+  if (!want || alreadySwitched || want === activeSpecies) return undefined;
+  const index = partyMenuOrder.findIndex((mon, i) => i > 0 && mon.speciesName === want && mon.hp > 0);
+  return index < 0 ? undefined : index + 1;
 }
 
 /**
@@ -1099,6 +1124,7 @@ async function battleTurns(
     moveFor?: Record<string, number>;
     target?: BattleTarget;
     retargetAfter?: { text: string; target: BattleTarget };
+    switchFor?: Record<string, string>;
     log?: string[];
   } = {},
 ): Promise<void> {
@@ -1111,6 +1137,7 @@ async function battleTurns(
   const doubles = await isDoubleBattle(s);
   // An in-game partner (Steven) is the player's right battler: one player prompt per turn, the AI picks for him.
   const partner = doubles && (await isPartnerBattle(s));
+  if (opts.switchFor && doubles) fail(`${label}: switchFor is singles-only, and this is a double battle`);
   if (partner && opts.log && needsPartnerMarker(opts.log)) {
     const sides = await readPartnerSides(s, label);
     opts.log.push(partnerPartyMarker(sides.partner, sides.player));
@@ -1144,10 +1171,32 @@ async function battleTurns(
     if (doubles) await answerTargetPrompt(s, target, label, opts.log);
     return { slot, menu };
   };
+  // switchFor: the foe send-out the last switch (or "unavailable" note) was made for; cleared when a foe faints.
+  let switchedFoe: string | undefined;
+  /** switchFor: SHIFT to the listed Pokémon instead of FIGHT; returns the action menu's text, or undefined to fight. */
+  const trySwitch = async (): Promise<string | undefined> => {
+    if (!opts.switchFor) return undefined;
+    const state = await s.readState();
+    const foe = state.battle?.[1]?.speciesName;
+    const active = state.battle?.[0]?.speciesName;
+    const want = foe !== undefined ? opts.switchFor[foe] : undefined;
+    if (!want || want === active || switchedFoe === foe) return undefined;
+    switchedFoe = foe;
+    // Outside the party menu gPlayerParty is in field order (no active slot 1): enough to say it's there and healthy.
+    if (pickSwitch(opts.switchFor, foe, active, [{ speciesName: "", hp: 0 }, ...state.party], false) === undefined) {
+      opts.log?.push(`[switchFor ${foe} → ${want} unavailable]`);
+      return undefined;
+    }
+    const menu = await battleText(s);
+    const slot = await shiftToPartyMenuSlot(s, label, (party) => pickSwitch(opts.switchFor, foe, active, party, false));
+    opts.log?.push(`[switchFor ${foe} → ${want} (menu slot ${slot})]`);
+    return menu;
+  };
   for (let turn = 1; turn <= maxTurns; turn++) {
     const prompt = await battleText(s);
     await logBattleMessage(s, opts.log, prompt, partner); // the "What will … do?" prompt: summarizeBattle counts these as turns
-    let { slot, menu } = await fight();
+    const switchMenu = await trySwitch();
+    let { slot, menu } = switchMenu !== undefined ? { slot: 0, menu: switchMenu } : await fight();
     let partnerDone = !doubles || partner;
     // B in the move menu would cancel the choice: wait for the turn's first message before tapping it.
     let text = await battleText(s);
@@ -1188,6 +1237,7 @@ async function battleTurns(
         idle = 0;
         seen.push(text);
         await logBattleMessage(s, opts.log, text, partner);
+        if (/^Foe .* fainted!$/.test(flatten(text))) switchedFoe = undefined;
         const bad = forbidden(text, forbid);
         if (bad) fail(`${label}: turn ${turn} showed forbidden ${JSON.stringify(bad)}; seen ${JSON.stringify(seen)}`);
         const next = retargetFor(opts.retargetAfter, text, retargeted);
@@ -1273,15 +1323,15 @@ async function sendOutNext(s: EmulatorSession, label: string, doubles = false, p
 }
 
 /**
- * battleSwitch: at the next "What will" action menu pick POKéMON (bottom left of
- * FIGHT / BAG / POKéMON / RUN), move the party menu cursor from slot 1 down to
- * `slot` (party position, 1-based), choose SHIFT, then tap B through the turn until
- * the next "What will" (returns there). Fails if the party menu never opens or closes,
- * if the battle ends during the turn, or if a message shows a `forbid` string.
+ * With the action menu open: POKéMON (bottom left of FIGHT / BAG / POKéMON / RUN), then the party menu slot `pick`
+ * returns (1-based; it gets the party in the menu's order, which is gPlayerParty's while the menu is open), then
+ * SHIFT, and waits for the battle screen. Returns the slot. Shared by battleSwitch and battleTurns' switchFor.
  */
-async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly string[]): Promise<void> {
-  const label = `battleSwitch slot ${slot}`;
-  await waitForBattleText(s, "What will", 1800);
+async function shiftToPartyMenuSlot(
+  s: EmulatorSession,
+  label: string,
+  pick: (partyMenuOrder: readonly PartyMember[]) => number | undefined,
+): Promise<number> {
   await s.press("DOWN");
   await s.press("LEFT");
   await s.press("A");
@@ -1292,15 +1342,32 @@ async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly s
     cb = (await s.callbacks()).callback2;
   }
   await s.run(60); // let the party menu fade in and take input
+  const party = (await s.readState()).party;
+  const slot = pick(party);
+  if (slot === undefined) fail(`${label}: nothing to pick in the party menu (${party.map((m) => `${m.speciesName} ${m.hp}`).join(", ")})`);
   for (let i = 1; i < slot; i++) await s.press("DOWN");
   await s.press("A"); // opens SHIFT / SUMMARY / CANCEL, SHIFT first
   await s.run(20);
   await s.press("A");
   for (let f = 0; cb !== "BattleMainCB2"; f += 10) {
-    if (f >= 600) fail(`${label}: never returned to battle (callback2 ${cb}); is slot ${slot} empty, fainted or already out?`);
+    if (f >= 600) fail(`${label}: never returned to battle (callback2 ${cb}); is menu slot ${slot} empty, fainted or already out?`);
     await s.run(10);
     cb = (await s.callbacks()).callback2;
   }
+  return slot;
+}
+
+/**
+ * battleSwitch: at the next "What will" action menu pick POKéMON (bottom left of
+ * FIGHT / BAG / POKéMON / RUN), move the party menu cursor from slot 1 down to
+ * `slot` (party position, 1-based), choose SHIFT, then tap B through the turn until
+ * the next "What will" (returns there). Fails if the party menu never opens or closes,
+ * if the battle ends during the turn, or if a message shows a `forbid` string.
+ */
+async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly string[]): Promise<void> {
+  const label = `battleSwitch slot ${slot}`;
+  await waitForBattleText(s, "What will", 1800);
+  await shiftToPartyMenuSlot(s, label, () => slot);
   const seen: string[] = [];
   let text = await battleText(s);
   // The action menu's "What will" may still be the displayed string until the switch message prints.

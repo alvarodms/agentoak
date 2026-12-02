@@ -1,0 +1,220 @@
+{
+  "name": "wallace-gym8-prepared",
+  "checks": "C412 W5 (win, ≤3 faints) PASSES undialled: a prepared player beats Wallace. Coverage party with HARIYAMA on EARTHQUAKE (TM26, Seafloor Cavern) moved to third, and switchFor WHISCASH → CACTURNE (hard switch into the Giga Drain answer). No switch on ARCANINE_HOENN or MILOTIC by design. C412 measured: win, 3 faints (MILOTIC/MIRROR COAT, ARCANINE/FLAMETHROWER, ARCANINE/SURF), foe KOs t1/3/4/6/10, 10 turns, as the GD predicted. Then W4's post-win half: RAIN BADGE → re-talk Wallace \"Show him what you've seen.\" → re-talk Juan \"took back the\" (completed-work/wallace-gym8-measured.md).",
+  "scenario": {
+    "map": "MAP_SOOTOPOLIS_CITY_GYM_1F",
+    "x": 9,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LUDICOLO_HOENN",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_THUNDERBOLT",
+          "MOVE_GIGA_DRAIN",
+          "MOVE_CHARGE",
+          "MOVE_PROTECT"
+        ]
+      },
+      {
+        "species": "SPECIES_MANECTRIC",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_THUNDERBOLT",
+          "MOVE_BITE",
+          "MOVE_QUICK_ATTACK",
+          "MOVE_THUNDER_WAVE"
+        ]
+      },
+      {
+        "species": "SPECIES_HARIYAMA",
+        "level": 43,
+        "ability": 1,
+        "moves": [
+          "MOVE_EARTHQUAKE",
+          "MOVE_BRICK_BREAK",
+          "MOVE_VITAL_THROW",
+          "MOVE_FAKE_OUT"
+        ]
+      },
+      {
+        "species": "SPECIES_CACTURNE",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_NEEDLE_ARM",
+          "MOVE_GIGA_DRAIN",
+          "MOVE_FAINT_ATTACK",
+          "MOVE_PROTECT"
+        ]
+      },
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 44,
+        "ability": 1,
+        "moves": [
+          "MOVE_SLASH",
+          "MOVE_FACADE",
+          "MOVE_HEADBUTT",
+          "MOVE_SHADOW_BALL"
+        ]
+      },
+      {
+        "species": "SPECIES_SHELGON",
+        "level": 46,
+        "ability": 1,
+        "moves": [
+          "MOVE_DRAGON_BREATH",
+          "MOVE_HEADBUTT",
+          "MOVE_BITE",
+          "MOVE_PROTECT"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Boots on 9,3 below JUAN (as juan-duet); 8,3 below WALLACE is MB_NORMAL c0 (`node scripts/map_scan.cjs SootopolisCity_Gym_1F 6-11 1-5`; 8,4 below it is the ice stair). No FLAG_SYS_GAME_CLEAR (Juan gives the pre-badge cameo, not the duet), no FLAG_DIFFICULTY_CHALLENGE. The battle ends on WALLACE's in-battle defeat line \"Bravo! Your POKéMON moved like water\" or \"whited out\"; \"RAIN BADGE\" is the field message after it."
+    },
+    {
+      "expectObject": {
+        "id": 1,
+        "x": 8,
+        "y": 2
+      }
+    },
+    {
+      "expectObject": {
+        "id": 3,
+        "x": 9,
+        "y": 2
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Show him your elegance"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 8,
+        "y": 3
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1200
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_RELICANTH",
+        "level": 41
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "moveFor": {
+          "SPECIES_WHISCASH": 2
+        },
+        "switchFor": {
+          "SPECIES_WHISCASH": "SPECIES_CACTURNE"
+        },
+        "until": [
+          "Bravo! Your",
+          "whited out"
+        ],
+        "any": true,
+        "replace": true,
+        "maxTurns": 60
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "outcome": "win",
+        "maxPlayerFaints": 3
+      }
+    },
+    {
+      "screenshot": "wallace-gym8-prepared-end"
+    },
+    {
+      "comment": "W4 post-win half (C412): the field script resumes after Wallace's defeat line: RAIN BADGE, TM WATER PULSE, Match Call register."
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "RAIN BADGE"
+    },
+    {
+      "expectFlag": {
+        "FLAG_BADGE08_GET": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "x": 8,
+        "y": 3
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Show him what you've seen."
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 9,
+        "y": 3
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "took back the"
+    },
+    {
+      "screenshot": "wallace-gym8-prepared-postwin"
+    }
+  ]
+}

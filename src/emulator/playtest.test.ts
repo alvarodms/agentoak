@@ -38,6 +38,7 @@ import {
   parsePlaytest,
   PARTY_MENU_SLOT_ID,
   pickMoveSlot,
+  pickSwitch,
   pickSendOutIndex,
   pickTargetBattler,
   retargetFor,
@@ -582,6 +583,28 @@ describe("battleTurns step and waitForBattleText forbid", () => {
     expect(pickMoveSlot(moveFor, "SPECIES_DRAGONAIR", 1)).toBe(1);
     expect(pickMoveSlot(moveFor, undefined, 4)).toBe(4);
     expect(pickMoveSlot(undefined, "SPECIES_BRELOOM", 2)).toBe(2);
+  });
+
+  it("pickSwitch finds the listed Pokémon's party menu slot, once per foe send-out", () => {
+    const switchFor = { SPECIES_WHISCASH: "SPECIES_CACTURNE" };
+    const mon = (speciesName: string, hp = 50) => ({ speciesName, hp });
+    const menu = [mon("SPECIES_MANECTRIC"), mon("SPECIES_LUDICOLO_HOENN", 0), mon("SPECIES_HARIYAMA"), mon("SPECIES_CACTURNE")];
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", menu, false)).toBe(4);
+    expect(pickSwitch(switchFor, "SPECIES_GYARADOS", "SPECIES_MANECTRIC", menu, false)).toBeUndefined();
+    expect(pickSwitch(undefined, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", menu, false)).toBeUndefined();
+    // Already out: no switch.
+    const out = [mon("SPECIES_CACTURNE"), mon("SPECIES_MANECTRIC")];
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_CACTURNE", out, false)).toBeUndefined();
+    // Fainted or missing: no switch.
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", [mon("SPECIES_MANECTRIC"), mon("SPECIES_CACTURNE", 0)], false)).toBeUndefined();
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", [mon("SPECIES_MANECTRIC"), mon("SPECIES_HARIYAMA")], false)).toBeUndefined();
+    // The menu order moved (after earlier switches and send-outs): the slot follows it.
+    const moved = [mon("SPECIES_MANECTRIC"), mon("SPECIES_CACTURNE"), mon("SPECIES_LUDICOLO_HOENN", 0), mon("SPECIES_HARIYAMA")];
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", moved, false)).toBe(2);
+    // One switch per send-out.
+    expect(pickSwitch(switchFor, "SPECIES_WHISCASH", "SPECIES_MANECTRIC", menu, true)).toBeUndefined();
+    expect(parse({ battleTurns: { move: 1, until: "x", switchFor } })).toEqual({ battleTurns: { move: 1, until: "x", switchFor } });
+    expect(() => parse({ battleTurns: { move: 1, until: "x", switchFor: { SPECIES_WHISCASH: 4 } } })).toThrow();
   });
 
   it("retargetFor switches target once, after a message with the rule's text", () => {

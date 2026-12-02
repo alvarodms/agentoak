@@ -1,6 +1,6 @@
 {
   "name": "space-center-steven-worn",
-  "checks": "C392 v3.10 dial (a): WEEZING 42. Report-only outcome; S1-S6 + F1 are judged in C393 from report.json battleSummaries.",
+  "checks": "C392 v3.10 dial (a): WEEZING 42. Report-only outcome; S1-S6 + F1 are judged in C393 from report.json battleSummaries. Loss intended (C412 ruling): a worn party losing the partner fight is the stake; the full-HP win is guarded by space-center-steven-full.",
   "scenario": {
     "map": "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F",
     "x": 2,
