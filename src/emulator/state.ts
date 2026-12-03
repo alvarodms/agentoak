@@ -97,6 +97,17 @@ export function decodePartyMon(raw: Buffer, layout: Layout): PartyMon {
   };
 }
 
+/**
+ * BattlePokemon.personality (include/pokemon.h: u32 personality at 0x48). A fixed offset, not in
+ * gPlaytestLayout: adding a layout field would bump the layout version for one read (C413).
+ */
+export const BATTLE_POKEMON_PERSONALITY_OFFSET = 0x48;
+
+/** Nature id (NATURE_* in include/constants/pokemon.h) of a personality value. */
+export function natureOf(personality: number): number {
+  return (personality >>> 0) % 25;
+}
+
 export function decodeBattleMon(raw: Buffer, layout: Layout): PartyMon {
   return {
     species: raw.readUInt16LE(layout.battlePokemonSpecies),

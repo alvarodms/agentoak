@@ -2326,6 +2326,7 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)
     u8 text[max(max(max(32, TRAINER_NAME_LENGTH + 1), POKEMON_NAME_LENGTH + 1), ITEM_NAME_LENGTH)];
     u8 multiplayerId;
     s32 i;
+    struct TrainerIdentityFields identity; // C413: displayed trainer name (scene rows may override)
 
     if (gBattleTypeFlags & BATTLE_TYPE_RECORDED_LINK)
         multiplayerId = gRecordedBattleMultiplayerId;
@@ -2582,7 +2583,8 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)
                 }
                 else
                 {
-                    toCpy = gTrainers[gTrainerBattleOpponent_A].trainerName;
+                    GetTrainerIdentityFields(gTrainerBattleOpponent_A, &identity);
+                    toCpy = identity.trainerName;
                 }
                 break;
             case B_TXT_LINK_PLAYER_NAME: // link player name
@@ -2700,7 +2702,8 @@ u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)
                 }
                 else
                 {
-                    toCpy = gTrainers[gTrainerBattleOpponent_B].trainerName;
+                    GetTrainerIdentityFields(gTrainerBattleOpponent_B, &identity);
+                    toCpy = identity.trainerName;
                 }
                 break;
             case B_TXT_TRAINER2_LOSE_TEXT:

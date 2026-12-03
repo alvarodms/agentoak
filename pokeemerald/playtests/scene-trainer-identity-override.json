@@ -1,0 +1,62 @@
+{
+  "name": "scene-trainer-identity-override",
+  "checks": "C413 scene identity override (GetTrainerIdentityFields). I-1: fixture B (row TEST_B, .trainerName TEB + .trainerPic TRAINER_PIC_YOUNGSTER) shows 'COOLTRAINER TEB' in the intro and in 'Player defeated COOLTRAINER TEB!', with 'REMY' forbidden through the whole battle (class stays COOLTRAINER on purpose). I-3: its MAKUHITA 9 has personality 608648 (0x94988), nature 23 CAREFUL, seeded by the SLOT name REMY (TEB in the hash would give 552328, ADAMANT). I-6: screenshots at the intro (VS pic) and at the defeat slide-in show the Youngster portrait in its own colours. Money 432, the after line shows and the player walks one tile. I-4: then a warp to Route 102 and a normal trainer, YOUNGSTER CALVIN (POOCHYENA 7), shows his own class + name in the intro and the defeat line, with 'TEB' forbidden: the override never leaks past TRAINER_SCENE.",
+  "scenario": {
+    "map": "MAP_NAVEL_ROCK_DOWN01",
+    "x": 4,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_GROUDON",
+        "level": 100,
+        "moves": [
+          "MOVE_EARTHQUAKE",
+          "MOVE_SLASH",
+          "MOVE_BULK_UP",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    { "wait": 120 },
+    { "waitFor": "overworld", "maxFrames": 60 },
+    { "comment": "fixture B stands at 3,4, left of the boot tile" },
+    { "face": "left" },
+    { "talk": {} },
+    { "waitFor": "battle", "maxFrames": 1200 },
+    { "waitForBattleText": "would like to battle", "maxFrames": 1800, "forbid": ["REMY", "MIKE"] },
+    { "expectBattleText": "COOLTRAINER TEB" },
+    { "screenshot": "row-b-intro" },
+    { "waitForBattleText": "What will", "maxFrames": 1800, "forbid": ["REMY", "MIKE"] },
+    { "expectBattle": { "opponent": "SPECIES_MAKUHITA", "level": 9, "nature": 23, "personality": 608648 } },
+    { "battleTurns": { "move": 1, "until": "defeated", "maxTurns": 3, "forbid": ["GROUDON fainted", "REMY", "MIKE"] } },
+    { "expectBattleText": "COOLTRAINER TEB" },
+    { "comment": "the trainer slides back in once the defeat line is dismissed; the lose text prints with him on screen" },
+    { "waitForBattleText": "Scene row B: beaten.", "maxFrames": 1800, "forbid": ["REMY", "MIKE"] },
+    { "screenshot": "row-b-defeat-slide-in" },
+    { "waitForBattleText": "for winning", "maxFrames": 1800, "forbid": ["REMY"] },
+    { "expectBattleText": "432" },
+    { "talk": { "start": false } },
+    { "expectText": "Scene row B: control returned." },
+    { "expectNoText": "REMY" },
+    { "comment": "post-battle loop guard: the script released the player, who can walk one tile" },
+    { "walk": "down" },
+    { "expectPlayer": { "map": "MAP_NAVEL_ROCK_DOWN01", "x": 4, "y": 5 } },
+    { "comment": "I-4: a normal trainer after the scene battle keeps its own identity. Calvin (33,14, facing down) approached from the side like baglock-normal-trainer" },
+    { "warp": { "map": "MAP_ROUTE102", "x": 32, "y": 14 } },
+    { "face": "right" },
+    { "talk": {} },
+    { "waitFor": "battle", "maxFrames": 1200 },
+    { "waitForBattleText": "would like to battle", "maxFrames": 1800, "forbid": ["TEB", "REMY"] },
+    { "expectBattleText": "YOUNGSTER CALVIN" },
+    { "waitForBattleText": "What will", "maxFrames": 1800, "forbid": ["TEB", "REMY"] },
+    { "expectBattle": { "opponent": "SPECIES_POOCHYENA", "level": 7 } },
+    { "battleTurns": { "move": 1, "until": "defeated", "maxTurns": 3, "forbid": ["GROUDON fainted", "TEB", "REMY"] } },
+    { "expectBattleText": "YOUNGSTER CALVIN" },
+    { "screenshot": "calvin-defeat-text" }
+  ]
+}

@@ -92,12 +92,23 @@ struct Trainer
 };
 
 // C409: the three party fields of struct Trainer, as read at battle time through
-// GetTrainerPartyFields (battle_main.c). Shaped so identity fields can be added later.
+// GetTrainerPartyFields (battle_main.c).
 struct TrainerPartyFields
 {
     u8 partyFlags;
     u8 partySize;
     union TrainerMonPtr party;
+    // C413: optional per-row identity. trainerName NULL = use the slot's gTrainers name+pic.
+    // A non-NULL name overrides BOTH name and pic (they always travel together).
+    const u8 *trainerName;
+    u8 trainerPic;
+};
+
+// C413: the name + pic a battle shows, as read through GetTrainerIdentityFields (battle_main.c).
+struct TrainerIdentityFields
+{
+    const u8 *trainerName;
+    u8 trainerPic;
 };
 
 extern const struct TrainerPartyFields gSceneTrainerParties[];

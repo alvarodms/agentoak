@@ -24,7 +24,13 @@
 //      or to anything that is not a SCENE_TRAINER_* name;
 //   7. the rows in gSceneTrainerParties are not exactly one per SCENE_TRAINER_* index;
 //   8. src/ reads gTrainers[...].party / .partySize / .partyFlags (or ->party* through a
-//      gTrainers pointer) outside GetTrainerPartyFields and ALLOWLIST.
+//      gTrainers pointer) outside GetTrainerPartyFields and ALLOWLIST;
+//   9. (C413) src/ reads gTrainers[...].trainerName / .trainerPic outside
+//      GetTrainerIdentityFields and IDENTITY_ALLOWLIST. A scene row may override the name
+//      + pic a battle shows, so every battle-time display read must go through the accessor.
+//      Class reads (.trainerClass) are out of scope: no row overrides the class. Only direct
+//      gTrainers[...] reads are matched; the two pointer reads (pokenav_match_call_list.c,
+//      pokenav_match_call_data.c) are Match Call paths never handed TRAINER_SCENE.
 //
 // Usage: node scripts/check_scene_trainers.cjs [--selftest]
 //        (run by `make check_scene_trainers`, part of `make check_all`)
@@ -38,6 +44,7 @@ const SCENE_PARTIES_REL = 'src/data/scene_trainer_parties.h';
 const SCENE_ID = 'TRAINER_SCENE';
 const SCENE_VAR = 'VAR_SCENE_TRAINER';
 const ACCESSOR = 'src/battle_main.c:GetTrainerPartyFields';
+const IDENTITY_ACCESSOR = 'src/battle_main.c:GetTrainerIdentityFields';
 
 // Labels allowed to set the out-of-range fallback row (playtest scene-trainer-fallback).
 const FIXTURE_LABELS = ['NavelRock_Down01_EventScript_SceneFixtureFallback'];
@@ -48,9 +55,34 @@ const ALLOWLIST = {
     'Match Call chat about a registered rematch trainer (sMatchCallTrainers); TRAINER_SCENE is not in gRematchTable and is never registered',
 };
 
+// "file:function" -> why it may read gTrainers[...].trainerName / .trainerPic directly (C413).
+const IDENTITY_ALLOWLIST = {
+  'src/battle_main.c:CreateNPCTrainerParty':
+    'the nature hash reads the SLOT name on purpose, so a row rename never re-rolls natures (claims.json scene-identity-hash-reads-slot-name)',
+  'src/pokemon.c:GetBattleBGM':
+    'Wally compare, only reached for TRAINER_CLASS_RIVAL; the slot name on purpose',
+  'src/match_call.c:PopulateTrainerName':
+    'Match Call: a registered rematch trainer, never TRAINER_SCENE',
+  'src/pokenav_match_call_list.c:GetMatchCallTrainerPic':
+    'Pokenav Match Call list: a registered trainer, never TRAINER_SCENE',
+  'src/pokemon.c:GetTrainerNameFromId':
+    'buffertrainername (scrcmd.c); never handed TRAINER_SCENE',
+  'src/pokemon.c:GetTrainerPartnerName':
+    'multi-battle partner name, fixed id TRAINER_STEVEN',
+  'src/battle_tower.c:GetFrontierTrainerName':
+    'Steven partner name, fixed id TRAINER_STEVEN',
+  'src/battle_tower.c:FillPartnerParty':
+    'Steven partner OT name, fixed id TRAINER_STEVEN',
+  'src/battle_dome.c:GetDomeBrainTrainerPicId':
+    'Dome brain pic, fixed id TRAINER_TUCKER',
+  'src/battle_dome.c:CopyDomeBrainTrainerName':
+    'Dome brain name, fixed id TRAINER_TUCKER',
+};
+
 const SET_BEFORE_BATTLE_FORBIDDEN = (cmd) => /^(call|goto)/.test(cmd) || cmd === 'special' || cmd === 'specialvar' || cmd === 'waitstate';
 const DEFEAT_CHECKS = new Set(['goto_if_defeated', 'call_if_defeated', 'goto_if_not_defeated', 'call_if_not_defeated', 'checktrainerflag']);
 const PARTY_READ_RE = /\bgTrainers\s*\[[^\]]*\]\s*\.\s*(party|partySize|partyFlags)\b/;
+const IDENTITY_READ_RE = /\bgTrainers\s*\[[^\]]*\]\s*\.\s*(trainerName|trainerPic)\b/;
 const PTR_READ_RE = /->\s*(party|partySize|partyFlags)\b/;
 const PTR_TAKE_RE = /&\s*gTrainers\s*\[|\bgTrainers\s*\+/;
 
@@ -191,6 +223,16 @@ function check(inputs) {
       errors.push(`(8) ${file}:${l.line} ${l.fn} reads a gTrainers party field directly; use GetTrainerPartyFields (or add an ALLOWLIST reason): ${l.text.trim()}`);
     }
   }
+
+  // (9)
+  for (const { file, text } of inputs.sources) {
+    for (const l of cFunctionLines(text)) {
+      if (!IDENTITY_READ_RE.test(l.text)) continue;
+      const key = `${file}:${l.fn}`;
+      if (key === IDENTITY_ACCESSOR || IDENTITY_ALLOWLIST[key]) continue;
+      errors.push(`(9) ${file}:${l.line} ${l.fn} reads a gTrainers name/pic directly; use GetTrainerIdentityFields (or add an IDENTITY_ALLOWLIST reason): ${l.text.trim()}`);
+    }
+  }
   return errors;
 }
 
@@ -247,6 +289,11 @@ function selftest() {
     '{',
     '    out->partySize = gTrainers[trainerNum].partySize;',
     '}',
+    'void GetTrainerIdentityFields(u16 trainerNum, struct TrainerIdentityFields *out)',
+    '{',
+    '    out->trainerName = gTrainers[trainerNum].trainerName;',
+    '    out->trainerPic = gTrainers[trainerNum].trainerPic;',
+    '}',
   ].join('\n');
   const base = () => ({
     constantsText,
@@ -281,7 +328,12 @@ function selftest() {
   const allowed = base();
   allowed.sources.push({ file: 'src/match_call.c', text: 'static void PopulateSpeciesFromTrainerParty(int id, u8 *s)\n{\n    party = gTrainers[id].party;\n}\n' });
   if (check(allowed).length) fail('ALLOWLIST entry still fails');
-  console.log('check_scene_trainers: selftest ok (13 planted cases)');
+  expectFail('stray name read', (i) => { i.sources.push({ file: 'src/battle_message.c', text: 'u32 BattleStringExpandPlaceholders(const u8 *src, u8 *dst)\n{\n    toCpy = gTrainers[gTrainerBattleOpponent_B].trainerName;\n}\n' }); }, 9);
+  expectFail('stray pic read', (i) => { i.sources.push({ file: 'src/battle_controller_opponent.c', text: 'static void OpponentHandleTrainerSlide(void)\n{\n    trainerPicId = gTrainers[gTrainerBattleOpponent_A].trainerPic;\n}\n' }); }, 9);
+  const idAllowed = base();
+  idAllowed.sources.push({ file: 'src/battle_main.c', text: 'static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 firstTrainer)\n{\n    nameHash += gTrainers[trainerNum].trainerName[j];\n}\n' });
+  if (check(idAllowed).length) fail('IDENTITY_ALLOWLIST entry still fails');
+  console.log('check_scene_trainers: selftest ok (16 planted cases)');
 }
 
 function main() {
@@ -293,10 +345,10 @@ function main() {
     for (const e of errors) console.error(`  ${e}`);
     process.exit(1);
   }
-  console.log(`check_scene_trainers: OK (${count} scene rows: ${names.join(', ')}; ${Object.keys(ALLOWLIST).length} allowlisted direct reader(s))`);
+  console.log(`check_scene_trainers: OK (${count} scene rows: ${names.join(', ')}; ${Object.keys(ALLOWLIST).length} allowlisted direct reader(s); ${Object.keys(IDENTITY_ALLOWLIST).length} identity-allowlisted reader(s))`);
 }
 
-module.exports = { check, parseConstants, parseRows, parseLabels, cFunctionLines, FIXTURE_LABELS, ALLOWLIST };
+module.exports = { check, parseConstants, parseRows, parseLabels, cFunctionLines, FIXTURE_LABELS, ALLOWLIST, IDENTITY_ALLOWLIST };
 
 if (require.main === module) {
   if (process.argv.includes('--selftest')) selftest();

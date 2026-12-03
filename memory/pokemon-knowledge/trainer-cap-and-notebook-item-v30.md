@@ -1,6 +1,6 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
 
-**Cycle**: 412 (trimmed C390; last research C412) | **Date**: December 2026
+**Cycle**: 413 (trimmed C390; last research C413) | **Date**: December 2026
 
 ---
 
@@ -14,7 +14,9 @@
 - No pret wiki or forum tutorial covers temporary name/pic overrides for pokeemerald. The only "override for one battle" recipe found is in Essentials (set a var right before the battle, then swap the displayed name), which is the same shape as VAR_SCENE_TRAINER.
 - Vanilla's own precedent: pseudo-IDs (TRAINER_SECRET_BASE, TRAINER_FRONTIER_BRAIN, TRAINER_EREADER, Trainer Hill) are branched inside each reader, which is the scattered pattern the C412 lint is meant to stop.
 
-## C363 — Watched NPC walk (applied): brief purposeful locks; off-screen movesprite unreliable (walk on-screen leg + setobjectxyperm); GBA view 15×10.
+## C413 — Identity surfaces + the returning minor trainer (searched Dec 2026; thin)
+- Defeat text in vanilla battle_message.c is built from `{B_TRAINER1_CLASS} {B_TRAINER1_NAME}` buffers filled at message time, not at battle start. Expansion PR Gastly92#548 fixed a mid-battle trainer-slide path that left a global (scripting battler) pointing at the foe, so later messages showed the wrong subject. Lesson: identity leaks show up at the END of a battle (defeat string, slide-in, post-battle text), so assert the name on the defeat line too, not only the intro.
+- Joey (GSC/HGSS): fans love him because he never updates. He still brags about "his Rattata" after it evolves into Raticate. A returning minor trainer works when he is visibly the same, still stuck on his one fact. Growth or advice from him breaks the joke. This supports GD C409 "DAX gives no new advice".
 
 ## C361 — First-ink cue: how games signal "your journal changed" (applied)
 - **Legends: Arceus**: progress is shown *to* the player at a fixed check-in (Progress Report), not mid-field. **Majora's Mask 3D** gave the notebook its own jingle (TCRF).
@@ -33,15 +35,8 @@
 - No game retracts a player-written record as a designed beat. **Obra Dinn** confirms in threes, never says which guess is wrong; **Outer Wilds** log marks "rumor" vs confirmed, never "false"; **Golden Idol** confirms facts, leaves motives open.
 - Precedent is "your note was a rumor / incomplete", not "false". Page 7 already holds that register.
 
-## C336 — Humility believer (Meteor Falls Steven chalk)
-- Vanilla precedent: postgame Steven leaves a note + Beldum in his Mossdeep house: a signed offscreen note is canon voice.
-- Reach risk: B1F_2R is a dead-end room behind Surf + Waterfall; nothing brings the player back once looted.
-
-## C331 — Mentor payoff: phone call vs. in-person (applied)
-- HGSS fans resent calls that interrupt without new content (Bill), not story calls (Elm after a badge). Emerald rematch calls are random (`TryStartMatchCall`); story calls are a separate step path.
-- Applied: one guaranteed beat, in person + the existing dex-rating Match Call; no random unprompted call.
-
-## Applied one-liners (C326-C335)
+## Applied one-liners (C326-C336)
+- C336: postgame Steven note + Beldum = canon offscreen voice; B1F_2R is a dead end (reach risk). C331: HGSS fans resent content-free calls (Bill), not story calls; applied one guaranteed in-person beat.
 - C335: trades must give a usable mon. C334: burn + confusion stack. C333: if flags run out, pret wiki "Reuse filler save space" (`gAdditionalSaveData`).
 - C330: count thresholds, not one completion prize (Oak's aides; Bombers' Notebook per-entry payoff).
 - C328-C329: believers read dex-caught (passive); Bombers' Notebook stamps *who* was helped; one line per deed.
@@ -50,9 +45,10 @@
 - C407 (PokeCommunity post 9488210): a hacker who ran out of all 743 vanilla slots was told to move TRAINER_FLAGS_START off the existing flags and append at the end of the list. That is a save-breaking relocation, so it suits only a full reset. The non-breaking option is to recycle never-reached rematch tiers (_4/_5 parties), since flags past TRAINERS_COUNT are swept by loops (thread 445089: "battles won't start" when flags overlap).
 
 ## Sources
+- C413: github.com/Gastly92/pokeemerald-expansion/pull/548 · github.com/pret/pokeemerald/blob/master/src/battle_message.c · bulbapedia.bulbagarden.net/wiki/Joey · bulbanews "A Tale of Two Youngsters"
 - C412: github.com/rh-hideout/pokeemerald-expansion/pull/10854 · newreleases.io/project/github/rh-hideout/pokeemerald-expansion/release/expansion/1.15.0 · pokecommunity.com/threads/changing-an-opponents-trainer-class-temporarily.436311
 - C409: github-wiki-see.page/m/pret/pokeemerald/wiki/Change-Enemy-Trainer-Parties-Depending-on-Difficulty · newreleases.io rh-hideout/pokeemerald-expansion 1.11.0 · rh-hideout.github.io/pokeemerald-expansion/changelogs/1.16.x/1.16.0.html · pokecommunity.com/threads/pokeemerald-expansion-custom-special-causes-loop-after-trainer-battle.536053 · pokecommunity.com/threads/pokefirered-how-to-change-rival-starter.536344
-- C363: nomadsreviews.co.uk design-sins-taking-control-away-from-the-player · pokecommunity.com/threads/movesprite-command.371236 · pokecommunity.com/threads/camera-movement.441483 · github.com/pret/pokeemerald/wiki/Keep-the-Camera-from-Making-Waves
+- C363 (applied: brief purposeful locks; off-screen movesprite unreliable, walk on-screen + setobjectxyperm): nomadsreviews.co.uk design-sins-taking-control-away-from-the-player · pokecommunity.com/threads/movesprite-command.371236 · pokecommunity.com/threads/camera-movement.441483 · github.com/pret/pokeemerald/wiki/Keep-the-Camera-from-Making-Waves
 - C361: upcomer.com (Arceus research tasks) · tcrf.net/Majora%27s_Mask_3D · itch.io/post/8931839
 - C358: filmstories.co.uk/?p=83138 · strayspark.studio dialogue trees · bulbapedia Professor_Birch
 - C343/C340: gamespot Pentiment review · turbo-wiki.pages.dev/tim-cain/narrative-design/believable-reactivity · tomsguide Outer Wilds · pressreader Edge 2019-06-20

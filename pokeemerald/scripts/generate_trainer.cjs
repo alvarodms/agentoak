@@ -22,6 +22,11 @@
 //            party name already used there or in trainer_parties.h (same data.c scope).
 //            A script battles it with setvar VAR_SCENE_TRAINER + TRAINER_SCENE
 //            (pattern and lint: scripts/check_scene_trainers.cjs).
+//            C413: optional "name" (A-Z, 1-10 chars) + "pic" (a TRAINER_PIC_* in
+//            include/constants/trainers.h), always together: the row shows its own
+//            name + portrait in battle (GetTrainerIdentityFields). The name is emitted
+//            as static const u8 sSceneName_<X>[] = _("NAME"); beside the party
+//            (_() is a brace initializer, so it cannot sit in the row itself).
 //
 // Every file edit is a pure text -> text transform; only main() reads/writes.
 //
@@ -40,6 +45,7 @@ const PARTIES_REL = 'src/data/trainer_parties.h';
 const SLOTS_REL = 'scripts/check_trainer_slots.cjs';
 const SCENE_CONSTANTS_REL = 'include/constants/scene_trainers.h';
 const SCENE_PARTIES_REL = 'src/data/scene_trainer_parties.h';
+const TRAINER_CONSTANTS_REL = 'include/constants/trainers.h';
 
 // ---------------------------------------------------------------------------
 // Utility helpers (same patterns as generate_species.cjs)
@@ -359,11 +365,29 @@ function planReclaim(cfg, texts, refs) {
 const SCENE_TABLE_MARKER = 'const struct TrainerPartyFields gSceneTrainerParties[';
 const SCENE_COUNT_RE = /^#define SCENE_TRAINER_COUNT (\d+)[^\n]*$/m;
 const SCENE_NAME_RE = /^[A-Z][A-Z0-9_]*$/;
+const SCENE_TRAINER_NAME_RE = /^[A-Z]{1,10}$/; // TRAINER_NAME_LENGTH 10
+
+// sSceneParty_TestB -> sSceneName_TestB (the row's name array, C413)
+function sceneNameArrayName(partyName) {
+  return /^sSceneParty_/.test(partyName) ? partyName.replace(/^sSceneParty_/, 'sSceneName_') : `${partyName}_Name`;
+}
 
 // Refusal reasons for a scene row (empty = OK). trainerPartiesText is
 // trainer_parties.h: data.c includes both files, so party names share one scope.
-function sceneRefusals(cfg, constantsText, sceneText, trainerPartiesText) {
+function sceneRefusals(cfg, constantsText, sceneText, trainerPartiesText, trainerConstantsText) {
   const errors = [];
+  const hasName = cfg.name !== undefined;
+  const hasPic = cfg.pic !== undefined;
+  if (hasName !== hasPic) errors.push('"name" and "pic" must be given together (a row overrides both or neither)');
+  if (hasName && (typeof cfg.name !== 'string' || !SCENE_TRAINER_NAME_RE.test(cfg.name))) errors.push(`name must be 1-10 uppercase letters A-Z (got ${cfg.name})`);
+  if (hasPic && (typeof cfg.pic !== 'string' || !/^TRAINER_PIC_\w+$/.test(cfg.pic)
+      || !new RegExp(`^#define ${escapeRe(cfg.pic)}\\s`, 'm').test(trainerConstantsText || ''))) {
+    errors.push(`pic ${cfg.pic} is not a TRAINER_PIC_* defined in ${TRAINER_CONSTANTS_REL}`);
+  }
+  if (hasName && cfg.partyName) {
+    const nameArr = new RegExp(`\\b${escapeRe(sceneNameArrayName(cfg.partyName))}\\[\\]`);
+    if (nameArr.test(sceneText) || nameArr.test(trainerPartiesText)) errors.push(`name array ${sceneNameArrayName(cfg.partyName)}[] already exists`);
+  }
   if (!cfg.sceneName || !SCENE_NAME_RE.test(cfg.sceneName)) errors.push(`sceneName must match ${SCENE_NAME_RE} (got ${cfg.sceneName})`);
   else if (cfg.sceneName === 'COUNT') errors.push('sceneName COUNT is reserved (SCENE_TRAINER_COUNT)');
   else if (new RegExp(`^#define SCENE_TRAINER_${escapeRe(cfg.sceneName)}\\b`, 'm').test(constantsText)) {
@@ -391,26 +415,33 @@ function transformSceneConstants(content, sceneName) {
 }
 
 // scene_trainer_parties.h: party array before the table, row at the table's end.
-function transformScenePartiesAppend(content, sceneName, partyName, partyType, normalizedParty) {
+function transformScenePartiesAppend(content, sceneName, partyName, partyType, normalizedParty, identity) {
   const tableIdx = content.indexOf(SCENE_TABLE_MARKER);
   if (tableIdx === -1) throw new Error(`${SCENE_PARTIES_REL}: cannot find ${SCENE_TABLE_MARKER}`);
   const closeIdx = content.indexOf('\n};', tableIdx);
   if (closeIdx === -1) throw new Error(`${SCENE_PARTIES_REL}: cannot find the closing }; of gSceneTrainerParties`);
-  const arr = genPartyEntry(partyName, partyType, normalizedParty);
-  const row = `    [SCENE_TRAINER_${sceneName}] = { .party = ${TYPE_TO_MACRO[partyType]}(${partyName}) },`;
+  let arr = genPartyEntry(partyName, partyType, normalizedParty);
+  let idFields = '';
+  if (identity) {
+    const nameArr = sceneNameArrayName(partyName);
+    arr += `\nstatic const u8 ${nameArr}[] = _("${identity.name}");`;
+    idFields = `, .trainerName = ${nameArr}, .trainerPic = ${identity.pic}`;
+  }
+  const row = `    [SCENE_TRAINER_${sceneName}] = { .party = ${TYPE_TO_MACRO[partyType]}(${partyName})${idFields} },`;
   const out = content.slice(0, tableIdx) + arr + '\n\n' + content.slice(tableIdx, closeIdx) + '\n' + row + content.slice(closeIdx);
   return { content: out, oldBlock: '(append)', newBlock: `${arr}\n...\n${row}` };
 }
 
 // Both scene edits. texts: { constants, scene, parties } -> { errors } or { results }
 function planScene(cfg, texts) {
-  const errors = sceneRefusals(cfg, texts.constants, texts.scene, texts.parties);
+  const errors = sceneRefusals(cfg, texts.constants, texts.scene, texts.parties, texts.trainerConstants);
   if (errors.length) return { errors };
   const partyType = detectPartyType(cfg.party);
   const normalizedParty = normalizeParty(cfg.party, partyType);
   try {
     const co = transformSceneConstants(texts.constants, cfg.sceneName);
-    const sc = transformScenePartiesAppend(texts.scene, cfg.sceneName, cfg.partyName, partyType, normalizedParty);
+    const identity = cfg.name !== undefined ? { name: cfg.name, pic: cfg.pic } : null;
+    const sc = transformScenePartiesAppend(texts.scene, cfg.sceneName, cfg.partyName, partyType, normalizedParty, identity);
     return {
       errors: [],
       index: co.index,
@@ -572,7 +603,8 @@ function selftest() {
     '};',
     '',
   ].join('\n');
-  const sceneTexts = { constants: sceneConstants, scene: sceneText, parties };
+  const trainerConstants = '#define TRAINER_PIC_HIKER                 0\n#define TRAINER_PIC_YOUNGSTER             53\n';
+  const sceneTexts = { constants: sceneConstants, scene: sceneText, parties, trainerConstants };
   const sceneCfg = {
     mode: 'scene',
     sceneName: 'NEW',
@@ -600,6 +632,20 @@ function selftest() {
   sceneRefused('duplicate scene party', { ...sceneCfg, partyName: 'sSceneParty_Old' }, 'already exists in src/data/scene_trainer_parties.h');
   sceneRefused('party clashes with trainer_parties.h', { ...sceneCfg, partyName: 'sParty_Used' }, 'already exists in src/data/trainer_parties.h');
   sceneRefused('reserved COUNT', { ...sceneCfg, sceneName: 'COUNT' }, 'reserved');
+  // C413: name + pic override
+  const idCfg = { ...sceneCfg, name: 'TEB', pic: 'TRAINER_PIC_YOUNGSTER' };
+  const ip = planScene(idCfg, sceneTexts);
+  if (ip.errors.length) fail(`valid named scene refused: ${ip.errors.join('; ')}`);
+  const isc = Object.fromEntries(ip.results.map((r) => [r.relPath, r.content]))[SCENE_PARTIES_REL];
+  const expectIsc = sceneText
+    .replace('const struct TrainerPartyFields', `${newArr}\nstatic const u8 sSceneName_New[] = _("TEB");\n\nconst struct TrainerPartyFields`)
+    .replace('NO_ITEM_DEFAULT_MOVES(sSceneParty_Old) },\n};', 'NO_ITEM_DEFAULT_MOVES(sSceneParty_Old) },\n    [SCENE_TRAINER_NEW] = { .party = NO_ITEM_CUSTOM_MOVES(sSceneParty_New), .trainerName = sSceneName_New, .trainerPic = TRAINER_PIC_YOUNGSTER },\n};');
+  if (isc !== expectIsc) fail(`named scene parties wrong:\n${isc}`);
+  sceneRefused('name without pic', { ...sceneCfg, name: 'TEB' }, 'must be given together');
+  sceneRefused('pic without name', { ...sceneCfg, pic: 'TRAINER_PIC_YOUNGSTER' }, 'must be given together');
+  sceneRefused('unknown pic constant', { ...idCfg, pic: 'TRAINER_PIC_NOBODY' }, 'is not a TRAINER_PIC_*');
+  sceneRefused('lowercase name', { ...idCfg, name: 'Teb' }, '1-10 uppercase');
+  sceneRefused('name too long', { ...idCfg, name: 'ABCDEFGHIJK' }, '1-10 uppercase');
   console.log('generate_trainer: selftest ok');
 }
 
@@ -722,11 +768,13 @@ function mainScene(cfg, dryRun) {
   console.log('Mode:       scene');
   console.log(`Scene:      SCENE_TRAINER_${cfg.sceneName}`);
   console.log(`Party:      ${cfg.partyName} (${(cfg.party || []).length} mon)`);
+  if (cfg.name !== undefined || cfg.pic !== undefined) console.log(`Identity:   ${cfg.name} / ${cfg.pic}`);
   console.log('');
   const texts = {
     constants: readFile(SCENE_CONSTANTS_REL),
     scene: readFile(SCENE_PARTIES_REL),
     parties: readFile(PARTIES_REL),
+    trainerConstants: readFile(TRAINER_CONSTANTS_REL),
   };
   const plan = planScene(cfg, texts);
   if (plan.errors.length) {

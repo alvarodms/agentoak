@@ -1,6 +1,6 @@
 {
   "name": "scene-trainer-rebattle",
-  "checks": "C409 scene-trainer engine: two scene rows and a re-battle in one session. Fixture A (row TEST_A: POOCHYENA 5 / WURMPLE 6, money 288), then fixture B at 3,4 (row TEST_B: MAKUHITA 9, money 4 x 9 x 12 = 432), then A again: the battle starts again with row A's party, so neither the shared TRAINER_SCENE flag (cleared by each script) nor B's var value leaks into the next fight. Each after line shows and the player walks one tile at the end.",
+  "checks": "C409 scene-trainer engine: two scene rows and a re-battle in one session. Fixture A (row TEST_A: POOCHYENA 5 / WURMPLE 6, money 288), then fixture B at 3,4 (row TEST_B: MAKUHITA 9, money 4 x 9 x 12 = 432), then A again: the battle starts again with row A's party, so neither the shared TRAINER_SCENE flag (cleared by each script) nor B's var value leaks into the next fight. Each after line shows and the player walks one tile at the end. C413: row B overrides name + pic, so its intro reads 'COOLTRAINER TEB' with 'REMY' forbidden; its MAKUHITA keeps the nature seeded by the SLOT name REMY: personality 608648 (0x94988), nature 23 CAREFUL (TEB would give 552328, ADAMANT). Row A after it still fights as REMY (no name check needed here; scene-trainer-row-identity asserts 'COOLTRAINER REMY').",
   "scenario": {
     "map": "MAP_NAVEL_ROCK_DOWN01",
     "x": 4,
@@ -117,16 +117,30 @@
       "maxFrames": 1200
     },
     {
+      "waitForBattleText": "would like to battle",
+      "maxFrames": 1800,
+      "forbid": [
+        "MIKE",
+        "REMY"
+      ]
+    },
+    {
+      "expectBattleText": "COOLTRAINER TEB"
+    },
+    {
       "waitForBattleText": "What will",
       "maxFrames": 1800,
       "forbid": [
-        "MIKE"
+        "MIKE",
+        "REMY"
       ]
     },
     {
       "expectBattle": {
         "opponent": "SPECIES_MAKUHITA",
-        "level": 9
+        "level": 9,
+        "nature": 23,
+        "personality": 608648
       }
     },
     {
@@ -136,7 +150,8 @@
         "maxTurns": 3,
         "forbid": [
           "GROUDON fainted",
-          "MIKE"
+          "MIKE",
+          "REMY"
         ]
       }
     },

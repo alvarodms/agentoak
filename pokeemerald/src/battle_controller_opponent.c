@@ -1241,6 +1241,7 @@ static void OpponentHandleDrawTrainerPic(void)
 {
     u32 trainerPicId;
     s16 xPos;
+    struct TrainerIdentityFields identity; // C413: scene rows may override the pic; sprite + palette both load from trainerPicId
 
     if (gBattleTypeFlags & BATTLE_TYPE_SECRET_BASE)
     {
@@ -1285,13 +1286,15 @@ static void OpponentHandleDrawTrainerPic(void)
     else if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
     {
         if (gActiveBattler != 1)
-            trainerPicId = gTrainers[gTrainerBattleOpponent_B].trainerPic;
+            GetTrainerIdentityFields(gTrainerBattleOpponent_B, &identity);
         else
-            trainerPicId = gTrainers[gTrainerBattleOpponent_A].trainerPic;
+            GetTrainerIdentityFields(gTrainerBattleOpponent_A, &identity);
+        trainerPicId = identity.trainerPic;
     }
     else
     {
-        trainerPicId = gTrainers[gTrainerBattleOpponent_A].trainerPic;
+        GetTrainerIdentityFields(gTrainerBattleOpponent_A, &identity);
+        trainerPicId = identity.trainerPic;
     }
 
     if (gBattleTypeFlags & (BATTLE_TYPE_MULTI | BATTLE_TYPE_TWO_OPPONENTS))
@@ -1325,6 +1328,7 @@ static void OpponentHandleDrawTrainerPic(void)
 static void OpponentHandleTrainerSlide(void)
 {
     u32 trainerPicId;
+    struct TrainerIdentityFields identity; // C413: scene rows may override the pic; sprite + palette both load from trainerPicId
 
     if (gBattleTypeFlags & BATTLE_TYPE_SECRET_BASE)
     {
@@ -1369,13 +1373,15 @@ static void OpponentHandleTrainerSlide(void)
     else if (gBattleTypeFlags & BATTLE_TYPE_TWO_OPPONENTS)
     {
         if (gActiveBattler != 1)
-            trainerPicId = gTrainers[gTrainerBattleOpponent_B].trainerPic;
+            GetTrainerIdentityFields(gTrainerBattleOpponent_B, &identity);
         else
-            trainerPicId = gTrainers[gTrainerBattleOpponent_A].trainerPic;
+            GetTrainerIdentityFields(gTrainerBattleOpponent_A, &identity);
+        trainerPicId = identity.trainerPic;
     }
     else
     {
-        trainerPicId = gTrainers[gTrainerBattleOpponent_A].trainerPic;
+        GetTrainerIdentityFields(gTrainerBattleOpponent_A, &identity);
+        trainerPicId = identity.trainerPic;
     }
 
     DecompressTrainerFrontPic(trainerPicId, gActiveBattler);

@@ -1,7 +1,7 @@
 # Cycle Mode History
 
 ## Recent Modes
-feature, feature, refactor, feature, feature, planning, feature, refactor, feature, planning, refactor, feature, refactor, feature, feature, feature, feature, feature, feature, planning, feature, feature, refactor, patch, feature, patch, patch, refactor, feature, feature, patch, feature, planning, feature, patch, feature, feature, feature, feature, refactor, feature, planning, feature, feature, feature, refactor, planning, feature, feature, feature
+refactor, feature, feature, refactor, feature, feature, planning, feature, refactor, feature, planning, refactor, feature, refactor, feature, feature, feature, feature, feature, feature, planning, feature, feature, refactor, patch, feature, patch, patch, refactor, feature, feature, patch, feature, planning, feature, patch, feature, feature, feature, feature, refactor, feature, planning, feature, feature, feature, refactor, planning, feature, feature
 
 ## Mode Counts
 
@@ -10,6 +10,6 @@ feature, feature, refactor, feature, feature, planning, feature, refactor, featu
 | research | 7 |
 | patch | 65 |
 | repair | 5 |
-| refactor | 20 |
+| refactor | 21 |
 | feature | 275 |
 | planning | 43 |

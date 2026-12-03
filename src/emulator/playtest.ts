@@ -23,7 +23,7 @@ import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
 import { BUTTONS, EmulatorSession, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
 import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
-import { SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, type Facing } from "./state.js";
+import { BATTLE_POKEMON_PERSONALITY_OFFSET, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
 
@@ -298,7 +298,14 @@ const StepSchema = z.union([
     }),
   }),
   z.strictObject({
-    expectBattle: z.strictObject({ opponent: z.string().optional(), level: z.number().int().optional() }),
+    expectBattle: z.strictObject({
+      opponent: z.string().optional(),
+      level: z.number().int().optional(),
+      /** The foe's nature id, 0-24 (personality % 25; NATURE_* order, e.g. 3 ADAMANT, 23 CAREFUL). */
+      nature: z.number().int().min(0).max(24).optional(),
+      /** The foe's exact personality value (gBattleMons[1].personality). */
+      personality: z.number().int().min(0).max(0xffffffff).optional(),
+    }),
   }),
   /** The battle's current weather (gBattleWeather), e.g. after the foe uses Hail. */
   z.strictObject({ expectBattleWeather: z.enum(["none", "rain", "sun", "sandstorm", "hail"]) }),
@@ -403,12 +410,29 @@ export interface PlaytestResult {
   battleLog?: string[];
   /** One summary per battle in battleLog (summarizeBattles), refreshed after every battleTurns step. */
   battleSummaries?: BattleSummary[];
+  /** Values a step observed and logged (e.g. expectBattle's foe personality + nature), in order. */
+  notes?: string[];
   screenshots: string[];
   frames: number;
   ms: number;
 }
 
 class StepFailure extends Error {}
+
+/**
+ * expectBattle nature / personality against the foe's observed personality: null when they match,
+ * else the failure message. Nature = personality % 25 (NATURE_* order).
+ */
+export function checkFoeNature(expected: { nature?: number; personality?: number }, personality: number): string | null {
+  const nature = natureOf(personality);
+  if (expected.personality !== undefined && personality !== expected.personality) {
+    return `opponent personality is ${personality} (0x${personality.toString(16)}, nature ${nature}), expected ${expected.personality}`;
+  }
+  if (expected.nature !== undefined && nature !== expected.nature) {
+    return `opponent nature is ${nature} (personality ${personality}), expected ${expected.nature}`;
+  }
+  return null;
+}
 
 function fail(msg: string): never {
   throw new StepFailure(msg);
@@ -803,6 +827,15 @@ async function runStep(
     }
     if (step.expectBattle.level !== undefined && foe?.level !== step.expectBattle.level) {
       fail(`opponent level is ${foe?.level}, expected ${step.expectBattle.level}`);
+    }
+    if (step.expectBattle.nature !== undefined || step.expectBattle.personality !== undefined) {
+      const layout = await s.getLayout();
+      if (layout.battlePokemonSize < BATTLE_POKEMON_PERSONALITY_OFFSET + 4) fail(`BattlePokemon is ${layout.battlePokemonSize} bytes; personality offset 0x48 is out of range`);
+      const raw = await s.read(s.symbols.address("gBattleMons") + layout.battlePokemonSize + BATTLE_POKEMON_PERSONALITY_OFFSET, 4);
+      const personality = raw.readUInt32LE(0);
+      (result.notes ??= []).push(`expectBattle: foe ${foe?.speciesName} personality ${personality} (0x${personality.toString(16)}), nature ${natureOf(personality)}`);
+      const problem = checkFoeNature(step.expectBattle, personality);
+      if (problem) fail(problem);
     }
     return;
   }

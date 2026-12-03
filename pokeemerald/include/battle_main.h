@@ -80,6 +80,8 @@ bool8 IsChallengeBagLocked(void);
 
 struct TrainerPartyFields;
 void GetTrainerPartyFields(u16 trainerNum, struct TrainerPartyFields *out);
+struct TrainerIdentityFields;
+void GetTrainerIdentityFields(u16 trainerNum, struct TrainerIdentityFields *out);
 
 extern struct MultiPartnerMenuPokemon gMultiPartnerParty[MULTI_PARTY_SIZE];
 

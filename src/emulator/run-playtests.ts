@@ -136,6 +136,7 @@ async function main(): Promise<void> {
     onResult: (r) => {
       const where = r.passed ? "" : ` — step ${r.failedStep}: ${r.error}`;
       console.log(`${r.passed ? "✓" : "✗"} ${r.name} (${r.frames} frames, ${r.ms} ms)${where}`);
+      for (const note of r.notes ?? []) console.log(`    ${note}`);
     },
   });
   if (problems.length) {

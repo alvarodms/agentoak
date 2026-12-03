@@ -1,10 +1,16 @@
 {
-  "_note": "C409 scene-trainer playtest fixture B (NavelRock_Down01, unreachable): a second row, battled after A in one session (playtest scene-trainer-rebattle). Prize money 4 x 9 x 12 = 432. Apply with: node scripts/generate_trainer.cjs scripts/trainer_configs/scene_test_b.json --dry-run, then without --dry-run.",
+  "_note": "C409 scene-trainer playtest fixture B (NavelRock_Down01, unreachable): a second row, battled after A in one session (playtest scene-trainer-rebattle). Prize money 4 x 9 x 12 = 432. Apply with: node scripts/generate_trainer.cjs scripts/trainer_configs/scene_test_b.json --dry-run, then without --dry-run. C413: name TEB + pic TRAINER_PIC_YOUNGSTER added (identity-override fixture; the row already existed, so scene_trainer_parties.h was hand-edited to the generator's exact output, verified against a --dry-run of the same config under a fresh scene name).",
   "mode": "scene",
   "cycle": 409,
   "sceneName": "TEST_B",
   "partyName": "sSceneParty_TestB",
+  "name": "TEB",
+  "pic": "TRAINER_PIC_YOUNGSTER",
   "party": [
-    { "iv": 0, "lvl": 9, "species": "SPECIES_MAKUHITA" }
+    {
+      "iv": 0,
+      "lvl": 9,
+      "species": "SPECIES_MAKUHITA"
+    }
   ]
 }

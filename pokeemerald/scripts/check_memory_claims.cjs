@@ -61,6 +61,7 @@ const ALLOWLIST = [
   { token: 'TRAINER_BATTLE_SINGLE_NO_INTRO_TEXT', in: 'include/constants/battle_setup.h', reason: 'trainerbattle mode constant' },
   { token: 'TRAINER_LINK_OPPONENT', in: 'include/constants/trainers.h', reason: 'link-battle opponent id (2048), outside the trainer table' },
   { token: 'TRAINER_HILL', in: 'include/constants/battle.h', reason: 'shorthand for BATTLE_TYPE_TRAINER_HILL in a list of battle types' },
+  { token: 'TRAINER_PIC_YOUNGSTER', in: 'include/constants/trainers.h', reason: 'trainer pic constant (C413 scene row TEST_B, DAX in row 414), not a trainer id' },
 ];
 
 const TAG_RE = /(?<!`)<!--\s*artifact:\s*([\s\S]*?)\s*-->/g;

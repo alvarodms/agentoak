@@ -30,6 +30,7 @@ import {
   ballListIndex,
   battleWeatherName,
   checkBattleSummary,
+  checkFoeNature,
   checkFieldWeather,
   encodeWarpData,
   loadPlaytestFiles,
@@ -934,5 +935,25 @@ describe("talk until (C392)", () => {
     expect(talkStopsAt("STEVEN: I didn’t need\nto look back.", ["didn't need to look"])).toBe(true);
     expect(talkStopsAt("STEVEN: Whew, that was too tense.", ["to look back", "Whew"])).toBe(true);
     expect(talkStopsAt("MAXIE: We failed…", ["to look back"])).toBe(false);
+  });
+});
+
+describe("expectBattle nature / personality (C413)", () => {
+  it("parses nature 0-24 and a personality, and rejects out-of-range values", () => {
+    expect(parsePlaytest({ ...MINIMAL, steps: [{ expectBattle: { opponent: "SPECIES_MAKUHITA", level: 9, nature: 23, personality: 608648 } }] }).steps).toHaveLength(1);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectBattle: { nature: 25 } }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectBattle: { nature: -1 } }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectBattle: { personality: 1.5 } }] })).toThrow();
+  });
+  it("passes when the slot-name hash value matches (REMY + MAKUHITA = 0x94988, CAREFUL)", () => {
+    expect(checkFoeNature({ nature: 23, personality: 608648 }, 0x94988)).toBeNull();
+    expect(checkFoeNature({}, 0x94988)).toBeNull();
+  });
+  it("fails on a re-rolled nature (TEB + MAKUHITA = 0x86d88, ADAMANT)", () => {
+    expect(checkFoeNature({ nature: 23 }, 0x86d88)).toMatch(/nature is 3 .*expected 23/);
+    expect(checkFoeNature({ personality: 608648 }, 0x86d88)).toMatch(/personality is 552328 .*expected 608648/);
+  });
+  it("treats the personality as unsigned", () => {
+    expect(checkFoeNature({ nature: 0xffffffff % 25 }, 0xffffffff)).toBeNull();
   });
 });

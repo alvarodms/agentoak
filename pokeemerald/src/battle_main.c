@@ -1978,8 +1978,9 @@ static void SpriteCB_UnusedBattleInit_Main(struct Sprite *sprite)
 /* C409: the party fields every battle-time reader uses (CreateNPCTrainerParty,
  * GetSumOfEnemyPartyLevel, GetTrainerMoneyToGive). TRAINER_SCENE takes its party
  * from gSceneTrainerParties[VAR_SCENE_TRAINER]; an out-of-range var, and every other
- * trainer, gets the gTrainers row. Identity (class, name, pic, AI, doubleBattle)
- * always comes from gTrainers. Lint: scripts/check_scene_trainers.cjs. */
+ * trainer, gets the gTrainers row. The displayed name + pic come from
+ * GetTrainerIdentityFields below (C413); class, AI and doubleBattle still come from
+ * gTrainers. Lint: scripts/check_scene_trainers.cjs. */
 void GetTrainerPartyFields(u16 trainerNum, struct TrainerPartyFields *out)
 {
     u16 row = VarGet(VAR_SCENE_TRAINER);
@@ -1993,6 +1994,29 @@ void GetTrainerPartyFields(u16 trainerNum, struct TrainerPartyFields *out)
         out->partyFlags = gTrainers[trainerNum].partyFlags;
         out->partySize = gTrainers[trainerNum].partySize;
         out->party = gTrainers[trainerNum].party;
+        out->trainerName = NULL;
+        out->trainerPic = 0;
+    }
+}
+
+/* C413: the name + pic a battle shows (intro/defeat text, VS pic, slide-in). A
+ * TRAINER_SCENE row with a non-NULL trainerName overrides both; every other case
+ * (an out-of-range var, a row without an override, any other trainer) gets the
+ * gTrainers row. Lint: scripts/check_scene_trainers.cjs rule 9. */
+void GetTrainerIdentityFields(u16 trainerNum, struct TrainerIdentityFields *out)
+{
+    u16 row = VarGet(VAR_SCENE_TRAINER);
+
+    if (trainerNum == TRAINER_SCENE && row < SCENE_TRAINER_COUNT
+     && gSceneTrainerParties[row].trainerName != NULL)
+    {
+        out->trainerName = gSceneTrainerParties[row].trainerName;
+        out->trainerPic = gSceneTrainerParties[row].trainerPic;
+    }
+    else
+    {
+        out->trainerName = gTrainers[trainerNum].trainerName;
+        out->trainerPic = gTrainers[trainerNum].trainerPic;
     }
 }
 
@@ -2054,6 +2078,7 @@ static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 fir
             else
                 personalityValue = 0x88; // Use personality more likely to result in a male Pokémon
 
+            // C413: the nature hash deliberately reads the SLOT name, never a scene row's override, so renames never re-roll natures (claims.json scene-identity-hash-reads-slot-name)
             for (j = 0; gTrainers[trainerNum].trainerName[j] != EOS; j++)
                 nameHash += gTrainers[trainerNum].trainerName[j];
 
