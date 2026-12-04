@@ -14,6 +14,8 @@ import {
   type Scenario,
 } from "./scenario.js";
 import { SymbolTable } from "./symbols.js";
+import { resolveConstants } from "./constants.js";
+import { POKEEMERALD_DIR } from "../utils/paths.js";
 
 const charmap = parseCharmap(`
 'A' = BB
@@ -149,6 +151,39 @@ describe("hpPercent", () => {
   it("is left out of the ROM struct (bootScenario writes it)", () => {
     const full: Scenario = { ...SCENARIO, party: [{ species: "SPECIES_BAGON", level: 5 }] };
     expect(encodeScenario(withHp(50), CONSTANTS, charmap).equals(encodeScenario(full, CONSTANTS, charmap))).toBe(true);
+  });
+});
+
+describe("metLocation", () => {
+  const withMet = (metLocation: string | number): Scenario => ({
+    ...SCENARIO,
+    party: [{ species: "SPECIES_BAGON", level: 5, metLocation }, { species: "SPECIES_LOTAD_HOENN", level: 9 }],
+  });
+  const constants = new Map([...CONSTANTS, ["MAPSEC_ROUTE_101", 0x10]]);
+
+  it("sets byte 14 (metLocationSet) and byte 15 (the value); other mons keep 0/0", () => {
+    const buf = encodeScenario(withMet("MAPSEC_ROUTE_101"), constants, charmap);
+    expect([buf.readUInt8(0x11c + 14), buf.readUInt8(0x11c + 15)]).toEqual([1, 0x10]);
+    expect([buf.readUInt8(0x12c + 14), buf.readUInt8(0x12c + 15)]).toEqual([0, 0]);
+    const trade = encodeScenario(withMet(254), constants, charmap);
+    expect([trade.readUInt8(0x11c + 14), trade.readUInt8(0x11c + 15)]).toEqual([1, 254]);
+  });
+
+  it("lists a MAPSEC name for resolving, but not a raw number", () => {
+    expect(scenarioConstants(withMet("MAPSEC_ROUTE_101"))).toContain("MAPSEC_ROUTE_101");
+    expect(scenarioConstants(withMet(254)).some((n) => n.startsWith("MAPSEC"))).toBe(false);
+  });
+
+  it("rejects values outside 0-255", () => {
+    for (const bad of [256, -1, 1.5]) {
+      expect(() => encodeScenario(withMet(bad), constants, charmap)).toThrow(/metLocation must be 0-255/);
+    }
+  });
+
+  const header = path.join(POKEEMERALD_DIR, "include/constants/region_map_sections.h");
+  it.skipIf(!fs.existsSync(header))("resolves MAPSEC_* names from the generated header", () => {
+    const got = resolveConstants(["MAPSEC_LITTLEROOT_TOWN", "MAPSEC_PACIFIDLOG_TOWN", "METLOC_IN_GAME_TRADE"]);
+    expect([...got.values()]).toEqual([0, 6, 254]);
   });
 });
 

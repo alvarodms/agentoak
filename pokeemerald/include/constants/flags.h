@@ -73,7 +73,7 @@
 #define FLAG_MOSSDEEP_WREN_GAVE_CHARM  0x3B // C404 v3.14: WREN gave the Aqua grunt her LOTAD DOLL on Mossdeep (beat played; Fortree peg stays empty)
 #define FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE  0x3C // C408 v3.16: the Victory Road 1F east challenger stepped aside (she stands on 21,27 from then on)
 #define FLAG_VICTORY_ROAD_DAX_DEFEATED 0x3D // C414 v3.17: DAX (Victory Road B1F scene fight) beaten
-#define FLAG_UNUSED_0x03E    0x3E // Unused Flag
+#define FLAG_HIDE_PACIFIDLOG_RAFT_ELDER 0x3E // C415 v3.18: raft elder hidden until FLAG_SYS_GAME_CLEAR
 #define FLAG_UNUSED_0x03F    0x3F // Unused Flag
 #define FLAG_UNUSED_0x040    0x40 // Unused Flag
 #define FLAG_UNUSED_0x041    0x41 // Unused Flag

@@ -35,8 +35,8 @@ Scenario fields also include `checkpoint` (a story save state from `src/emulator
 `defeatedTrainers` (`["TRAINER_X"]`, sets their trainer flag), `registeredItem`
 (`"ITEM_X"` already on SELECT), `name`, `gender` and `money`. A party mon takes `species`, `level`, optional
 `item`, `moves` (up to 4 `MOVE_X`) and `ability` (`1` = the species' first ability, `2` = its second; omit it
-and the game picks at random, so pin it when a test depends on the ability), and `hpPercent` (`1`-`100`, current HP as a percent of max, set right after boot; e.g. `"hpPercent": 50` for a tired arrival; omit for full HP). Every name is a real constant from `include/`; raw
-numbers are rejected. `FLAG_SYS_NATIONAL_DEX` in `flags` turns on the real national dex (the boot hook calls
+and the game picks at random, so pin it when a test depends on the ability), and `hpPercent` (`1`-`100`, current HP as a percent of max, set right after boot; e.g. `"hpPercent": 50` for a tired arrival; omit for full HP). `metLocation` sets where the mon was met (C415): a `MAPSEC_X` name, or a raw `0`-`255` for the special codes (`254` in-game trade, `255` fateful encounter); omit it and the mon keeps the boot map's section. Every name is a real constant from `include/`; raw
+numbers are rejected (except `metLocation`). `FLAG_SYS_NATIONAL_DEX` in `flags` turns on the real national dex (the boot hook calls
 `EnableNationalPokedex`, which also sets the save-block magic and `VAR_NATIONAL_DEX` the flag alone lacks).
 
 The full schema, with every option, is `StepSchema` in `src/emulator/playtest.ts`.

@@ -551,3 +551,4 @@ gSpecials::
 	def_special GetFieldNotesInkCue
 	def_special SetFieldNotesPenFlag
 	def_special CountFaintedSelectedPartyMons
+	def_special BufferLeadMonMetPlace

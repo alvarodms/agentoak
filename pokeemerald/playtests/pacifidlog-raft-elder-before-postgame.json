@@ -1,0 +1,50 @@
+{
+  "name": "pacifidlog-raft-elder-before-postgame",
+  "checks": "C415 P8: no FLAG_SYS_GAME_CLEAR → the raft elder is absent; A from the talk tile opens no box",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50,
+        "metLocation": "MAPSEC_ROUTE_101"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "wait": 240
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PACIFIDLOG_RAFT_ELDER",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_PACIFIDLOG_RAFT_ELDER": true
+      }
+    },
+    {
+      "screenshot": "empty-raft-corner"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

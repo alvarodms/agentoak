@@ -62,6 +62,7 @@
 #include "constants/songs.h"
 #include "constants/moves.h"
 #include "constants/party_menu.h"
+#include "constants/region_map_sections.h"
 #include "constants/battle_frontier.h"
 #include "constants/weather.h"
 #include "constants/metatile_labels.h"
@@ -1540,6 +1541,48 @@ u8 GetLeadMonIndex(void)
             return i;
     }
     return 0;
+}
+
+// v3.18 (C415) Pacifidlog raft elder: names where the lead mon was met.
+// Result values are mirrored as literals in PacifidlogTown/scripts.inc.
+#define RAFT_ELDER_UNPICTURED 0
+#define RAFT_ELDER_NAMED      1
+#define RAFT_ELDER_HERE       2
+
+// D1 (C353): the page-3 '…?' is never answered; these never get named.
+static const u16 sRaftElderUnpicturedSpecies[] = { SPECIES_GLIGAR_HOENN, SPECIES_GLISCOR_HOENN };
+static const u8 sRaftElderUnpicturedPlaces[] = { MAPSEC_GRANITE_CAVE, MAPSEC_ROUTE_106, MAPSEC_LILYCOVE_CITY };
+
+// Sets VAR_RESULT; for RAFT_ELDER_NAMED the place name is in gStringVar1.
+void BufferLeadMonMetPlace(void)
+{
+    struct Pokemon *lead = &gPlayerParty[GetLeadMonIndex()];
+    u16 species = GetMonData(lead, MON_DATA_SPECIES, NULL);
+    u8 met = GetMonData(lead, MON_DATA_MET_LOCATION, NULL);
+    u8 i;
+
+    gSpecialVar_Result = RAFT_ELDER_UNPICTURED;
+    for (i = 0; i < ARRAY_COUNT(sRaftElderUnpicturedSpecies); i++)
+    {
+        if (species == sRaftElderUnpicturedSpecies[i])
+            return;
+    }
+    if (met == MAPSEC_PACIFIDLOG_TOWN)
+    {
+        gSpecialVar_Result = RAFT_ELDER_HERE;
+        return;
+    }
+    for (i = 0; i < ARRAY_COUNT(sRaftElderUnpicturedPlaces); i++)
+    {
+        if (met == sRaftElderUnpicturedPlaces[i])
+            return;
+    }
+    // Hoenn only: not Secret Base, Ferry (DYNAMIC), Kanto, or the 0xFD-0xFF met codes.
+    if (met < MAPSEC_SECRET_BASE || (met > KANTO_MAPSEC_END && met < MAPSEC_NONE))
+    {
+        GetMapNameHandleAquaHideout(gStringVar1, met);
+        gSpecialVar_Result = RAFT_ELDER_NAMED;
+    }
 }
 
 u16 ScriptGetPartyMonSpecies(void)

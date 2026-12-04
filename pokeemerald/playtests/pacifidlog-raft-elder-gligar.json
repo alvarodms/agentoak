@@ -1,0 +1,48 @@
+{
+  "name": "pacifidlog-raft-elder-gligar",
+  "checks": "C415 P2 (D1 by species): lead GLIGAR_HOENN met ROUTE 101 → fallback; the place is never named",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_GLIGAR_HOENN",
+        "level": 50,
+        "metLocation": "MAPSEC_ROUTE_101"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectText": [
+        "That one was born…\nhm.",
+        "I can't picture that one.\nKeep it close."
+      ]
+    },
+    {
+      "expectNoText": [
+        "wasn't it?",
+        "picture it.",
+        "on the rafts",
+        "ROUTE 101"
+      ]
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

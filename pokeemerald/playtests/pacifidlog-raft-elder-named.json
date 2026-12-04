@@ -1,0 +1,55 @@
+{
+  "name": "pacifidlog-raft-elder-named",
+  "checks": "C415 P1: lead ZIGZAGOON met ROUTE 101 → named branch, two boxes, then control returns",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50,
+        "metLocation": "MAPSEC_ROUTE_101"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectText": [
+        "That one was born at\nROUTE 101, wasn't it?",
+        "I try to picture it.\nKeep it close."
+      ]
+    },
+    {
+      "expectNoText": [
+        "hm.",
+        "can't picture"
+      ]
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 2,
+        "y": 14
+      }
+    }
+  ]
+}

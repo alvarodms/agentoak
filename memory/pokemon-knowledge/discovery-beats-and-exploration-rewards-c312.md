@@ -1,6 +1,6 @@
 # Discovery Beats & Exploration Rewards — What Works
 
-**Cycle**: 408 (compacted C400; full C312-C399 text in git history) | **Date**: November 2026
+**Cycle**: 415 (compacted C400; full C312-C399 text in git history) | **Date**: December 2026
 
 ---
 
@@ -36,6 +36,11 @@
 - **C408 "steps aside" reading risk** (Bulbapedia Roadblock list, Overworld Progression Obstacles draft): in Pokémon, an NPC who moves out of the player's path is almost always a **roadblock guard** (Pewter Route 3 kid, League reception badge check, Psyduck barricade). Players have learned to read the move as "a requirement was met". So v3.16's step-aside may read as a gate opening (the "puzzle" miss). It reads as courtesy only if she is visibly not a guard: no exclamation, she does not block the path before the move, and she turns to watch afterwards. Searches found no failed-challenger NPC in any main game or hack, so this has no precedent.
 - Fan-game bug reports (Insurgence bitbucket "stuck", itch.io) show NPCs that move after a scene and end on the player's path, which soft-locks the game. The usual cause of an applymovement freeze in forum threads is a missing waitmovement, or a trigger whose var never changes, so it re-fires every step. Guard both cases with a walk-through test plus a re-entry test.
 
+## Memory echo / met-location NPCs (C415, for Pacifidlog elder)
+- Precedent: Gen 6 **Memory Rater** (Bulbapedia "Memory (game mechanic)") reads a mon's memory with a `<place>` slot filled from save data. The ORAS Memory Girl is the same idea. Players accept a stranger reading save data aloud if it's framed as the NPC *imagining* it.
+- Gen 3 met-location values that aren't places (Bulbapedia GBA location index, PokeCommunity): **0xFE in-game trade**, **0xFF event/"fateful encounter"** (sources disagree), **0xFD gift egg** (overwritten with the hatch place on hatch). Colosseum/XD mons show wrong or odd met data in Emerald (ProjectPokemon #66811), and other-region places show as "faraway place" in later games. → Every non-MAPSEC value (and any MAPSEC out of Hoenn) must hit the D1 fallback line. The fallback is the common case for traded/imported leads, not an edge case.
+- The starter's met place is Route 101 (Birch rescue), and eggs read as their hatch town, so most leads produce ordinary town names. The beat's weight sits on the elder never having seen any of them.
+
 ## Fog readability (C394; code-verified)
 - In WEATHER_FOG_HORIZONTAL every sprite palette is pulled ~75% toward RGB(28,31,28) (field_weather.c ApplyFogBlend :674, spawn-time BlendPalette :842); contrast drops to ~¼ and hue is lost. On fog maps (Mt. Pyre, Route 120) design for **value + silhouette**: dark outline index, one solid bright core.
 
@@ -44,6 +49,7 @@
 - pokeemerald: SE_DEX_PAGE (109) = page turn + first-ink; the drawing sound is **SE_M_SKETCH (205)**; fallbacks SE_M_SCRATCH 155 / SE_CLICK 36. No hack has a pen SE.
 
 ## Sources
+- C415: [Bulbapedia Memory](https://bulbapedia.bulbagarden.net/wiki/Memory_(game_mechanic)) · [Bulbapedia GBA location index](https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_(GBA)) · [Bulbapedia Faraway place](https://bulbapedia.bulbagarden.net/wiki/Faraway_place) · [ProjectPokemon Colosseum met data](https://projectpokemon.org/home/forums/topic/66811-incorrect-met-location-data-when-trading-colosseumxd-pok%C3%A9mon-to-emerald) · [PokeCommunity catch location](https://www.pokecommunity.com/threads/set-catch-location-command.216071/)
 - C408: [Bulbapedia Roadblock](https://bulbapedia.bulbagarden.net/wiki/User:Team_Rocket_Grunt/Roadblock) · [Bulbapedia Overworld Progression Obstacles draft](https://bulbapedia.bulbagarden.net/wiki/User:Salmancer/Overworld_Progression_Obstacles_draft) · [Insurgence "stuck"](https://bitbucket.org/PInsurgence/insurgence/issues/993/stuck) · [PokéCommunity applymovement freezes](https://www.pokecommunity.com/threads/applymovement-freezes-rom-copied-xse-tutorial.412625) · [Porymap events manual](https://huderlem.github.io/porymap/manual/editing-map-events.html)
 - C406: [Bulbapedia Emerald Part 16](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pok%C3%A9mon_Emerald/Part_16) · [Bulbapedia Sootopolis Gym](https://bulbapedia.bulbagarden.net/wiki/Sootopolis_Gym) · [Escapist "Enjoy the Silence"](https://www.escapistmagazine.com/enjoy-the-silence/) · [Game Developer Musical Box 03](https://gamedeveloper.com/audio/the-musical-box-03-breaking-the-silence)
 - C401: [Bulbapedia Emerald walkthrough Part 14](https://bulbapedia.bulbagarden.net/wiki/Walkthrough:Pokémon_Emerald/Part_14) · [StrategyWiki RS Mossdeep](https://strategywiki.org/wiki/Pok%C3%A9mon_Ruby_and_Sapphire/Mossdeep_City) · [Bulbapedia Steven Stone](https://m.bulbapedia.bulbagarden.net/wiki/Steven_Stone) · [TV Tropes Developers' Foresight RPGs](https://tvtropes.org/pmwiki/pmwiki.php/DevelopersForesight/RolePlayingGames)

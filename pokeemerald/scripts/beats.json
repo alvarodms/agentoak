@@ -996,5 +996,38 @@
     ],
     "speaker": "stranger",
     "seeFirst": "Coming up the ladder, a trainer stands on the narrow stairs ahead with her back to the player, looking up toward the League."
+  },
+  {
+    "id": "v318-keep-it-close",
+    "arc": "v3.18 Keep it close: a postgame Pacifidlog raft elder reads where the lead Pokémon was born from its met location (C415 spec+build; special BufferLeadMonMetPlace; named / here / D1 fallback; hidden by the persistent FLAG_HIDE_PACIFIDLOG_RAFT_ELDER until FLAG_SYS_GAME_CLEAR, set in ON_TRANSITION)",
+    "register": "place",
+    "map": "PacifidlogTown",
+    "object": "LOCALID_PACIFIDLOG_RAFT_ELDER",
+    "gate": {
+      "flag": "FLAG_SYS_GAME_CLEAR"
+    },
+    "tiles": [
+      [
+        0,
+        14,
+        "up"
+      ]
+    ],
+    "labels": [
+      "PacifidlogTown_EventScript_RaftElder"
+    ],
+    "playtests": [
+      "pacifidlog-raft-elder-named",
+      "pacifidlog-raft-elder-gligar",
+      "pacifidlog-raft-elder-granite",
+      "pacifidlog-raft-elder-trade",
+      "pacifidlog-raft-elder-kanto",
+      "pacifidlog-raft-elder-here",
+      "pacifidlog-raft-elder-longest-name",
+      "pacifidlog-raft-elder-before-postgame",
+      "pacifidlog-raft-elder-pose-retalk"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "On the north-west raft's outer corner an old woman stands with her back to the open sea, looking toward the houses."
   }
 ]

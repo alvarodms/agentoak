@@ -5,7 +5,17 @@ PacifidlogTown_MapScripts::
 
 PacifidlogTown_OnTransition:
 	setflag FLAG_VISITED_PACIFIDLOG_TOWN
+	call_if_unset FLAG_SYS_GAME_CLEAR, PacifidlogTown_EventScript_HideRaftElder
+	call_if_set FLAG_SYS_GAME_CLEAR, PacifidlogTown_EventScript_ShowRaftElder
 	end
+
+PacifidlogTown_EventScript_HideRaftElder::
+	setflag FLAG_HIDE_PACIFIDLOG_RAFT_ELDER
+	return
+
+PacifidlogTown_EventScript_ShowRaftElder::
+	clearflag FLAG_HIDE_PACIFIDLOG_RAFT_ELDER
+	return
 
 PacifidlogTown_OnResume:
 	setstepcallback STEP_CB_PACIFIDLOG_BRIDGE
@@ -409,3 +419,57 @@ PacifidlogTown_Text_ElderQuestDone:
 	.string "That fossilized CORSOLA...\n"
 	.string "proof the ocean never truly\l"
 	.string "forgets.$"
+
+@ =============================================
+@ v3.18 Keep it close (C415)
+@ =============================================
+
+@ Postgame raft elder: reads where the lead Pokémon was born from its met location.
+@ special BufferLeadMonMetPlace: VAR_RESULT 0 = can't picture it (D1 species/places,
+@ trades, non-Hoenn), 1 = named (place in STR_VAR_1), 2 = born here in Pacifidlog.
+PacifidlogTown_EventScript_RaftElder::
+	lock
+	faceplayer
+	special BufferLeadMonMetPlace
+	goto_if_eq VAR_RESULT, 1, PacifidlogTown_EventScript_RaftElderNamed
+	goto_if_eq VAR_RESULT, 2, PacifidlogTown_EventScript_RaftElderHere
+	msgbox PacifidlogTown_Text_RaftElderUnpicturedBorn, MSGBOX_DEFAULT
+	msgbox PacifidlogTown_Text_RaftElderUnpictured, MSGBOX_DEFAULT
+	release
+	end
+
+PacifidlogTown_EventScript_RaftElderNamed::
+	msgbox PacifidlogTown_Text_RaftElderNamedBorn, MSGBOX_DEFAULT
+	msgbox PacifidlogTown_Text_RaftElderNamed, MSGBOX_DEFAULT
+	release
+	end
+
+PacifidlogTown_EventScript_RaftElderHere::
+	msgbox PacifidlogTown_Text_RaftElderHereBorn, MSGBOX_DEFAULT
+	msgbox PacifidlogTown_Text_RaftElderHere, MSGBOX_DEFAULT
+	release
+	end
+
+PacifidlogTown_Text_RaftElderNamedBorn:
+	.string "That one was born at\n"
+	.string "{STR_VAR_1}, wasn't it?$"
+
+PacifidlogTown_Text_RaftElderNamed:
+	.string "I try to picture it.\n"
+	.string "Keep it close.$"
+
+PacifidlogTown_Text_RaftElderHereBorn:
+	.string "That one was born here,\n"
+	.string "on the rafts.$"
+
+PacifidlogTown_Text_RaftElderHere:
+	.string "Then it knows the sway.\n"
+	.string "Keep it close.$"
+
+PacifidlogTown_Text_RaftElderUnpicturedBorn:
+	.string "That one was born…\n"
+	.string "hm.$"
+
+PacifidlogTown_Text_RaftElderUnpictured:
+	.string "I can't picture that one.\n"
+	.string "Keep it close.$"

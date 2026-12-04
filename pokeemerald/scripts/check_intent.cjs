@@ -28,6 +28,11 @@
 //       src/data/trainers.h stays TRAINER_CLASS_COOLTRAINER, and VictoryRoad_B1F keeps the exact
 //       defeat line (the same boast, not growth). A "fix" to a Cooltrainer pic or a Youngster
 //       class fails.
+//   I7  The raft elder never pictures page 3 (v3.18, C415; D1 by species and place): the
+//       PacifidlogTown fallback "I can't picture that one.\nKeep it close." stays verbatim, and
+//       src/field_specials.c keeps SPECIES_GLIGAR_HOENN in sRaftElderUnpicturedSpecies and
+//       MAPSEC_GRANITE_CAVE in sRaftElderUnpicturedPlaces. A "fix" that lets her name where the
+//       page-3 GLIGAR was born fails.
 //
 // Usage: node scripts/check_intent.cjs [--selftest]   (`make check_intent`, in check_all)
 
@@ -77,6 +82,11 @@ const I6_SCRIPTS = 'data/maps/VictoryRoad_B1F/scripts.inc';
 const I6_PIC = 'TRAINER_PIC_YOUNGSTER';
 const I6_CLASS = 'TRAINER_CLASS_COOLTRAINER';
 const I6_DEFEAT = ['.string "I studied every fight\\n"', '.string "you had. Just not this one.$"'];
+
+const I7_SCRIPTS = 'data/maps/PacifidlogTown/scripts.inc';
+const I7_FALLBACK = ['.string "I can\'t picture that one.\\n"', '.string "Keep it close.$"'];
+const I7_SPECIAL = 'src/field_specials.c';
+const I7_TABLES = { sRaftElderUnpicturedSpecies: 'SPECIES_GLIGAR_HOENN', sRaftElderUnpicturedPlaces: 'MAPSEC_GRANITE_CAVE' };
 
 const ROM_DIRS = ['data', 'src', 'include'];
 const ROM_EXT = /\.(inc|s|c|h)$/;
@@ -248,6 +258,21 @@ function check(inputs) {
     if (fails.length === n) oks.push(`I6 OK: DAX keeps ${I6_PIC} under ${I6_CLASS} and his defeat line`);
   }
 
+  // I7
+  {
+    const n = fails.length;
+    const script = (files[I7_SCRIPTS] || '').split('\n').map(code);
+    const at = script.indexOf(I7_FALLBACK[0]);
+    if (at < 0 || script[at + 1] !== I7_FALLBACK[1]) fail('I7', `${I7_SCRIPTS} lost the raft elder's fallback ${I7_FALLBACK.join(' ')}`);
+    const src = (files[I7_SPECIAL] || '').split('\n').map(code).join('\n');
+    for (const [table, entry] of Object.entries(I7_TABLES)) {
+      const m = src.match(new RegExp(`\\b${table}\\[\\]\\s*=\\s*\\{([^}]*)\\}`));
+      if (!m) fail('I7', `no ${table}[] table in ${I7_SPECIAL}`);
+      else if (!m[1].split(',').map((x) => x.trim()).includes(entry)) fail('I7', `${table} in ${I7_SPECIAL} lost ${entry}: the raft elder would picture page 3 (D1)`);
+    }
+    if (fails.length === n) oks.push(`I7 OK: raft elder fallback verbatim; ${Object.values(I7_TABLES).join(' and ')} stay unpictured`);
+  }
+
   return { fails, oks };
 }
 
@@ -285,6 +310,8 @@ function selftest() {
     { id: 'I5', name: 'a new NPC reads the doubt flag', apply: (files) => { files['data/maps/Planted/scripts.inc'] = `Planted_EventScript_Answer::\n\tgoto_if_set ${I5_FLAG}, Planted_EventScript_Explain\n\tend\n`; } },
     { id: 'I6', name: "DAX's row gets a Cooltrainer portrait", apply: edit(I6_PARTIES, `.trainerName = sSceneName_Dax, .trainerPic = ${I6_PIC}`, '.trainerName = sSceneName_Dax, .trainerPic = TRAINER_PIC_COOLTRAINER_M') },
     { id: 'I6', name: "DAX's config gets a Cooltrainer portrait", apply: edit(I6_CONFIG, `"pic": "${I6_PIC}"`, '"pic": "TRAINER_PIC_COOLTRAINER_M"') },
+    { id: 'I7', name: 'GLIGAR_HOENN dropped from the unpictured species', apply: edit(I7_SPECIAL, '{ SPECIES_GLIGAR_HOENN, SPECIES_GLISCOR_HOENN }', '{ SPECIES_GLISCOR_HOENN }') },
+    { id: 'I7', name: 'the raft elder fallback reworded', apply: edit(I7_SCRIPTS, '"I can\'t picture that one.\\n"', '"I can\'t quite picture that one.\\n"') },
   ];
   // A plant passes when it adds at least one failure and every added failure has its own id
   // (diffed against the real tree, so a real failure doesn't mask or break the selftest).
@@ -315,7 +342,7 @@ function selftest() {
     }
   }
   if (bad) process.exit(1);
-  console.log(`check_intent selftest OK (${plants.length} plants, I1-I6 each fail with their own id)`);
+  console.log(`check_intent selftest OK (${plants.length} plants, I1-I7 each fail with their own id)`);
 }
 
 function main() {
@@ -330,7 +357,7 @@ function main() {
     console.error(`check_intent: ${fails.length} intent invariant failure(s). These oddities are deliberate (memory/strategy-notes.md "Intent invariants"); change the prose there first if the intent changed.`);
     process.exit(1);
   }
-  console.log('I1-I6: 6 invariants OK');
+  console.log('I1-I7: 7 invariants OK');
 }
 
 if (require.main === module) main();

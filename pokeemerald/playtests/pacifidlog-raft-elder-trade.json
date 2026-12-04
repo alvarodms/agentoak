@@ -1,0 +1,47 @@
+{
+  "name": "pacifidlog-raft-elder-trade",
+  "checks": "C415 P4: lead CORSOLA_HOENN met 254 (METLOC_IN_GAME_TRADE, MARLOW's TIDEMARK case) → fallback",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_CORSOLA_HOENN",
+        "level": 50,
+        "metLocation": 254
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectText": [
+        "That one was born…\nhm.",
+        "I can't picture that one.\nKeep it close."
+      ]
+    },
+    {
+      "expectNoText": [
+        "wasn't it?",
+        "picture it.",
+        "on the rafts"
+      ]
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

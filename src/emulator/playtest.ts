@@ -68,6 +68,8 @@ const ScenarioSchema = z
           ability: z.union([z.literal(1), z.literal(2)]).optional(),
           /** Current HP as a percent of max (1-100), set right after boot. */
           hpPercent: z.number().int().min(1).max(100).optional(),
+          /** MAPSEC_* name or raw 0-255 met location (254 = in-game trade). */
+          metLocation: z.union([z.string(), z.number().int().min(0).max(255)]).optional(),
         }),
       )
       .optional(),

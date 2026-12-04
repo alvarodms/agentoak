@@ -1,0 +1,56 @@
+{
+  "name": "pacifidlog-raft-elder-longest-name",
+  "checks": "C415 P7: widest picturable name DESERT UNDERPASS (93px + ', wasn't it?' 58px = 151px, post-Kanto block) shows in full",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50,
+        "metLocation": "MAPSEC_DESERT_UNDERPASS"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "left"
+    },
+    {
+      "talk": {
+        "until": "wasn't it?"
+      }
+    },
+    {
+      "expectText": "That one was born at\nDESERT UNDERPASS, wasn't it?"
+    },
+    {
+      "wait": 30
+    },
+    {
+      "screenshot": "born-at-desert-underpass"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": [
+        "DESERT UNDERPASS, wasn't it?",
+        "I try to picture it.\nKeep it close."
+      ]
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

@@ -25,6 +25,12 @@ export interface ScenarioMon {
   ability?: 1 | 2;
   /** 1-100: current HP as a percent of max, applied right after boot (not part of the ROM struct). Omit for full HP. */
   hpPercent?: number;
+  /**
+   * Where the mon was met: a MAPSEC_* name, or a raw 0-255 value (254 =
+   * METLOC_IN_GAME_TRADE, 255 = fateful encounter). Omit to keep CreateMon's
+   * (the boot map's) section.
+   */
+  metLocation?: string | number;
 }
 
 export interface Scenario {
@@ -70,7 +76,7 @@ export const SAVEBLOCK1_REGISTERED_ITEM = 0x496;
 /* Mirrors include/playtest.h. Keep in sync; bump LAYOUT_VERSION together. */
 export const PLAYTEST_MAGIC_INACTIVE = 0x584b414f;
 export const PLAYTEST_MAGIC_ACTIVE = 0x504b414f;
-export const LAYOUT_VERSION = 3;
+export const LAYOUT_VERSION = 4;
 export const SCENARIO_SIZE = 0x1fc;
 export const LIMITS = { flags: 64, vars: 32, party: 6, items: 16, dex: 32, name: 7 } as const;
 const FLAG_CLEAR = 0x8000;
@@ -115,7 +121,12 @@ export function scenarioConstants(s: Scenario): string[] {
     ...(s.flags ?? []),
     ...(s.clearFlags ?? []),
     ...Object.keys(s.vars ?? {}),
-    ...(s.party ?? []).flatMap((m) => [m.species, ...(m.item ? [m.item] : []), ...(m.moves ?? [])]),
+    ...(s.party ?? []).flatMap((m) => [
+      m.species,
+      ...(m.item ? [m.item] : []),
+      ...(m.moves ?? []),
+      ...(typeof m.metLocation === "string" ? [m.metLocation] : []),
+    ]),
     ...Object.keys(s.bag ?? {}),
     ...(s.caught ?? []),
     ...(s.defeatedTrainers?.length ? ["TRAINER_FLAGS_START", ...s.defeatedTrainers] : []),
@@ -196,6 +207,12 @@ export function encodeScenario(s: Scenario, constants: Map<string, number>, char
     buf.writeUInt8(mon.ability ?? 0, base + 3);
     buf.writeUInt16LE(mon.item ? value(mon.item) : 0, base + 4);
     (mon.moves ?? []).forEach((move, j) => buf.writeUInt16LE(u16(value(move), move), base + 6 + j * 2));
+    if (mon.metLocation !== undefined) {
+      const met = typeof mon.metLocation === "string" ? value(mon.metLocation) : mon.metLocation;
+      check(Number.isInteger(met) && met >= 0 && met <= 255, `${mon.species} metLocation must be 0-255 (got ${met})`);
+      buf.writeUInt8(1, base + 14); // metLocationSet
+      buf.writeUInt8(met, base + 15);
+    }
   });
   bag.forEach(([item, quantity], i) => {
     check(Number.isInteger(quantity) && quantity >= 1 && quantity <= 999, `${item} quantity must be 1-999`);

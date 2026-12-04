@@ -89,6 +89,9 @@ static void GivePlaytestMon(u8 slot, const struct PlaytestMon *src)
         u8 abilityNum = src->abilityNum - 1;
         SetMonData(mon, MON_DATA_ABILITY_NUM, &abilityNum);
     }
+    // CreateMon stamped the current map's MAPSEC (the truck); a test may pick another.
+    if (src->metLocationSet)
+        SetMonData(mon, MON_DATA_MET_LOCATION, &src->metLocation);
 
     for (i = 0; i < MAX_MON_MOVES; i++)
     {

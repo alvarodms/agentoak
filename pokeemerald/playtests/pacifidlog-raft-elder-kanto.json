@@ -1,0 +1,48 @@
+{
+  "name": "pacifidlog-raft-elder-kanto",
+  "checks": "C415 P5: lead met PALLET TOWN (Kanto block) → fallback; PALLET never appears",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 1,
+    "y": 14,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50,
+        "metLocation": "MAPSEC_PALLET_TOWN"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectText": [
+        "That one was born…\nhm.",
+        "I can't picture that one.\nKeep it close."
+      ]
+    },
+    {
+      "expectNoText": [
+        "wasn't it?",
+        "picture it.",
+        "on the rafts",
+        "PALLET"
+      ]
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}
