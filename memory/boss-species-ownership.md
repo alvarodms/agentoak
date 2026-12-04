@@ -45,3 +45,5 @@ metadata:
 
 **Winona (C314)**: "Hoenn's own wings" — Altaria DD ace, no Honchkrow/Crobat; source `winona_gym_1..5.json`. Story link: her dark bird "flew south" → Sidney's Honchkrow "rode a storm down from FORTREE".
 
+
+**Scene rows (C414)**: scene_trainer_parties.h is not audited by check_bosses (it parses sParty_* in trainer_parties.h only). DAX's SANDSLASH is a non-boss echo of his Mauville SANDSHREW, not a Tabitha collision; his VIBRAVA stops short of Drake's FLYGON.

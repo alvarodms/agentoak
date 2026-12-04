@@ -89,3 +89,32 @@ VictoryRoad_B1F_Text_HallePostBattle:
 	.string "Try to enjoy things the rest of\n"
 	.string "the way!$"
 
+@ C414 v3.17 DAX: scene fight on TRAINER_SCENE (row SCENE_TRAINER_DAX). Talk-only (scene rows cannot be sighted). Name is written in text, never buffertrainername (would print REMY). Self-given COOLTRAINER title over the Youngster portrait is intent: check_intent I6.
+@ He stands on 18,16 beside the B2F ladder arrival (17,16), facing it; tile scan in memory/completed-work/v317-dax-victory-road.md.
+VictoryRoad_B1F_EventScript_Dax::
+	lock
+	faceplayer
+	goto_if_set FLAG_VICTORY_ROAD_DAX_DEFEATED, VictoryRoad_B1F_EventScript_DaxAfter
+	msgbox VictoryRoad_B1F_Text_DaxIntro, MSGBOX_DEFAULT
+	closemessage
+	cleartrainerflag TRAINER_SCENE
+	setvar VAR_SCENE_TRAINER, SCENE_TRAINER_DAX
+	trainerbattle_no_intro TRAINER_SCENE, VictoryRoad_B1F_Text_DaxDefeat
+	setflag FLAG_VICTORY_ROAD_DAX_DEFEATED
+	release
+	end
+
+VictoryRoad_B1F_EventScript_DaxAfter::
+	msgbox VictoryRoad_B1F_Text_DaxAfter, MSGBOX_DEFAULT
+	release
+	end
+
+VictoryRoad_B1F_Text_DaxIntro:
+	.string "I've got a whole plan now.$"
+
+VictoryRoad_B1F_Text_DaxDefeat:
+	.string "I studied every fight\n"
+	.string "you had. Just not this one.$"
+
+VictoryRoad_B1F_Text_DaxAfter:
+	.string "…$"

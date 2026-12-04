@@ -1,0 +1,15 @@
+{
+  "_note": "C414 DAX at Victory Road B1F (VictoryRoad_B1F_EventScript_Dax, talk-only): the Mauville Youngster grown halfway, SANDSLASH + VIBRAVA, no Water/Rock, no item, iv 180 like every Victory Road trainer, top level 43 (B1F average 44). The self-given COOLTRAINER title over the Youngster portrait is intent (check_intent I6): name + pic override only, class and music stay TRAINER_SCENE's COOLTRAINER. Natures are seeded from the slot name REMY (the personality hash reads gTrainers, not this row), measured in playtests/victory-road-dax-first.json. Prize money 4 x 43 x 12 = 2064. Apply with: node scripts/generate_trainer.cjs scripts/trainer_configs/scene_dax.json --dry-run, then without --dry-run.",
+  "mode": "scene",
+  "cycle": 414,
+  "sceneName": "DAX",
+  "partyName": "sSceneParty_Dax",
+  "name": "DAX",
+  "pic": "TRAINER_PIC_YOUNGSTER",
+  "party": [
+    { "iv": 180, "lvl": 42, "species": "SPECIES_SANDSLASH",
+      "moves": ["MOVE_EARTHQUAKE", "MOVE_SLASH", "MOVE_SWIFT", "MOVE_DEFENSE_CURL"] },
+    { "iv": 180, "lvl": 43, "species": "SPECIES_VIBRAVA",
+      "moves": ["MOVE_DIG", "MOVE_CRUNCH", "MOVE_DRAGON_BREATH", "MOVE_FAINT_ATTACK"] }
+  ]
+}

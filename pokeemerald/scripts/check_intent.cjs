@@ -21,6 +21,13 @@
 //   I5  The page-3 "…?" is never answered (D1, C353), by proxy: the set of ROM source files
 //       (data/, src/, include/) naming FLAG_LILYCOVE_GLIGAR_DOUBT equals I5_READERS. A new
 //       reader fails, so someone asks the D1 question before it ships; a vanished one fails too.
+//   I6  DAX's self-given title is intent (v3.17, C414): he fights as "COOLTRAINER DAX" with the
+//       Mauville Youngster portrait. scripts/trainer_configs/scene_dax.json keeps "name": "DAX"
+//       + "pic": "TRAINER_PIC_YOUNGSTER", the [SCENE_TRAINER_DAX] row in
+//       src/data/scene_trainer_parties.h keeps TRAINER_PIC_YOUNGSTER, TRAINER_SCENE's class in
+//       src/data/trainers.h stays TRAINER_CLASS_COOLTRAINER, and VictoryRoad_B1F keeps the exact
+//       defeat line (the same boast, not growth). A "fix" to a Cooltrainer pic or a Youngster
+//       class fails.
 //
 // Usage: node scripts/check_intent.cjs [--selftest]   (`make check_intent`, in check_all)
 
@@ -62,6 +69,14 @@ const I5_READERS = {
   'data/maps/Route106/scripts.inc': 'a comment saying the tide hiker deliberately does NOT read it',
   'src/match_call.c': 'Field Notes page 3 prints the player\'s own doubt line',
 };
+
+const I6_CONFIG = 'scripts/trainer_configs/scene_dax.json';
+const I6_PARTIES = 'src/data/scene_trainer_parties.h';
+const I6_TRAINERS = 'src/data/trainers.h';
+const I6_SCRIPTS = 'data/maps/VictoryRoad_B1F/scripts.inc';
+const I6_PIC = 'TRAINER_PIC_YOUNGSTER';
+const I6_CLASS = 'TRAINER_CLASS_COOLTRAINER';
+const I6_DEFEAT = ['.string "I studied every fight\\n"', '.string "you had. Just not this one.$"'];
 
 const ROM_DIRS = ['data', 'src', 'include'];
 const ROM_EXT = /\.(inc|s|c|h)$/;
@@ -206,6 +221,33 @@ function check(inputs) {
     if (fails.length === n) oks.push(`I5 OK: ${readers.length} files name ${I5_FLAG}, all listed`);
   }
 
+  // I6
+  {
+    const n = fails.length;
+    let cfg = null;
+    try {
+      cfg = JSON.parse(files[I6_CONFIG] || 'null');
+    } catch (e) {
+      fail('I6', `${I6_CONFIG} unparseable: ${e.message}`);
+    }
+    if (!cfg && fails.length === n) fail('I6', `${I6_CONFIG} missing`);
+    if (cfg) {
+      if (cfg.name !== 'DAX') fail('I6', `${I6_CONFIG} "name" is ${JSON.stringify(cfg.name)}, not "DAX"`);
+      if (cfg.pic !== I6_PIC) fail('I6', `${I6_CONFIG} "pic" is ${JSON.stringify(cfg.pic)}, not "${I6_PIC}" (the Mauville portrait under a self-given title is intent)`);
+    }
+    const row = (files[I6_PARTIES] || '').split('\n').map(code).find((l) => /^\[SCENE_TRAINER_DAX\]\s*=/.test(l));
+    if (!row) fail('I6', `no [SCENE_TRAINER_DAX] row in ${I6_PARTIES}`);
+    else if (!new RegExp(`\\.trainerPic\\s*=\\s*${I6_PIC}\\b`).test(row)) fail('I6', `[SCENE_TRAINER_DAX] row in ${I6_PARTIES} no longer has .trainerPic = ${I6_PIC}`);
+    const lines = (files[I6_TRAINERS] || '').split('\n');
+    const at = lines.findIndex((l) => /^\s*\[TRAINER_SCENE\]\s*=/.test(l));
+    const cls = at < 0 ? null : lines.slice(at, at + 12).map(code).map((l) => l.match(/^\.trainerClass\s*=\s*(\w+)/)).find(Boolean);
+    if (!cls) fail('I6', `no [TRAINER_SCENE] .trainerClass in ${I6_TRAINERS}`);
+    else if (cls[1] !== I6_CLASS) fail('I6', `TRAINER_SCENE's class is ${cls[1]}, not ${I6_CLASS} (DAX's title is his own boast)`);
+    const script = (files[I6_SCRIPTS] || '').split('\n').map(code);
+    for (const d of I6_DEFEAT) if (!script.includes(d)) fail('I6', `${I6_SCRIPTS} lost the defeat line ${d}`);
+    if (fails.length === n) oks.push(`I6 OK: DAX keeps ${I6_PIC} under ${I6_CLASS} and his defeat line`);
+  }
+
   return { fails, oks };
 }
 
@@ -222,6 +264,7 @@ function readInputs() {
   const files = {};
   for (const d of ROM_DIRS) walk(d, files);
   files[I3_MAP] = fs.readFileSync(path.join(ROOT, I3_MAP), 'utf8');
+  files[I6_CONFIG] = fs.readFileSync(path.join(ROOT, I6_CONFIG), 'utf8');
   return { files };
 }
 
@@ -240,6 +283,8 @@ function selftest() {
     { id: 'I3', name: 'the lantern hidden after the theft', apply: edit(I3_SCRIPTS, '\tclearflag FLAG_TEMP_1\n', '\tsetflag FLAG_TEMP_1\n') },
     { id: 'I4', name: 'the gift flag is cleared', apply: edit('data/maps/FortreeCity/scripts.inc', `\tgoto_if_set ${I4_FLAG}`, `\tclearflag ${I4_FLAG}\n\tgoto_if_set ${I4_FLAG}`) },
     { id: 'I5', name: 'a new NPC reads the doubt flag', apply: (files) => { files['data/maps/Planted/scripts.inc'] = `Planted_EventScript_Answer::\n\tgoto_if_set ${I5_FLAG}, Planted_EventScript_Explain\n\tend\n`; } },
+    { id: 'I6', name: "DAX's row gets a Cooltrainer portrait", apply: edit(I6_PARTIES, `.trainerName = sSceneName_Dax, .trainerPic = ${I6_PIC}`, '.trainerName = sSceneName_Dax, .trainerPic = TRAINER_PIC_COOLTRAINER_M') },
+    { id: 'I6', name: "DAX's config gets a Cooltrainer portrait", apply: edit(I6_CONFIG, `"pic": "${I6_PIC}"`, '"pic": "TRAINER_PIC_COOLTRAINER_M"') },
   ];
   // A plant passes when it adds at least one failure and every added failure has its own id
   // (diffed against the real tree, so a real failure doesn't mask or break the selftest).
@@ -270,7 +315,7 @@ function selftest() {
     }
   }
   if (bad) process.exit(1);
-  console.log(`check_intent selftest OK (${plants.length} plants, I1-I5 each fail with their own id)`);
+  console.log(`check_intent selftest OK (${plants.length} plants, I1-I6 each fail with their own id)`);
 }
 
 function main() {
@@ -285,7 +330,7 @@ function main() {
     console.error(`check_intent: ${fails.length} intent invariant failure(s). These oddities are deliberate (memory/strategy-notes.md "Intent invariants"); change the prose there first if the intent changed.`);
     process.exit(1);
   }
-  console.log('I1-I5: 5 invariants OK');
+  console.log('I1-I6: 6 invariants OK');
 }
 
 if (require.main === module) main();

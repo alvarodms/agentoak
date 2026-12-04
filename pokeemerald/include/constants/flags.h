@@ -72,7 +72,7 @@
 #define FLAG_FIELD_NOTES_PEN_VULPIX  0x3A // C396 FIELD NOTES page 4 pen sound heard (or First Ink cue shown)
 #define FLAG_MOSSDEEP_WREN_GAVE_CHARM  0x3B // C404 v3.14: WREN gave the Aqua grunt her LOTAD DOLL on Mossdeep (beat played; Fortree peg stays empty)
 #define FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE  0x3C // C408 v3.16: the Victory Road 1F east challenger stepped aside (she stands on 21,27 from then on)
-#define FLAG_UNUSED_0x03D    0x3D // Unused Flag
+#define FLAG_VICTORY_ROAD_DAX_DEFEATED 0x3D // C414 v3.17: DAX (Victory Road B1F scene fight) beaten
 #define FLAG_UNUSED_0x03E    0x3E // Unused Flag
 #define FLAG_UNUSED_0x03F    0x3F // Unused Flag
 #define FLAG_UNUSED_0x040    0x40 // Unused Flag

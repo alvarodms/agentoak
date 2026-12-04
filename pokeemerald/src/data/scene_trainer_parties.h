@@ -29,8 +29,25 @@ static const struct TrainerMonNoItemDefaultMoves sSceneParty_TestB[] = {
 };
 static const u8 sSceneName_TestB[] = _("TEB");
 
+static const struct TrainerMonNoItemCustomMoves sSceneParty_Dax[] = {
+    {
+    .iv = 180,
+    .lvl = 42,
+    .species = SPECIES_SANDSLASH,
+    .moves = {MOVE_EARTHQUAKE, MOVE_SLASH, MOVE_SWIFT, MOVE_DEFENSE_CURL}
+    },
+    {
+    .iv = 180,
+    .lvl = 43,
+    .species = SPECIES_VIBRAVA,
+    .moves = {MOVE_DIG, MOVE_CRUNCH, MOVE_DRAGON_BREATH, MOVE_FAINT_ATTACK}
+    }
+};
+static const u8 sSceneName_Dax[] = _("DAX");
+
 const struct TrainerPartyFields gSceneTrainerParties[SCENE_TRAINER_COUNT] =
 {
     [SCENE_TRAINER_TEST_A] = { .party = NO_ITEM_CUSTOM_MOVES(sSceneParty_TestA) },
     [SCENE_TRAINER_TEST_B] = { .party = NO_ITEM_DEFAULT_MOVES(sSceneParty_TestB), .trainerName = sSceneName_TestB, .trainerPic = TRAINER_PIC_YOUNGSTER },
+    [SCENE_TRAINER_DAX] = { .party = NO_ITEM_CUSTOM_MOVES(sSceneParty_Dax), .trainerName = sSceneName_Dax, .trainerPic = TRAINER_PIC_YOUNGSTER },
 };

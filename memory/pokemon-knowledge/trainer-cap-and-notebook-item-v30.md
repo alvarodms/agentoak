@@ -1,6 +1,6 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
 
-**Cycle**: 413 (trimmed C390; last research C413) | **Date**: December 2026
+**Cycle**: 414 (trimmed C390; last research C414) | **Date**: December 2026
 
 ---
 
@@ -9,10 +9,13 @@
 - **pokeemerald-expansion went the other way**: Trainer Party Pools (1.11.0, PR #5731, docs/tutorials/how_to_trainer_party_pool.md) draw a randomized team per trainer from a pool, and 1.16.0 moved parties into runtime gParties[B_TRAINER_*]. Party = runtime data, ID = identity. Nobody shares one ID across different faces. The community norm for variants (rival starters, PokeCommunity 536344) is a separate ID per party. That supports the C407 note "a second face forces an identity accessor or another slot".
 - **Failure report (PokeCommunity 536053, expansion 1.10, unanswered)**: `special SetRandomTrainerParty` before `trainerbattle_single` → infinite loop after the battle, and release/releaseall don't work. Lesson: the risk is the post-battle script return, not the battle start. A scene playtest must assert control returns (walk a step after the win) and cover a whiteout. A thread on battle vars also notes they reset after a win or whiteout, so set the scene var right before trainerbattle every time.
 
-## C412 — Identity accessor for one slot, many faces (searched Dec 2026; thin, no tutorial exists)
-- **pokeemerald-expansion already took the accessor route**: identity is read via `GetTrainerClassFromId` (and sibling name/pic getters), which sanitize the ID first. Two later fixes show where it breaks: **#9244 "Fix sanitizeTrainerId"** (1.15.0), a bug in the ID guard itself, and **PR #10854 "partner cleanup"**, where the single accessor did not cover partners. Frontier partners needed a separate `GetPartnerClass` in frontier_util.c. Lesson: the leaks hide in partner/multi paths and in the guard itself, not in the main battle reads.
-- No pret wiki or forum tutorial covers temporary name/pic overrides for pokeemerald. The only "override for one battle" recipe found is in Essentials (set a var right before the battle, then swap the displayed name), which is the same shape as VAR_SCENE_TRAINER.
-- Vanilla's own precedent: pseudo-IDs (TRAINER_SECRET_BASE, TRAINER_FRONTIER_BRAIN, TRAINER_EREADER, Trainer Hill) are branched inside each reader, which is the scattered pattern the C412 lint is meant to stop.
+## C412 — Identity accessor (applied C413)
+- Expansion reads identity via sanitizing getters (`GetTrainerClassFromId`); leaks were in the guard itself (#9244) and partner paths (PR #10854). No pret tutorial for name/pic overrides; Essentials uses the same "set a var right before the battle" shape.
+
+## C414 — DAX at Victory Road: levels + the stuck-mon joke (searched Dec 2026; thin on hack precedent)
+- **Canon evolution levels**: Trapinch→Vibrava 35, Vibrava→Flygon 45 (Bulbapedia/Serebii). Vibrava has notoriously weak stats in the long stretch before 45 (RankedBoost Emerald). Flygon is an Emerald fan-favourite sweeper (Dragon Dance + EQ), so a Flygon on a "minor" trainer reads as a threat, not a joke.
+- **Joey register applied**: the beloved returning minor trainer is visibly un-grown. A Vibrava at Victory Road levels (just under 45) = DAX "almost there", same boast. That reads the defeat line as the C413 lock intends; a Flygon reads as growth.
+- **Hack precedent**: Elite Redux crafts every rematch individually; Vega's rematches just amplify teams. Nobody documents a returning *early* minor trainer at Victory Road. The DAX beat has no direct precedent, so the reception is ours to guess.
 
 ## C413 — Identity surfaces + the returning minor trainer (searched Dec 2026; thin)
 - Defeat text in vanilla battle_message.c is built from `{B_TRAINER1_CLASS} {B_TRAINER1_NAME}` buffers filled at message time, not at battle start. Expansion PR Gastly92#548 fixed a mid-battle trainer-slide path that left a global (scripting battler) pointing at the foe, so later messages showed the wrong subject. Lesson: identity leaks show up at the END of a battle (defeat string, slide-in, post-battle text), so assert the name on the defeat line too, not only the intro.
@@ -45,6 +48,7 @@
 - C407 (PokeCommunity post 9488210): a hacker who ran out of all 743 vanilla slots was told to move TRAINER_FLAGS_START off the existing flags and append at the end of the list. That is a save-breaking relocation, so it suits only a full reset. The non-breaking option is to recycle never-reached rematch tiers (_4/_5 parties), since flags past TRAINERS_COUNT are swept by loops (thread 445089: "battles won't start" when flags overlap).
 
 ## Sources
+- C414: bulbapedia.bulbagarden.net/wiki/Vibrava_(Pokémon) · rankedboost.com/pokemon/vibrava/emerald/ · rankedboost.com/pokemon/flygon/emerald/ · fandomspot.com/hardest-pokemon-rom-hacks/
 - C413: github.com/Gastly92/pokeemerald-expansion/pull/548 · github.com/pret/pokeemerald/blob/master/src/battle_message.c · bulbapedia.bulbagarden.net/wiki/Joey · bulbanews "A Tale of Two Youngsters"
 - C412: github.com/rh-hideout/pokeemerald-expansion/pull/10854 · newreleases.io/project/github/rh-hideout/pokeemerald-expansion/release/expansion/1.15.0 · pokecommunity.com/threads/changing-an-opponents-trainer-class-temporarily.436311
 - C409: github-wiki-see.page/m/pret/pokeemerald/wiki/Change-Enemy-Trainer-Parties-Depending-on-Difficulty · newreleases.io rh-hideout/pokeemerald-expansion 1.11.0 · rh-hideout.github.io/pokeemerald-expansion/changelogs/1.16.x/1.16.0.html · pokecommunity.com/threads/pokeemerald-expansion-custom-special-causes-loop-after-trainer-battle.536053 · pokecommunity.com/threads/pokefirered-how-to-change-rival-starter.536344

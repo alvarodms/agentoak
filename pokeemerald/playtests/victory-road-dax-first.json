@@ -1,0 +1,268 @@
+{
+  "name": "victory-road-dax-first",
+  "checks": "C414 v3.17 D1-D4, D6: DAX (the Mauville Youngster, scene row SCENE_TRAINER_DAX on TRAINER_SCENE) waits on Victory Road B1F 18,16 facing the 17,16 B2F ladder arrival (screenshot dax-see-first). Talk: 'I've got a whole plan now.', then a battle whose intro reads 'COOLTRAINER DAX' (Youngster portrait, class COOLTRAINER on purpose: check_intent I6), REMY forbidden throughout. SANDSLASH 42 then VIBRAVA 43, natures + personalities logged (seeded by the slot name REMY). Lapras 100 Ice Beam one-hits both. Defeat line exactly 'I studied every fight / you had. Just not this one.', money 4 x 43 x 12 = 2064. After the win FLAG_VICTORY_ROAD_DAX_DEFEATED is set, the field is back and the player walks a tile; a re-talk shows only '…' and starts no battle.",
+  "scenario": {
+    "map": "MAP_VICTORY_ROAD_B1F",
+    "x": 17,
+    "y": 16,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LAPRAS",
+        "level": 100,
+        "ability": 1,
+        "moves": [
+          "MOVE_ICE_BEAM",
+          "MOVE_SURF",
+          "MOVE_BODY_SLAM",
+          "MOVE_REST"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "boots on the 17,16 ladder from B2F (the arrival of the B1F stretch that ends at the 20,21 ladder); DAX waits on 18,16, facing it"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_VICTORY_ROAD_B1F",
+        "x": 17,
+        "y": 16
+      }
+    },
+    {
+      "comment": "the map-name popup covers the top rows for its first seconds"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "dax-see-first"
+    },
+    {
+      "expectFlag": {
+        "FLAG_VICTORY_ROAD_DAX_DEFEATED": false
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_VICTORY_ROAD_DAX",
+        "x": 18,
+        "y": 16,
+        "facing": "left"
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": {}
+    },
+    {
+      "expectText": "I've got a whole plan now."
+    },
+    {
+      "expectNoText": "REMY"
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1200
+    },
+    {
+      "waitForBattleText": "would like to battle",
+      "maxFrames": 1800,
+      "forbid": [
+        "REMY"
+      ]
+    },
+    {
+      "expectBattleText": "COOLTRAINER DAX"
+    },
+    {
+      "screenshot": "dax-intro"
+    },
+    {
+      "waitForBattleText": "What will",
+      "maxFrames": 1800,
+      "forbid": [
+        "REMY"
+      ]
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_SANDSLASH",
+        "level": 42,
+        "nature": 17,
+        "personality": 659592
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": "SANDSLASH fainted",
+        "maxTurns": 2,
+        "forbid": [
+          "LAPRAS fainted",
+          "REMY"
+        ]
+      }
+    },
+    {
+      "comment": "B answers NO to the switch prompt; DAX sends out mon 2 of the row"
+    },
+    {
+      "waitForBattleText": "What will",
+      "fresh": true,
+      "maxFrames": 1800,
+      "forbid": [
+        "REMY"
+      ]
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_VIBRAVA",
+        "level": 43,
+        "nature": 9,
+        "personality": 1218184
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": "defeated",
+        "maxTurns": 2,
+        "forbid": [
+          "LAPRAS fainted",
+          "REMY"
+        ]
+      }
+    },
+    {
+      "expectBattleText": "COOLTRAINER DAX"
+    },
+    {
+      "comment": "the trainer slides back in once the win line is dismissed; his defeat line prints with him on screen"
+    },
+    {
+      "waitForBattleText": "I studied every fight",
+      "maxFrames": 1800,
+      "forbid": [
+        "REMY"
+      ]
+    },
+    {
+      "expectBattleText": "I studied every fight you had. Just not this one."
+    },
+    {
+      "screenshot": "dax-defeat"
+    },
+    {
+      "waitForBattleText": "for winning",
+      "maxFrames": 1800,
+      "forbid": [
+        "REMY"
+      ]
+    },
+    {
+      "expectBattleText": "2064"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "REMY"
+    },
+    {
+      "expectFlag": {
+        "FLAG_VICTORY_ROAD_DAX_DEFEATED": true
+      }
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "comment": "D4: the script released the player, who walks off the ladder"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_VICTORY_ROAD_B1F",
+        "x": 17,
+        "y": 17
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_VICTORY_ROAD_B1F",
+        "x": 18,
+        "y": 17
+      }
+    },
+    {
+      "comment": "D6: re-talk from below; one box, '…', no battle"
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "…"
+    },
+    {
+      "expectNoText": [
+        "plan",
+        "studied",
+        "REMY"
+      ]
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_VICTORY_ROAD_DAX_DEFEATED": true
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_VICTORY_ROAD_B1F",
+        "x": 17,
+        "y": 17
+      }
+    },
+    {
+      "screenshot": "dax-after"
+    }
+  ]
+}
