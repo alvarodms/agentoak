@@ -1,8 +1,15 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 386 | **Date**: November 2026 (first written C298)
+**Cycle**: 417 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C417: Loud postgame beat (not about the ink)
+- **The canonical loud postgame beat is Red on Mt. Silver (GSC/HGSS)**, and the reasons it's remembered are structural, not about stats. (1) It ends a long optional *climb*, so the place builds the pressure. (2) Red only says "…", before and after. The fight is the loud part and the words stay quiet. (3) His team is a tribute to the player's own history (the Kanto starters). (4) It was a rumor that turned out true. Game Informer's comment thread ("Red let you win") shows players remember the *mood* more than the fight itself.
+- **Postgame bosses that need grinding are a standing complaint.** r/PokemonROMhacks posters call grinding a "zero-skill chore". Emerald Kaizo advertises "no need for excessive grinding" even with Lv100 postgame bosses. Reborn spreads its postgame over unlock tiers, so each one has a known level band. Applied: pitch the boss at the party's actual postgame band (Beats B/C are Lv54-59), not at Lv70+ that would need a grind.
+- **"Loud" ≠ hardest.** List articles (Player.One, TechTimes) praise postgames as "where the real challenge begins", but they name events and places, not stat walls.
+- Search gap: no r/PokemonROMhacks thread on a specific superboss that "felt pointless" turned up.
+- Sources: gameinformer.com/b/features/archive/2012/07/06/moments-vs-pkmn-trainer-red.aspx; bossrush.net 2024/11/05 Red banter; pokecommunity.com thread 395830 (Kaizo); player.one top-5 postgame hacks.
 
 ## C386: Route 119 rival + the Hours 10-15 lever
 - **Vanilla Route 119 rival is the level-cap marker (31)** and guides call it "challenging". The vanilla team (Mudkip-player case: Slugma 29 / Lombre 29 / Pelipper 29 / Grovyle 31) has no Electric attacker; it *carries* a Pelipper (4x Electric weak). LoH's MANECTRIC (MAGNET) inverts that: the rival now punishes the commonest mid-game Water/Flying pick. A design choice, not vanilla.
