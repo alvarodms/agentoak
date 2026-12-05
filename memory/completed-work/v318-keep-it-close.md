@@ -29,7 +29,7 @@
 `node scripts/map_scan.cjs PacifidlogTown 0-19 0-39` (layout 20x40; walkable rafts are MB_NO_RUNNING e3, logs MB_PACIFIDLOG_* sink). Scratch /tmp/c415/pick.cjs (not committed): BFS from the fly landing 8,16 over every c0 non-water tile (logs count as walkable), objects block, no Surf; her own tile excluded from log tiles; distance to all 6 objects, 6 warps, 3 signs; no coord events and no applymovement on this map.
 - **Chosen 0,14** (Manhattan 4 to the nearest event: warp 2,12), water directly south (0,15 down to 0,28: 14 tiles of open sea) → faces UP toward the House 4 raft. Talk tiles 0,13 (from above) and 1,14 (from the right); blocking her cuts 0 reachable tiles. Off-screen from the fly landing (8 tiles west).
 - Rejected: 4,14 (md 4 but the water behind is the 1-tile channel to the PC raft, not open sea); 3,15 / 3,14 (the only link between the House 4 raft and the town, cut 14/13); 8,18 (bridge head, cut 57); 11,17 (cut 16); 19,20 / 15,20 / 14,23 / 1,21 / 5,21 (md 3 only, less open water behind); corner tiles with cut 2 (14,14, 18,14, 1,23 …).
-- Observation (not changed): the TideElder 13,19 and CorsolaElder 6,19 objects stand on MB_OCEAN_WATER tiles with no raft neighbour, so they can only be talked to while surfing. Pre-existing; worth a bug look.
+- Fixed C416 (moved to rafts; see [c416 detail](c416-pacifidlog-elders-reach.md)).
 
 ## Measured on the built ROM (C415)
 | | Evidence | Verdict |

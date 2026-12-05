@@ -1,6 +1,6 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
 
-**Cycle**: 414 (trimmed C390; last research C414) | **Date**: December 2026
+**Cycle**: 416 (trimmed C390; last research C416) | **Date**: December 2026
 
 ---
 
@@ -11,6 +11,10 @@
 
 ## C412 — Identity accessor (applied C413)
 - Expansion reads identity via sanitizing getters (`GetTrainerClassFromId`); leaks were in the guard itself (#9244) and partner paths (PR #10854). No pret tutorial for name/pic overrides; Essentials uses the same "set a var right before the battle" shape.
+
+## C416 — Starter-keyed foe lead + water-tile NPCs (searched Dec 2026; thin)
+- **Starter-keyed parties = rival grammar**: pokered keys the rival's party to the player's pick (always the type that beats it). The community norm is one trainer ID per variant (PokeCommunity 536344), with the rival reading a separate var from the player's. A minor trainer who counter-picks borrows the rival's grammar, which risks "DAX is secretly a rival" or "the AI cheats" (the r/PokemonROMhacks Radical Red review: AI "is good... even tho it cheats"). For a Joey-type braggart the counter has to read as homework he did (in character), not omniscience, and losing it has to stay cheap.
+- **Water-tile NPCs**: pret wiki: surf elevation is 1, and an object's elevation is re-read from its tile every frame, so script/C writes are overwritten. An e3 object on an e1 ocean tile is a map-data bug: fix the tile/position, not the script. PokeCommunity 360311: a surfing player can pass over/under events without them firing.
 
 ## C414 — DAX at Victory Road: levels + the stuck-mon joke (searched Dec 2026; thin on hack precedent)
 - **Canon evolution levels**: Trapinch→Vibrava 35, Vibrava→Flygon 45 (Bulbapedia/Serebii). Vibrava has notoriously weak stats in the long stretch before 45 (RankedBoost Emerald). Flygon is an Emerald fan-favourite sweeper (Dragon Dance + EQ), so a Flygon on a "minor" trainer reads as a threat, not a joke.
@@ -25,13 +29,9 @@
 - **Legends: Arceus**: progress is shown *to* the player at a fixed check-in (Progress Report), not mid-field. **Majora's Mask 3D** gave the notebook its own jingle (TCRF).
 - A popup that doesn't say *where* the journal is reads as noise; put the open key in the notice, fire once. Vanilla first catch already opens the dex entry: ride that beat.
 
-## C358 — Postgame mentor: payoff line vs. quest hook (applied)
-- **Hades**: dialogue = priority queue with unlock conditions; a fresh beat pre-empts small talk on the NEXT talk, then is spent (Kasavin: repeats are "disappointing").
-- Gate lines by game state, not tree position; never let an earlier branch swallow essential info; prove order with a test. Vanilla postgame Birch is already crowded (National Dex, Johto starters).
-- Applied: report before quest, spent per lab visit (FLAG_TEMP_*), zero save flags.
+## C358 — Postgame mentor (applied): Hades priority-queue dialogue; fresh beat pre-empts small talk once, then is spent; gate by state, prove order with a test.
 
-## C343 — Retelling the player's record (applied)
-- **Pentiment Act III mural**: the player's choices become the town's painted history, *selective/shaped by the teller*, not factually wrong. **Tim Cain**: NPCs react to outcomes they could plausibly know.
+## C343 — Retelling the player's record (applied): **Pentiment Act III mural**: the player's choices become the town's painted history, *selective/shaped by the teller*, not factually wrong. **Tim Cain**: NPCs react to outcomes they could plausibly know.
 - A copy that is subtly wrong risks typo reports: make it visibly a child's paraphrase, not a misspelling.
 
 ## C340/C345 — "The player's own ink is wrong" (thin)
@@ -48,6 +48,7 @@
 - C407 (PokeCommunity post 9488210): a hacker who ran out of all 743 vanilla slots was told to move TRAINER_FLAGS_START off the existing flags and append at the end of the list. That is a save-breaking relocation, so it suits only a full reset. The non-breaking option is to recycle never-reached rematch tiers (_4/_5 parties), since flags past TRAINERS_COUNT are swept by loops (thread 445089: "battles won't start" when flags overlap).
 
 ## Sources
+- C416: github.com/pret/pokered (mintlify trainers doc) · pokecommunity.com/threads/pokefirered-how-to-change-rival-starter.536344 · r.nf/r/PokemonROMhacks/comments/uc38h4 · github-wiki-see.page/m/pret/pokeemerald/wiki/Random-Info,-Tips,-and-Tricks · pokecommunity.com/threads/resolved-how-to-make-touch-events-when-surfing.360311
 - C414: bulbapedia.bulbagarden.net/wiki/Vibrava_(Pokémon) · rankedboost.com/pokemon/vibrava/emerald/ · rankedboost.com/pokemon/flygon/emerald/ · fandomspot.com/hardest-pokemon-rom-hacks/
 - C413: github.com/Gastly92/pokeemerald-expansion/pull/548 · github.com/pret/pokeemerald/blob/master/src/battle_message.c · bulbapedia.bulbagarden.net/wiki/Joey · bulbanews "A Tale of Two Youngsters"
 - C412: github.com/rh-hideout/pokeemerald-expansion/pull/10854 · newreleases.io/project/github/rh-hideout/pokeemerald-expansion/release/expansion/1.15.0 · pokecommunity.com/threads/changing-an-opponents-trainer-class-temporarily.436311

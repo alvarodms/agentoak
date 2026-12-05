@@ -1,0 +1,35 @@
+{
+  "name": "pacifidlog-corsola-elder-badge7",
+  "checks": "C416: from his raft tile the CORSOLA ELDER gives the post-badge-7 uneasy line, not the normal one",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 6,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE07_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The CORSOLA haven't surfaced in\nthree days."
+    },
+    {
+      "expectNoText": [
+        "colonies beneath us"
+      ]
+    }
+  ]
+}

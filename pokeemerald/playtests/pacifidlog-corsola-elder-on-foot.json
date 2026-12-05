@@ -1,0 +1,59 @@
+{
+  "name": "pacifidlog-corsola-elder-on-foot",
+  "checks": "C416: the CORSOLA ELDER stands on the west edge of the Pokemon Center raft at 6,16 facing the reef (left), two steps from the fly landing, and talks (was stranded on open ocean at 6,19)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 8,
+    "y": 16,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectObject": {
+        "id": "LOCALID_PACIFIDLOG_CORSOLA_ELDER",
+        "x": 6,
+        "y": 16,
+        "facing": "left"
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "x": 6,
+        "y": 17
+      }
+    },
+    {
+      "wait": 16
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The CORSOLA colonies beneath us\nsurface every evening to feed."
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

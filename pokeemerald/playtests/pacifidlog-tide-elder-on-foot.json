@@ -1,0 +1,99 @@
+{
+  "name": "pacifidlog-tide-elder-on-foot",
+  "checks": "C416: the TIDE ELDER stands on the house-5 raft at 15,20 facing the sea (left), and the player walks there from the fly landing over the logs and talks to him (was stranded on open ocean at 13,19)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 8,
+    "y": 16,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectObject": {
+        "id": "LOCALID_PACIFIDLOG_TIDE_ELDER",
+        "x": 15,
+        "y": 20,
+        "facing": "left"
+      }
+    },
+    {
+      "comment": "Landing 8,16 -> south log bridge -> east log bridge -> house-5 raft, below the elder"
+    },
+    {
+      "walk": "down",
+      "tiles": 11
+    },
+    {
+      "expectPlayer": {
+        "x": 8,
+        "y": 27
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 9
+    },
+    {
+      "expectPlayer": {
+        "x": 17,
+        "y": 27
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "x": 17,
+        "y": 22
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "x": 15,
+        "y": 22
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 15,
+        "y": 21,
+        "facing": "up"
+      }
+    },
+    {
+      "wait": 16
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": [
+        "PACIFIDLOG drifts where the\ncurrents take us. We have",
+        "The ocean provides, and we\nare grateful."
+      ]
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

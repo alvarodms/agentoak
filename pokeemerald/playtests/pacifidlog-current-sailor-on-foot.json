@@ -1,0 +1,71 @@
+{
+  "name": "pacifidlog-current-sailor-on-foot",
+  "checks": "C416: the CURRENT SAILOR (C186) stands on the house-1 raft at 15,14 facing the sea (down), reached from the fly landing over the east logs (was standing in the water at 15,16)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 8,
+    "y": 16,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectObject": {
+        "id": "LOCALID_PACIFIDLOG_CURRENT_SAILOR",
+        "x": 15,
+        "y": 14,
+        "facing": "down"
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "right",
+      "tiles": 8
+    },
+    {
+      "expectPlayer": {
+        "x": 16,
+        "y": 17
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "x": 16,
+        "y": 14
+      }
+    },
+    {
+      "wait": 16
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": [
+        "PACIFIDLOG rides the currents\nsmooth as a WAILORD's back!"
+      ]
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

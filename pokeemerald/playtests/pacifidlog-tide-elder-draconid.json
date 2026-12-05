@@ -1,0 +1,47 @@
+{
+  "name": "pacifidlog-tide-elder-draconid",
+  "checks": "C416: on his raft tile the TIDE ELDER still gates the Sky Guardian legend: FLAG_SKY_GUARDIAN_QUEST_ACTIVE gives the Draconid legend and sets FLAG_SPOKE_PACIFIDLOG_ELDER, the retalk gives the reminder",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 15,
+    "y": 21,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "And the SKY GUARDIAN answered."
+    },
+    {
+      "expectFlag": {
+        "FLAG_SPOKE_PACIFIDLOG_ELDER": true
+      }
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The SKY GUARDIAN sleeps atop\nSKY PILLAR."
+    },
+    {
+      "expectNoText": "And the SKY GUARDIAN answered."
+    }
+  ]
+}

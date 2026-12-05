@@ -10,7 +10,7 @@
 // Use it before any tile placement instead of ad hoc map.bin reads.
 //
 // Usage:
-//   node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> [--behavior MB_X] [--metatile 0xNNN] [--walkable] [--layout LAYOUT_X]
+//   node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> [--behavior MB_X] [--metatile 0xNNN] [--walkable] [--reachable-from x,y] [--layout LAYOUT_X]
 //   node scripts/map_scan.cjs <MAP> --at x,y [--layout LAYOUT_X]
 //   node scripts/map_scan.cjs --selftest       (run by `make check_map_scan`, part of `make check_all`)
 // <MAP> is MAP_ROUTE113, ROUTE113 or the directory name Route113.
@@ -25,6 +25,8 @@
 //   [setmetatile METATILE_X]  setmetatile destinations in scripts.inc
 // --walkable keeps collision 0 tiles with no warp/coord event and no warp/water/ledge
 // behaviour (the same isBadBehavior rule as check_object_tiles).
+// --reachable-from x,y (C416) keeps tiles reached on foot from x,y (scripts/lib/map_reach.cjs
+// bfsReachable: every object start tile blocks, warps are reached but not walked through).
 //
 // tileAt hard-codes the map.bin bit layout; every run first checks the MAPGRID masks
 // in include/global.fieldmap.h still match it.
@@ -119,6 +121,12 @@ function scan(mapArg, x0, x1, y0, y1, opts = {}) {
   const layout = layouts[layoutId];
   if (!layout) return { error: `${dir}: no layout ${layoutId}` };
   const markers = collectMarkers(dir, map);
+  let reached = null;
+  if (opts.reachableFrom) {
+    if (opts.layout && opts.layout !== map.layout) return { error: '--reachable-from reads the map\'s own layout only' };
+    reached = require('./lib/map_reach.cjs').bfsReachable(dir, [opts.reachableFrom]);
+    if (!reached.size) return { error: `${dir} ${opts.reachableFrom.x},${opts.reachableFrom.y}: not a standable start tile` };
+  }
   const rows = [];
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
@@ -130,6 +138,7 @@ function scan(mapArg, x0, x1, y0, y1, opts = {}) {
       if (opts.metatile !== undefined && tile.metatile !== opts.metatile) continue;
       if (opts.walkable && (tile.collision !== 0 || cot.isBadBehavior(behavior) ||
           here.some((m) => m.startsWith('[warp') || m === '[coord]'))) continue;
+      if (reached && !reached.has(`${x},${y}`)) continue;
       const secondary = tile.metatile >= NUM_METATILES_IN_PRIMARY;
       const prefix = (secondary ? layout.secondary_tileset : layout.primary_tileset).replace(/^gTileset_/, '');
       const label = (labels[prefix] || {})[tile.metatile] || '?';
@@ -202,6 +211,12 @@ function selftest() {
   check('SootopolisCity --layout LAYOUT_SOOTOPOLIS_CITY_LEGENDS_BATTLE reads a different map.bin (some tile differs)',
     !legends.error && !own.error && legends.rows.some((r, i) => r.tile.metatile !== own.rows[i].tile.metatile));
   check('MUST-FAIL out-of-bounds tile', !!scan('ROUTE113', layout.width, layout.width, 0, 0).error);
+  const pacReach = scan('PacifidlogTown', 0, 19, 11, 28, { reachableFrom: { x: 8, y: 16 } });
+  const pacHas = (x, y) => !pacReach.error && pacReach.rows.some((r) => r.x === x && r.y === y);
+  check('--reachable-from 8,16 on Pacifidlog keeps the raft 1,14 and the PC door 8,15', pacHas(1, 14) && pacHas(8, 15));
+  check('MUST-FAIL --reachable-from 8,16 drops open ocean 13,19', !pacReach.error && !pacHas(13, 19));
+  check('MUST-FAIL --reachable-from a wall tile is rejected',
+    !!scan('PacifidlogTown', 0, 0, 0, 0, { reachableFrom: { x: 0, y: 0 } }).error);
 
   const total = passed + failures.length;
   for (const f of failures) console.error(`map_scan selftest FAILED: ${f}`);
@@ -213,7 +228,7 @@ function selftest() {
 
 function usage(msg) {
   console.error(`map_scan: ${msg}\nusage: node scripts/map_scan.cjs <MAP> <x0-x1> <y0-y1> ` +
-    '[--behavior MB_X] [--metatile 0xNNN] [--walkable] [--layout LAYOUT_X] | <MAP> --at x,y [--layout LAYOUT_X] | --selftest');
+    '[--behavior MB_X] [--metatile 0xNNN] [--walkable] [--reachable-from x,y] [--layout LAYOUT_X] | <MAP> --at x,y [--layout LAYOUT_X] | --selftest');
   process.exit(1);
 }
 
@@ -237,6 +252,11 @@ function main(argv) {
       opts.metatile = Number(argv[++i]);
     } else if (a === '--at') opts.at = argv[++i] || usage('--at needs x,y');
     else if (a === '--layout') opts.layout = argv[++i] || usage('--layout needs LAYOUT_X');
+    else if (a === '--reachable-from') {
+      const m = /^(\d+),(\d+)$/.exec(argv[++i] || '');
+      if (!m) usage('--reachable-from needs x,y');
+      opts.reachableFrom = { x: Number(m[1]), y: Number(m[2]) };
+    }
     else if (a.startsWith('--')) usage(`unknown option ${a}`);
     else pos.push(a);
   }
