@@ -552,3 +552,5 @@ gSpecials::
 	def_special SetFieldNotesPenFlag
 	def_special CountFaintedSelectedPartyMons
 	def_special BufferLeadMonMetPlace
+	def_special SetWildMonMoves
+	def_special IsLastWarpFromMauvilleIndoors

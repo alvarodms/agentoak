@@ -28,3 +28,9 @@ Rewritten C400 (row 399 seedSweep, previous wording):
 ## C415 (row moved verbatim to keep tech-debt-backlog.md under its 50-line budget)
 
 | 308-345 | **Pruned C360** (20+ cycles, never acted on): trainer struct expansion, JSON config remainder, check_registry, generate_ability, palette lock, den temp-flag lint, boss_order, move-legality audit, check_text, alias map, check_script_flow, Field Notes single source, challenge_mode.h, believer generator. **Pruned C400: 335, 345 (no-new-pages rule)**: v3.3 rule: no new FIELD NOTES pages, so the trigger can't occur. Row text: [tech-debt-backlog-archive.md](tech-debt-backlog-archive.md). | dropped |
+
+## C418 reflection (pruned: 55+ cycles pending, never acted on; rows verbatim)
+
+| 359 | check_playtest_coverage: report-only lint of Agent Oak NPC talk labels vs playtest talks (covered/uncovered %), with a selftest. | pending |
+| 360 | `expectTextColor` harness step: decode {COLOR}/{SHADOW} bytes from raw gStringVar4 so red ink / blue chalk get hard assertions instead of screenshots. | pending |
+| 363 | EventMacro_WitnessedBeat / _Place for in-person believer scenes (Route 104 skeptic, Petalburg forager) + a lint that the end tile equals the Place tile and is walkable. | pending |

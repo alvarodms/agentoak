@@ -26,12 +26,14 @@ import {
   SAVEBLOCK1_POKEBALLS,
   SAVEBLOCK1_REGISTERED_ITEM,
   SAVEBLOCK1_WEATHER,
+  SAVEBLOCK1_FLASH_LEVEL,
   START_MENU_ACTION_POKENAV,
   ballListIndex,
   battleWeatherName,
   checkBattleSummary,
   checkFoeNature,
   checkFieldWeather,
+  checkFlashLevel,
   encodeWarpData,
   loadPlaytestFiles,
   loadPlaytests,
@@ -298,6 +300,26 @@ describe("expectFieldWeather step", () => {
   });
 });
 
+describe("expectFlashLevel step", () => {
+  it("parses a level 0-8 and rejects anything else", () => {
+    const steps = [{ expectFlashLevel: 0 }, { expectFlashLevel: 4 }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectFlashLevel: 9 }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectFlashLevel: "dark" }] })).toThrow();
+  });
+
+  it("passes on a match and fails on a mismatch (planted: level 4 saved, 3 expected)", () => {
+    expect(() => checkFlashLevel(4, 4)).not.toThrow();
+    expect(() => checkFlashLevel(4, 3)).toThrow(/flash level is 4, expected 3/);
+  });
+
+  it.skipIf(!fs.existsSync(GLOBAL_H))("matches u8 flashLevel's offset in struct SaveBlock1 (include/global.h)", () => {
+    const sb1 = fs.readFileSync(GLOBAL_H, "utf8").match(/struct SaveBlock1\s*\{([^}]*)\}/)?.[1] ?? "";
+    const line = sb1.split("\n").find((l) => /\bu8 flashLevel;/.test(l));
+    expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(SAVEBLOCK1_FLASH_LEVEL);
+  });
+});
+
 describe("battle summaries (expectBattleSummary)", () => {
   // Trimmed from C381's wi-shelly-full-party / wi-shelly-worn-party battleLog in report.json.
   const WIN = [
@@ -371,6 +393,10 @@ describe("battle summaries (expectBattleSummary)", () => {
     expect(got.foeKOTurns).toEqual([2, 3]);
     expect(got.foeMoveFirstTurn).toEqual({ "HELPING HAND": 1, "SHOCK WAVE": 1, "QUICK ATTACK": 3 });
     expect(summarizeBattle(["What will LOTAD do?", "Wild ZIGZAGOON fainted! "]).foeKOOrder).toEqual(["ZIGZAGOON"]);
+    // C418: a wild foe's move counts too, and a faint it causes is credited to it.
+    const wild = summarizeBattle(["What will DUSCLOPS do?", "Wild ELECTRODE used EXPLOSION!", "SALAMENCE fainted!", "Wild ELECTRODE fainted! "]);
+    expect(wild.foeMoveFirstTurn).toEqual({ EXPLOSION: 1 });
+    expect(wild.faintCauses).toEqual({ "ELECTRODE/EXPLOSION": 1 });
     // A HELPING HAND that only ever failed has no first turn.
     expect(summarizeBattle(["What will A do?", "Foe MINUN used HELPING HAND!", "But it failed!"]).foeMoveFirstTurn).toEqual({});
   });

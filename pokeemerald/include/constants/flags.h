@@ -74,8 +74,8 @@
 #define FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE  0x3C // C408 v3.16: the Victory Road 1F east challenger stepped aside (she stands on 21,27 from then on)
 #define FLAG_VICTORY_ROAD_DAX_DEFEATED 0x3D // C414 v3.17: DAX (Victory Road B1F scene fight) beaten
 #define FLAG_HIDE_PACIFIDLOG_RAFT_ELDER 0x3E // C415 v3.18: raft elder hidden until FLAG_SYS_GAME_CLEAR
-#define FLAG_UNUSED_0x03F    0x3F // Unused Flag
-#define FLAG_UNUSED_0x040    0x40 // Unused Flag
+#define FLAG_MAUVILLE_BLACKOUT_ENDED 0x3F // C418 v3.19: red switch pressed after the postgame surge; never cleared (check_intent I8)
+#define FLAG_MAUVILLE_BLACKOUT_ARMED 0x40 // C418 v3.19: set on the first postgame NewMauville_Inside load; re-arms the three Voltorb balls
 #define FLAG_UNUSED_0x041    0x41 // Unused Flag
 #define FLAG_UNUSED_0x042    0x42 // Unused Flag
 #define FLAG_UNUSED_0x043    0x43 // Unused Flag

@@ -1,5 +1,6 @@
 MauvilleCity_MapScripts::
 	map_script MAP_SCRIPT_ON_TRANSITION, MauvilleCity_OnTransition
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, MauvilleCity_OnFrame
 	.byte 0
 
 MauvilleCity_OnTransition:
@@ -10,6 +11,41 @@ MauvilleCity_OnTransition:
 	clearflag FLAG_MAUVILLE_GYM_BARRIERS_STATE
 	setvar VAR_MAUVILLE_GYM_STATE, 0
 	call_if_set FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON, MauvilleCity_EventScript_MoveWattsonBackToGym
+	call MauvilleCity_EventScript_BlackoutCheck
+	end
+
+MauvilleCity_OnFrame:
+	map_script_2 VAR_TEMP_1, 0, MauvilleCity_EventScript_BlackoutSurge
+	.2byte 0
+
+@ v3.19 "Blackout" (C418): after the credits, arriving in Mauville (not stepping out of one
+@ of its buildings) shakes the city until the New Mauville switch is pressed again
+MauvilleCity_EventScript_BlackoutCheck::
+	setvar VAR_TEMP_1, 1
+	goto_if_unset FLAG_SYS_GAME_CLEAR, Common_EventScript_NopReturn
+	goto_if_ne VAR_NEW_MAUVILLE_STATE, 2, Common_EventScript_NopReturn
+	goto_if_unset FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON, Common_EventScript_NopReturn
+	goto_if_set FLAG_MAUVILLE_BLACKOUT_ENDED, Common_EventScript_NopReturn
+	specialvar VAR_RESULT, IsLastWarpFromMauvilleIndoors
+	goto_if_eq VAR_RESULT, TRUE, Common_EventScript_NopReturn
+	setvar VAR_TEMP_1, 0
+	return
+
+MauvilleCity_EventScript_BlackoutSurge::
+	setvar VAR_TEMP_1, 1
+	lockall
+	setvar VAR_0x8004, 1
+	setvar VAR_0x8005, 1
+	setvar VAR_0x8006, 4
+	setvar VAR_0x8007, 3
+	special ShakeCamera
+	waitstate
+	@ ShakeCamera plays SE_M_STRENGTH (priority 4), which would block SE_THUNDER (priority 3)
+	waitse
+	playse SE_THUNDER
+	fadescreen FADE_TO_WHITE
+	fadescreen FADE_FROM_WHITE
+	releaseall
 	end
 
 MauvilleCity_EventScript_MoveWattsonBackToGym::

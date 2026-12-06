@@ -33,6 +33,10 @@
 //       src/field_specials.c keeps SPECIES_GLIGAR_HOENN in sRaftElderUnpicturedSpecies and
 //       MAPSEC_GRANITE_CAVE in sRaftElderUnpicturedPlaces. A "fix" that lets her name where the
 //       page-3 GLIGAR was born fails.
+//   I8  The blackout ends once (v3.19, C418): nothing in data/, src/ or include/ clears
+//       FLAG_MAUVILLE_BLACKOUT_ENDED (no clearflag, no FlagClear), and
+//       NewMauville_Inside_Text_SomeoneLaughed is shown by exactly one msgbox/message in the
+//       whole tree. A replayable blackout or a second laugh fails.
 //
 // Usage: node scripts/check_intent.cjs [--selftest]   (`make check_intent`, in check_all)
 
@@ -87,6 +91,10 @@ const I7_SCRIPTS = 'data/maps/PacifidlogTown/scripts.inc';
 const I7_FALLBACK = ['.string "I can\'t picture that one.\\n"', '.string "Keep it close.$"'];
 const I7_SPECIAL = 'src/field_specials.c';
 const I7_TABLES = { sRaftElderUnpicturedSpecies: 'SPECIES_GLIGAR_HOENN', sRaftElderUnpicturedPlaces: 'MAPSEC_GRANITE_CAVE' };
+
+const I8_FLAG = 'FLAG_MAUVILLE_BLACKOUT_ENDED';
+const I8_TEXT = 'NewMauville_Inside_Text_SomeoneLaughed';
+const I8_SCRIPTS = 'data/maps/NewMauville_Inside/scripts.inc';
 
 const ROM_DIRS = ['data', 'src', 'include'];
 const ROM_EXT = /\.(inc|s|c|h)$/;
@@ -273,6 +281,22 @@ function check(inputs) {
     if (fails.length === n) oks.push(`I7 OK: raft elder fallback verbatim; ${Object.values(I7_TABLES).join(' and ')} stay unpictured`);
   }
 
+  // I8
+  {
+    const n = fails.length;
+    const shows = [];
+    for (const [f, t] of Object.entries(files)) {
+      t.split('\n').forEach((raw, i) => {
+        const c = code(raw);
+        if (new RegExp(`^clearflag\\s+${I8_FLAG}\\b|FlagClear\\(\\s*${I8_FLAG}\\s*\\)`).test(c)) fail('I8', `${f}:${i + 1} "${c}": the blackout ends once and never re-arms`);
+        if (new RegExp(`^(msgbox|message)\\s+${I8_TEXT}\\b`).test(c)) shows.push(`${f}:${i + 1}`);
+      });
+    }
+    if (textOf(files[I8_SCRIPTS] || '', I8_TEXT) === null) fail('I8', `${I8_TEXT} not found in ${I8_SCRIPTS}`);
+    if (shows.length !== 1) fail('I8', `${I8_TEXT} is shown by ${shows.length} msgbox/message lines (${shows.join(', ') || 'none'}), expected exactly 1: the laugh plays once`);
+    if (fails.length === n) oks.push(`I8 OK: ${I8_FLAG} never cleared; ${I8_TEXT} shown once (${shows[0]})`);
+  }
+
   return { fails, oks };
 }
 
@@ -311,6 +335,8 @@ function selftest() {
     { id: 'I6', name: "DAX's row gets a Cooltrainer portrait", apply: edit(I6_PARTIES, `.trainerName = sSceneName_Dax, .trainerPic = ${I6_PIC}`, '.trainerName = sSceneName_Dax, .trainerPic = TRAINER_PIC_COOLTRAINER_M') },
     { id: 'I6', name: "DAX's config gets a Cooltrainer portrait", apply: edit(I6_CONFIG, `"pic": "${I6_PIC}"`, '"pic": "TRAINER_PIC_COOLTRAINER_M"') },
     { id: 'I7', name: 'GLIGAR_HOENN dropped from the unpictured species', apply: edit(I7_SPECIAL, '{ SPECIES_GLIGAR_HOENN, SPECIES_GLISCOR_HOENN }', '{ SPECIES_GLISCOR_HOENN }') },
+    { id: 'I8', name: 'the blackout re-arms after it ended', apply: edit(I8_SCRIPTS, '\tsetflag FLAG_MAUVILLE_BLACKOUT_ENDED\n', '\tsetflag FLAG_MAUVILLE_BLACKOUT_ENDED\n\tclearflag FLAG_MAUVILLE_BLACKOUT_ENDED\n') },
+    { id: 'I8', name: 'the laugh is shown twice', apply: edit(I8_SCRIPTS, '\tclosemessage\n\tfadeinbgm 1\n', `\tclosemessage\n\tmsgbox ${I8_TEXT}, MSGBOX_DEFAULT\n\tfadeinbgm 1\n`) },
     { id: 'I7', name: 'the raft elder fallback reworded', apply: edit(I7_SCRIPTS, '"I can\'t picture that one.\\n"', '"I can\'t quite picture that one.\\n"') },
   ];
   // A plant passes when it adds at least one failure and every added failure has its own id
@@ -342,7 +368,7 @@ function selftest() {
     }
   }
   if (bad) process.exit(1);
-  console.log(`check_intent selftest OK (${plants.length} plants, I1-I7 each fail with their own id)`);
+  console.log(`check_intent selftest OK (${plants.length} plants, I1-I8 each fail with their own id)`);
 }
 
 function main() {
@@ -357,7 +383,7 @@ function main() {
     console.error(`check_intent: ${fails.length} intent invariant failure(s). These oddities are deliberate (memory/strategy-notes.md "Intent invariants"); change the prose there first if the intent changed.`);
     process.exit(1);
   }
-  console.log('I1-I7: 7 invariants OK');
+  console.log('I1-I8: 8 invariants OK');
 }
 
 if (require.main === module) main();

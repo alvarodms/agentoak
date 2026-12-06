@@ -1,0 +1,57 @@
+{
+  "name": "mauville-blackout-quiet-before-clear",
+  "checks": "C418 v3.19 B1f: before the credits (no FLAG_SYS_GAME_CLEAR) walking into Mauville from Route 117 plays no surge and leaves VAR_TEMP_1 = 1, even with New Mauville state 2 and the TM given",
+  "scenario": {
+    "map": "MAP_ROUTE117",
+    "x": 59,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 300
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 1
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectFlashLevel": 0
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    }
+  ]
+}

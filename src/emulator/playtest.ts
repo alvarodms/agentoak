@@ -313,6 +313,8 @@ const StepSchema = z.union([
   z.strictObject({ expectBattleWeather: z.enum(["none", "rain", "sun", "sandstorm", "hail"]) }),
   /** The saved field weather (gSaveBlock1Ptr->weather, what setweather writes), as a WEATHER_* name or number. */
   z.strictObject({ expectFieldWeather: z.union([z.string().regex(/^WEATHER_[A-Z0-9_]+$/), z.number().int().min(0).max(255)]) }),
+  /** The saved flash level (gSaveBlock1Ptr->flashLevel, what setflashlevel writes): 0 full bright … 8 black. */
+  z.strictObject({ expectFlashLevel: z.number().int().min(0).max(8) }),
   z.strictObject({
     /**
      * Checks a battle's summary (battleSummaries in report.json): `battle` is its 0-based index (default: the last
@@ -652,6 +654,12 @@ async function runStep(
   if ("expectFieldWeather" in step) {
     const sb1 = await s.deref("gSaveBlock1Ptr");
     checkFieldWeather(await s.readU8(sb1 + SAVEBLOCK1_WEATHER), step.expectFieldWeather, (name) => s.constant(name));
+    return;
+  }
+
+  if ("expectFlashLevel" in step) {
+    const sb1 = await s.deref("gSaveBlock1Ptr");
+    checkFlashLevel(await s.readU8(sb1 + SAVEBLOCK1_FLASH_LEVEL), step.expectFlashLevel);
     return;
   }
 
@@ -1624,7 +1632,7 @@ export function summarizeBattle(log: readonly string[], index = 0): BattleSummar
   const faintCauses: Record<string, number> = {};
   let lastFoeMove: string | undefined;
   for (const m of log.map((x) => x.trim())) {
-    const used = /^Foe (\S+) used (.+?)!$/.exec(m);
+    const used = /^(?:Foe|Wild) (\S+) used (.+?)!$/.exec(m);
     if (used) lastFoeMove = `${used[1]}/${used[2]}`;
     else if (m.endsWith("fainted!") && !isFoe(m) && !isPartnerFaint(m)) faintCauses[lastFoeMove ?? "?"] = (faintCauses[lastFoeMove ?? "?"] ?? 0) + 1;
   }
@@ -1655,7 +1663,8 @@ export function summarizeFoeTurns(log: readonly string[]): Pick<BattleSummary, "
     if (pending !== undefined && m !== "But it failed!") foeMoveFirstTurn[pending] ??= turn;
     pending = undefined;
     if (m.includes("What will")) turn++;
-    const used = /^Foe .+? used (.+?)!$/.exec(m);
+    // A wild foe prints "Wild X used Y!" (C418 New Mauville ELECTRODE)
+    const used = /^(?:Foe|Wild) .+? used (.+?)!$/.exec(m);
     if (used) pending = used[1];
     const ko = /^(?:Foe|Wild) (.+) fainted!$/.exec(m);
     if (ko) {
@@ -1816,6 +1825,13 @@ export const SAVEBLOCK1_WEATHER = 0x2e;
 export function checkFieldWeather(got: number, want: string | number, resolve: (name: string) => number): void {
   const id = typeof want === "number" ? want : resolve(want);
   if (got !== id) fail(`field weather is ${got}, expected ${want} (${id})`);
+}
+/** Offset of u8 flashLevel in struct SaveBlock1 (include/global.h marks it 0x30; a unit test checks). */
+export const SAVEBLOCK1_FLASH_LEVEL = 0x30;
+
+/** expectFlashLevel: fails unless the saved flash level `got` is `want`. */
+export function checkFlashLevel(got: number, want: number): void {
+  if (got !== want) fail(`flash level is ${got}, expected ${want}`);
 }
 /** Offset of gMain.state (include/main.h marks it 0x438; a unit test checks). */
 export const MAIN_STATE = 0x438;

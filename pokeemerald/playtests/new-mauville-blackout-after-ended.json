@@ -1,0 +1,134 @@
+{
+  "name": "new-mauville-blackout-after-ended",
+  "checks": "C418 v3.19 beat e: after ENDED, New Mauville is at flash 0 with no omen, the balls stay hidden, the switch trigger is off (VAR_TEMP_6 = 1), the generator reads quieted down; walking into Mauville from Route 117 plays no surge",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 33,
+    "y": 7,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED",
+      "FLAG_MAUVILLE_BLACKOUT_ENDED",
+      "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_2",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_3"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectFlashLevel": 0
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1,
+        "VAR_TEMP_4": 1,
+        "VAR_TEMP_5": 1,
+        "VAR_TEMP_6": 1,
+        "VAR_TEMP_7": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1": true,
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_2": true,
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_3": true
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_SWITCH",
+        "frames": 120
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The generator quieted down."
+    },
+    {
+      "warp": {
+        "map": "MAP_NEW_MAUVILLE_INSIDE",
+        "x": 25,
+        "y": 16
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "absent": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 120
+      }
+    },
+    {
+      "expectPlayer": {
+        "x": 25,
+        "y": 17
+      }
+    },
+    {
+      "comment": "Mauville stays quiet too"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 300
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    }
+  ]
+}

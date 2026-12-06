@@ -1,0 +1,62 @@
+{
+  "name": "new-mauville-blackout-laugh",
+  "checks": "C418 v3.19 B6: all three surges survived (flash 1, no omen at entry); the red switch at 33,6 ends the blackout quietly: no shake, lights to 0, generator off, ENDED set, and the beat's only line ('Far above, someone laughed.' / 'Wahahahaha!') in one box. Stepping on it again does nothing; re-entry stays lit with no thunder",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 33,
+    "y": 7,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED",
+      "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_2",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_3"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      { "species": "SPECIES_DUSCLOPS", "level": 60 }
+    ]
+  },
+  "steps": [
+    { "expectNoSound": { "song": "SE_THUNDER" } },
+    { "expectFlashLevel": 1 },
+    { "expectVar": { "VAR_TEMP_6": 0, "VAR_TEMP_7": 1 } },
+    { "screenshot": "flash-1-switch-unpressed" },
+    { "walk": "up" },
+    { "talk": { "start": false } },
+    { "expectText": ["Far above, someone laughed.", "Wahahahaha!"] },
+    { "expectBoxCount": 1 },
+    { "expectSound": { "song": "SE_SWITCH" } },
+    { "expectNoSound": { "song": "SE_M_STRENGTH", "frames": 60 } },
+    { "expectFlashLevel": 0 },
+    { "expectFlag": { "FLAG_MAUVILLE_BLACKOUT_ENDED": true } },
+    { "expectVar": { "VAR_TEMP_6": 1 } },
+    { "wait": 240 },
+    { "screenshot": "lights-up-generator-off" },
+    { "comment": "Step off and back on: the switch is spent, no sound, no text, and the player keeps control" },
+    { "walk": "down" },
+    { "walk": "up" },
+    { "expectNoSound": { "song": "SE_SWITCH", "frames": 120 } },
+    { "expectPlayer": { "x": 33, "y": 6 } },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 33, "y": 7 } },
+    { "comment": "Re-entry: default flash 0, no omen, generator sign reads quieted down (vanilla state 2)" },
+    { "warp": { "map": "MAP_NEW_MAUVILLE_INSIDE", "x": 33, "y": 7 } },
+    { "expectNoSound": { "song": "SE_THUNDER" } },
+    { "expectFlashLevel": 0 },
+    { "expectVar": { "VAR_TEMP_3": 1, "VAR_TEMP_4": 1, "VAR_TEMP_5": 1, "VAR_TEMP_6": 1, "VAR_TEMP_7": 1 } },
+    { "walk": "up" },
+    { "walk": "up" },
+    { "talk": true },
+    { "expectText": "The generator quieted down." },
+    { "expectBoxCount": 1 }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "name": "new-mauville-blackout-dark-entry",
+  "checks": "C418 v3.19 B2 entry: first postgame New Mauville load arms the blackout (ARMED set, the three DEFEATED flags cleared, balls back), flash level 4, and the omen (thunder + Electrode cry) plays with no text",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 33,
+    "y": 7,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE",
+      "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_2",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_3"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_DUSCLOPS",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "expectFlashLevel": 4
+    },
+    {
+      "expectFlag": {
+        "FLAG_MAUVILLE_BLACKOUT_ARMED": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false,
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": false,
+        "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE": false,
+        "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE": false
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 0,
+        "VAR_TEMP_4": 0,
+        "VAR_TEMP_5": 0,
+        "VAR_TEMP_6": 0,
+        "VAR_TEMP_7": 1
+      }
+    },
+    {
+      "comment": "The balls are off-screen from here (objects load only near the camera), so check their hide flags; the step-back tests see them"
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1": false,
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_2": false,
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_3": false
+      }
+    },
+    {
+      "screenshot": "flash-4"
+    },
+    {
+      "comment": "The generator stays on while armed: the red switch does nothing yet and the sign reads the vanilla heat line"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 33,
+        "y": 6
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_6": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The generator is radiating heat"
+    },
+    {
+      "expectFlashLevel": 4
+    }
+  ]
+}

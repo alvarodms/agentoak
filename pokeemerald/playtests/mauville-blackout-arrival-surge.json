@@ -1,0 +1,137 @@
+{
+  "name": "mauville-blackout-arrival-surge",
+  "checks": "C418 v3.19 B1f + arrival-only: postgame with the blackout armed-able (GAME_CLEAR, New Mauville state 2, Wattson's TM given, not ENDED), walking into Mauville from Route 117 plays the surge (shake, SE_THUNDER, white flash), flash stays 0, no text; stepping out of the Mart (gLastUsedWarp is a Mauville building) plays nothing",
+  "scenario": {
+    "map": "MAP_ROUTE117",
+    "x": 59,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 60
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER",
+        "maxFrames": 300
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "expectFlashLevel": 0
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false,
+        "FLAG_MAUVILLE_BLACKOUT_ARMED": false
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "after-surge"
+    },
+    {
+      "comment": "Into the Mart and straight back out: leaving a Mauville building is not an arrival"
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 23,
+        "y": 15
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "expectPlayer": {
+        "x": 3,
+        "y": 7
+      }
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 15
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 240
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectFlashLevel": 0
+    }
+  ]
+}

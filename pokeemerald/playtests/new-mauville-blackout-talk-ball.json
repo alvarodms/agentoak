@@ -1,0 +1,137 @@
+{
+  "name": "new-mauville-blackout-talk-ball",
+  "checks": "C418 v3.19: talking to an armed ball (from 25,17, facing ball 1 at 25,18) gives the same Lv62 ELECTRODE battle without the shake, thunder or white flash (cry only); surviving it brightens 4 -> 3",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 25,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_DUSCLOPS",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "The omen plays at load; wait it out"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 4
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "x": 25,
+        "y": 18
+      }
+    },
+    {
+      "face": "down"
+    },
+    {
+      "talk": true
+    },
+    {
+      "comment": "No expectCry here: the last cry check saw the omen cry still playing, so a second Electrode cry on the same player is not seen as a new start. The battle below is the proof."
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 1
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_THUNDER",
+        "frames": 1
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "ELECTRODE used EXPLOSION",
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "maxPlayerFaints": 0,
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        }
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1
+      }
+    },
+    {
+      "expectFlashLevel": 3
+    }
+  ]
+}

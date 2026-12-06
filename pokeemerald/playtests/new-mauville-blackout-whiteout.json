@@ -1,0 +1,126 @@
+{
+  "name": "new-mauville-blackout-whiteout",
+  "checks": "C418 v3.19 B7: ball 1 already survived; a lone ZIGZAGOON Lv20 steps on ball 2's ring (3,11 -> 4,11) and whites out to EXPLOSION. Afterwards ball 1 stays survived, ball 2 stays armed (DEFEATED_2 unset), ARMED still set, ENDED unset",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 3,
+    "y": 11,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED",
+      "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE",
+      "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 20
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "whited out"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "outcome": "loss",
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        }
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 3000
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": true,
+        "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE": false,
+        "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE": false,
+        "FLAG_MAUVILLE_BLACKOUT_ARMED": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false,
+        "FLAG_HIDE_NEW_MAUVILLE_VOLTORB_1": true
+      }
+    },
+    {
+      "comment": "Back in New Mauville: flash 3 again (one surge survived) and ball 2 is still standing"
+    },
+    {
+      "warp": {
+        "map": "MAP_NEW_MAUVILLE_INSIDE",
+        "x": 3,
+        "y": 11
+      }
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1,
+        "VAR_TEMP_4": 0,
+        "VAR_TEMP_5": 0
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_2",
+        "x": 6,
+        "y": 11
+      }
+    }
+  ]
+}

@@ -1029,5 +1029,35 @@
     ],
     "speaker": "stranger",
     "seeFirst": "On the north-west raft's outer corner an old woman stands with her back to the open sea, looking toward the houses."
+  },
+  {
+    "id": "v319-blackout",
+    "arc": "v3.19 Blackout: a loud postgame set piece (creative 416). After the credits the New Mauville generator surges again: Mauville shakes on arrival (not when leaving one of its buildings), New Mauville goes dark (flash 4) with an Electrode cry, three re-armed balls roll out as Lv62 ELECTRODE that know only EXPLOSION (special SetWildMonMoves), each survived surge brightens one step, and the red switch ends it with one offscreen laugh (C417 spec, C418 build; FLAG_MAUVILLE_BLACKOUT_ARMED/_ENDED 0x40/0x3F; register fight: the beat is its three battles)",
+    "register": "fight",
+    "map": "NewMauville_Inside",
+    "object": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+    "gate": {
+      "flag": "FLAG_SYS_GAME_CLEAR"
+    },
+    "labels": [
+      "NewMauville_Inside_EventScript_BlackoutSetup",
+      "NewMauville_Inside_EventScript_BlackoutOmen",
+      "NewMauville_Inside_EventScript_Surge",
+      "NewMauville_Inside_EventScript_SurgeBattle",
+      "NewMauville_Inside_EventScript_BlackoutSwitch"
+    ],
+    "playtests": [
+      "new-mauville-blackout-dark-entry",
+      "new-mauville-blackout-step-back-1",
+      "new-mauville-blackout-step-back-2",
+      "new-mauville-blackout-step-back-3",
+      "new-mauville-blackout-laugh",
+      "new-mauville-blackout-talk-ball",
+      "new-mauville-blackout-whiteout",
+      "new-mauville-vanilla-generator",
+      "new-mauville-blackout-after-ended"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "Inside New Mauville the lights are down to a small circle around the player, and an item ball two steps away rolls one tile closer."
   }
 ]

@@ -1,8 +1,15 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 417 | **Date**: December 2026 (first written C298)
+**Cycle**: 418 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C418: Blackout build (exploding Electrode, dark tunnels)
+- **Explosion vs Ghost**: Bulbapedia (Explosion page): the user faints even if it misses or the target is immune (Ghost). So a Ghost lead takes 0 damage and the wild ELECTRODE faints itself on turn 1. That means the B5 path is "survived but nothing caught". Verify the Gen 3 order in battle_scripts_1.s (faintifabilitynotdamp runs before the type check).
+- **Damp is a third answer the spec doesn't list.** Bulbapedia: Explosion can't be used while a Damp Pokémon is on the field (introduced in Gen 3). Hoenn Damp users include Psyduck/Golduck and Wooper/Quagsire. With EXPLOSION as the only move, the Electrode wastes its 5 PP and then Struggles. That makes it *catchable*, so it's a better reward path than a Ghost lead.
+- **The trap is the Gen 1 Power Plant "mimic" (greed punished).** PokeCommunity's "Greed and Punishment" thread: players walked into every Voltorb "because items", and one called the explosion "the ultimate punishment for greed". Another found the trap stale because they'd already seen it. Rolling into the player's path (not waiting as a ball) is the fresh part.
+- **Dark caves are a standing complaint** (PokeCommunity "Flash" thread 425233: "never liked it", got lost). TV Tropes: later games raised the base light. So the dark must look *designed* (it steps brighter as you go and has one exit), or it will read as a bug, which is the B-hypothesis failure.
+- Sources: bulbapedia Explosion_(move), Damp_(Ability); pokecommunity.com threads 446184, 425233; tvtropes ScrappyMechanic/Pokemon.
 
 ## C417: Loud postgame beat (not about the ink)
 - **The canonical loud postgame beat is Red on Mt. Silver (GSC/HGSS)**, and the reasons it's remembered are structural, not about stats. (1) It ends a long optional *climb*, so the place builds the pressure. (2) Red only says "…", before and after. The fight is the loud part and the words stay quiet. (3) His team is a tribute to the player's own history (the Kanto starters). (4) It was a rumor that turned out true. Game Informer's comment thread ("Red let you win") shows players remember the *mood* more than the fight itself.
@@ -45,5 +52,4 @@
 - Sources: pokecommunity.com threads 498874 (Horizons) and 534582 (Imperium); r/PokemonROMhacks weekly thread 1ib3327; github.com/pkmnsnfrn/pokeemerald-expansion.
 
 ## Older (C298, applied)
-- Champion: original thesis champions are rare; Unbound uses the rival (Jax), Radical Red uses Lance. Proven pattern = existing character + themed team/dialogue (unboundwiki.com/elite-four).
-- Regional-form pacing: forms must appear steadily (PokeCommunity thread 455914); route NPC + trainer + distant echo or they read as table bloat.
+- Champion = existing character + themed team (Unbound Jax, RR Lance). Forms must appear steadily (thread 455914).

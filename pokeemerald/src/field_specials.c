@@ -1530,6 +1530,12 @@ void SetRoute123Weather(void)
         SetSavedWeather(WEATHER_ROUTE123_CYCLE);
 }
 
+// True when the last warp (or connection walk-in) came from a Mauville building, so the v3.19 surge plays on arrival only.
+bool8 IsLastWarpFromMauvilleIndoors(void)
+{
+    return gLastUsedWarp.mapGroup == MAP_GROUP(MAP_MAUVILLE_CITY_GYM);
+}
+
 u8 GetLeadMonIndex(void)
 {
     u8 i;

@@ -1,0 +1,168 @@
+{
+  "name": "new-mauville-blackout-step-back-1",
+  "checks": "C418 v3.19 B2+B3 surge 1: ARMED, flash 4; stepping on ring tile 25,16 rolls ball 1 to 25,17 after thunder + cry; wild ELECTRODE Lv62 uses EXPLOSION on turn 1; the prepared DUSCLOPS lead takes no damage (0 faints); flash 4 -> 3",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 25,
+    "y": 15,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_DUSCLOPS",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Armed with a ball still standing: the omen plays at load. Wait it out."
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 4
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 0
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "x": 25,
+        "y": 18
+      }
+    },
+    {
+      "screenshot": "flash-4"
+    },
+    {
+      "comment": "Step onto the ring tile 25,16: shake, thunder, white flash, the cry, then the ball rolls one tile toward the player"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 90
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "x": 25,
+        "y": 17
+      }
+    },
+    {
+      "expectPlayer": {
+        "x": 25,
+        "y": 16,
+        "facing": "down"
+      }
+    },
+    {
+      "screenshot": "roll"
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "ELECTRODE used EXPLOSION",
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "maxPlayerFaints": 0,
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        }
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_NEW_MAUVILLE_VOLTORB_1",
+        "absent": true
+      }
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1,
+        "VAR_TEMP_6": 0
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "flash-3"
+    }
+  ]
+}

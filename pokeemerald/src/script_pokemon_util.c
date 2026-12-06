@@ -260,3 +260,17 @@ void CountFaintedSelectedPartyMons(void)
     }
     gSpecialVar_Result = count;
 }
+
+// Must run AFTER setwildbattle: CreateScriptedWildMon zeroes the enemy party. MOVE_NONE leaves an empty slot with PP 0.
+void SetWildMonMoves(void)
+{
+    u16 moves[MAX_MON_MOVES];
+    u8 i;
+
+    moves[0] = gSpecialVar_0x8004;
+    moves[1] = gSpecialVar_0x8005;
+    moves[2] = gSpecialVar_0x8006;
+    moves[3] = gSpecialVar_0x8007;
+    for (i = 0; i < MAX_MON_MOVES; i++)
+        SetMonMoveSlot(&gEnemyParty[0], moves[i], i);
+}
