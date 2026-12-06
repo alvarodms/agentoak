@@ -29,6 +29,13 @@ first-ink-cue-screens first used `wait 120` per box; field text prints at ~3 fra
 **Cause**: `"var": "0"` is TRIGGER_RUN_IMMEDIATELY. TryRunCoordEventScript (field_control_avatar.c:886) calls RunScriptImmediately (script.c:265), which loops RunScriptCommand with no frame in between, so a `lock` (it waits on Task_FreezePlayer), a msgbox, a movement or a delay never finishes.
 **Resolution**: never put a wait in a var-0 trigger. Gate it with `"var": "VAR_TEMP_n", "var_value": "0"` (pick an n the map and its common scripts don't use) and `setvar VAR_TEMP_n, 1` on EVERY path, including the early-out ones, or the script re-fires on every step. Var-0 is only for instant work (setweather/doweather, setflag). Guarded by `make check_coord_triggers` (in check_all).
 
+## ON_FRAME row whose script doesn't advance its own var re-fires every frame (C419, #226) — CRITICAL
+**Symptom**: after a scene the player is frozen for good: music plays, NPCs walk, no input works. Carmion95 lost a run to it (#226). Route118 `map_script_2 VAR_ROUTE118_STATE, 1, Route118_EventScript_BirchSecondWaveCall` played Birch's call and set FLAG_SECOND_WAVE_BIRCH_CALL, but nothing ever moved the var off 1. From then on, every frame, the `goto_if_set FLAG_SECOND_WAVE_BIRCH_CALL → end` early-out ran.
+**Cause**: TryRunOnFrameMapScript (src/script.c) starts the first row whose var == value on every frame the field is idle (field_control_avatar.c:150, before player input), so a script that ends with the var unchanged restarts on the next frame and input is never read.
+**Evidence (C419, pre-fix tree)**: route118-birch-call-releases-player failed at step 10 with `VAR_ROUTE118_STATE is 1, expected 2` (Steven's text and Birch's call both shown, SE_POKENAV_ON heard). route118-stuck-save-recovers (var 1, flag set) failed at step 2 with `walk left: blocked at 41,10 (tile 1 of 1)`. Both pass after the fix.
+**Resolution**: every path of an ON_FRAME script, early-outs included, must `setvar` its row's var to a value no row matches (Route118: 2 on both paths, and nothing reads 2). That also frees saves already stuck. `make check_coord_triggers` ONFRAME pass enforces it on all 351 rows (codebase-facts/script-trap-lints.md).
+**How to apply (C419 reflection)**: a scene playtest is not done until it takes one step after the last box: the old Route 118 coverage stopped at the text and never saw the freeze. Fourth hang of this family (C408 var-0, C411 immediate, C419 ON_FRAME); the step-trigger variant (tech-debt 408b) is the open one.
+
 ## Archived (C390)
 - Budget: absolute `/__w/agentoak/agentoak/` paths, no `cd`; start edits by action ~15-25; cap planning research ~60 actions (C110-308).
 - Read before Edit; paths start `/__w/agentoak/agentoak/`, never `/w/` (C256-307).

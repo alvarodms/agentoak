@@ -28,8 +28,14 @@ Route118_EventScript_BirchSecondWaveCall::
 	delay 20
 	msgbox Route118_Text_BirchSecondWaveCall, MSGBOX_DEFAULT
 	setflag FLAG_SECOND_WAVE_BIRCH_CALL
+	setvar VAR_ROUTE118_STATE, 2
 	releaseall
+	end
+
+@ C419 #226: an ON_FRAME row re-runs every frame while VAR_ROUTE118_STATE == 1,
+@ so the early-out must advance the var too (frees saves stuck in var 1).
 Route118_EventScript_BirchCallEnd::
+	setvar VAR_ROUTE118_STATE, 2
 	end
 
 Route118_EventScript_GoodRodFisherman::

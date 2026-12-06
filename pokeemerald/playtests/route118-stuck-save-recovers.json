@@ -1,0 +1,57 @@
+{
+  "name": "route118-stuck-save-recovers",
+  "checks": "C419 #226: a save already in the broken state (var 1, flag set) is freed on load",
+  "scenario": {
+    "map": "MAP_ROUTE118",
+    "x": 41,
+    "y": 10,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_SECOND_WAVE",
+      "FLAG_SECOND_WAVE_BIRCH_CALL"
+    ],
+    "vars": {
+      "VAR_ROUTE118_STATE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 32
+      }
+    ]
+  },
+  "steps": [
+    {
+      "wait": 30
+    },
+    {
+      "comment": "Call already heard: the ON_FRAME row takes the early-out, which now advances the var too"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "x": 40,
+        "y": 10
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_ROUTE118_STATE": 2
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_POKENAV_ON",
+        "frames": 60
+      }
+    }
+  ]
+}

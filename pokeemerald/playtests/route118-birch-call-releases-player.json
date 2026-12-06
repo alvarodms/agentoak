@@ -1,0 +1,103 @@
+{
+  "name": "route118-birch-call-releases-player",
+  "checks": "C419 #226: after Steven's Route 118 scene and Birch's Second Wave call, the player can walk again; VAR_ROUTE118_STATE advances to 2",
+  "scenario": {
+    "map": "MAP_ROUTE118",
+    "x": 44,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET"
+    ],
+    "clearFlags": [
+      "FLAG_HIDE_ROUTE_118_STEVEN",
+      "FLAG_SECOND_WAVE",
+      "FLAG_SECOND_WAVE_BIRCH_CALL"
+    ],
+    "vars": {
+      "VAR_ROUTE118_STATE": 0,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_MARSHTOMP",
+        "level": 32
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE118_STEVEN",
+        "x": 44,
+        "y": 7
+      }
+    },
+    {
+      "comment": "Step onto the middle Steven trigger (44,11): he hops the ledge, asks his questions and leaves"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "It's me, STEVEN!"
+    },
+    {
+      "comment": "The scene sets VAR_ROUTE118_STATE 1; the ON_FRAME row plays Birch's call: chirp, delay 20, msgbox"
+    },
+    {
+      "expectSound": {
+        "song": "SE_POKENAV_ON"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "You are on ROUTE 118?"
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectVar": {
+        "VAR_ROUTE118_STATE": 2
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_SECOND_WAVE_BIRCH_CALL": true,
+        "FLAG_SECOND_WAVE": true
+      }
+    },
+    {
+      "comment": "#226: the player was frozen here. One step down must land."
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 44,
+        "y": 12
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_POKENAV_ON",
+        "frames": 60
+      }
+    }
+  ]
+}
