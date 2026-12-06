@@ -426,6 +426,24 @@ describe("battle summaries (expectBattleSummary)", () => {
     expect(got.map((b) => [b.index, b.outcome, b.turns])).toEqual([[0, "win", 3], [1, "loss", 2]]);
   });
 
+  it("splits back-to-back wild battles at 'Wild X appeared!' and calls a fainted wild foe a win", () => {
+    const wild = (who: string, faint: boolean) => [
+      "Wild ELECTRODE appeared! ",
+      `Go! ${who}!`,
+      `What will ${who} do?`,
+      "Wild ELECTRODE used EXPLOSION!",
+      ...(faint ? [`${who} fainted!`] : []),
+      "Wild ELECTRODE fainted! ",
+      "[party hp% 0,100]",
+    ];
+    const got = summarizeBattles([...wild("SALAMENCE", true), ...wild("SWAMPERT", false)]);
+    expect(got.map((b) => [b.index, b.outcome, b.turns, b.playerFaints])).toEqual([[0, "win", 1, 1], [1, "win", 1, 0]]);
+    // An appeared line before any turn (the first battle's opening) does not split.
+    expect(summarizeBattles(wild("SALAMENCE", false))).toHaveLength(1);
+    // A wild battle with no foe faint stays unknown.
+    expect(summarizeBattle(["Wild ELECTRODE appeared! ", "What will A do?"]).outcome).toBe("unknown");
+  });
+
   it("passes inside the bounds and fails with the summary outside them (planted: 2 faints, max 0)", () => {
     const summaries = summarizeBattles(LOSS);
     expect(() => checkBattleSummary(summaries, { outcome: "loss", minPlayerFaints: 1, maxTurns: 2 })).not.toThrow();

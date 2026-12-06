@@ -1,0 +1,132 @@
+{
+  "name": "new-mauville-blackout-damp",
+  "checks": "C420 v3.19 evidence, Damp: QUAGSIRE Lv60 (ability 1 = DAMP) lead at ring 1; the wild ELECTRODE Lv62's EXPLOSION is blocked (\"QUAGSIRE's DAMP prevents ... from using EXPLOSION!\") and EARTHQUAKE (slot 3) KOs it; 0 faints, win; flash 4 -> 3; walk after",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 25,
+    "y": 15,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_QUAGSIRE",
+        "level": 60,
+        "ability": 1
+      },
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_BLAZIKEN",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SCEPTILE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Armed with balls standing: the omen (thunder + cry) plays at load, before the player takes a step"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 4
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 3,
+        "until": [
+          "from using EXPLOSION",
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 5
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "maxPlayerFaints": 0,
+        "outcome": "win"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "comment": "C419 rule: after the last battle the player takes a step (no frozen field)"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "flash-3-after-fizzle"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "x": 25,
+        "y": 15
+      }
+    }
+  ]
+}

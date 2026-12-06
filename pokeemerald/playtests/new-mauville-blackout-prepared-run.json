@@ -1,0 +1,308 @@
+{
+  "name": "new-mauville-blackout-prepared-run",
+  "checks": "C420 v3.19 B5 prepared, one continuous run: DUSCLOPS lead + SWAMPERT/BLAZIKEN/SCEPTILE Lv60, no heal, rings 1 -> 2 -> 3; ELECTRODE Lv62 EXPLOSION turn 1 every surge; 0 faints in every battle; flash 4 -> 3 -> 2 -> 1 with a screenshot at each level; the player can walk after the last battle",
+  "scenario": {
+    "map": "MAP_NEW_MAUVILLE_INSIDE",
+    "x": 25,
+    "y": 15,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_GOT_TM_THUNDERBOLT_FROM_WATTSON",
+      "FLAG_MAUVILLE_BLACKOUT_ARMED"
+    ],
+    "vars": {
+      "VAR_NEW_MAUVILLE_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_DUSCLOPS",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_BLAZIKEN",
+        "level": 60
+      },
+      {
+        "species": "SPECIES_SCEPTILE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Armed with balls standing: the omen (thunder + cry) plays at load, before the player takes a step"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 4
+    },
+    {
+      "screenshot": "flash-4"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 2,
+        "until": [
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        },
+        "maxPlayerFaints": 0
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_1_NEW_MAUVILLE": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "comment": "Surge 2: warp to 3,11 (a map reload, so the omen plays again; the party keeps its HP)"
+    },
+    {
+      "warp": {
+        "map": "MAP_NEW_MAUVILLE_INSIDE",
+        "x": 3,
+        "y": 11
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 3
+    },
+    {
+      "screenshot": "flash-3"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 2,
+        "until": [
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        },
+        "maxPlayerFaints": 0
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_2_NEW_MAUVILLE": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "expectFlashLevel": 2
+    },
+    {
+      "comment": "Surge 3: warp to 16,10 (a map reload, so the omen plays again; the party keeps its HP)"
+    },
+    {
+      "warp": {
+        "map": "MAP_NEW_MAUVILLE_INSIDE",
+        "x": 16,
+        "y": 10
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectFlashLevel": 2
+    },
+    {
+      "screenshot": "flash-2"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectSound": {
+        "song": "SE_THUNDER"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_ELECTRODE"
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_ELECTRODE",
+        "level": 62
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 2,
+        "until": [
+          "ELECTRODE fainted"
+        ],
+        "maxTurns": 3
+      }
+    },
+    {
+      "expectBattleSummary": {
+        "foeMoveByTurn": {
+          "move": "EXPLOSION",
+          "byTurn": 1
+        },
+        "maxPlayerFaints": 0
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_VOLTORB_3_NEW_MAUVILLE": true,
+        "FLAG_MAUVILLE_BLACKOUT_ENDED": false
+      }
+    },
+    {
+      "expectFlashLevel": 1
+    },
+    {
+      "comment": "C419 rule: after the last battle the player takes a step (no frozen field)"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "screenshot": "flash-1-from-ball-3"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 16,
+        "y": 10
+      }
+    }
+  ]
+}

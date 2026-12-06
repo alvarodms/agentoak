@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cryId, findCryStart, findSoundStart, sePlayerActive, type CryPlayerSample, type SePlayerSample } from "./sound.js";
+import { cryId, findCryStart, findSoundStart, markStarts, sePlayerActive, type CryPlayerSample, type SePlayerSample } from "./sound.js";
 import { messageBoxes, parsePlaytest } from "./playtest.js";
 
 const SKETCH = 0x086f0000;
@@ -108,5 +108,29 @@ describe("cries", () => {
     expect(messageBoxes(["Same as every evening.", "[cry: SPECIES_AZUMARILL started before this step (since the last cry check) on gPokemonCryMusicPlayers[0]]"])).toEqual([
       "Same as every evening.",
     ]);
+  });
+});
+
+describe("markStarts (warp)", () => {
+  const id = (p: SePlayerSample) => p.header;
+  it("blanks the baseline of a player that started a sound between frames, so the next check sees it", () => {
+    // Thunder played before the warp and again during it, and has stopped again by the check.
+    const base = [finished(SKETCH), idle, idle];
+    const marked = markStarts(base, [finished(SKETCH), idle, idle], [playing(SKETCH), idle, idle], id, idle);
+    expect(marked).toEqual([idle, idle, idle]);
+    expect(findSoundStart(marked, [finished(SKETCH), idle, idle], SKETCH)).toBe(0);
+  });
+
+  it("keeps the baseline when nothing started, so a stale header is not a new start", () => {
+    const base = [finished(SKETCH), idle, idle];
+    const marked = markStarts(base, [finished(SKETCH), idle, idle], [finished(SKETCH), idle, idle], id, idle);
+    expect(marked).toEqual(base);
+    expect(findSoundStart(marked, [finished(SKETCH), idle, idle], SKETCH)).toBe(-1);
+  });
+
+  it("counts a new header that is already playing, but not a stop", () => {
+    expect(markStarts([finished(OTHER), idle, idle], [playing(OTHER), idle, idle], [playing(SKETCH), idle, idle], id, idle)[0]).toEqual(idle);
+    const base = [playing(SKETCH), idle, idle];
+    expect(markStarts(base, [playing(SKETCH), idle, idle], [finished(SKETCH), idle, idle], id, idle)).toEqual(base);
   });
 });

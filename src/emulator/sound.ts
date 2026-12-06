@@ -116,3 +116,21 @@ export async function cryToneAddresses(s: EmulatorSession, species: string): Pro
   const cry = "id" in c ? c.id : await s.readU16(s.symbols.address("gSpeciesIdToCryId") + c.hoennIndex * 2);
   return ["gCryTable", "gCryTable_Reverse"].map((t) => s.symbols.address(t) + cry * TONE_DATA_SIZE);
 }
+
+/**
+ * For checks across a step that runs many frames unwatched (warp): `baseline` is the sample the next
+ * expectSound/expectCry compares against. Each player on which any sound started between two consecutive
+ * frame samples `prev` → `cur` (a new header/tone, or stopped → playing) gets a blank baseline entry
+ * (0, idle), so the next check sees that sound as started even if a later frame leaves the same header
+ * stopped. Players with no start keep their baseline entry.
+ */
+export function markStarts<T extends { status: number }>(baseline: readonly T[], prev: readonly T[], cur: readonly T[], id: (p: T) => number, blank: T): T[] {
+  return baseline.map((b, i) => {
+    const before = prev[i];
+    const now = cur[i];
+    if (!before || !now) return b;
+    const active = (p: T) => sePlayerActive({ header: 0, status: p.status });
+    const started = active(now) && (id(before) !== id(now) || !active(before));
+    return started ? blank : b;
+  });
+}

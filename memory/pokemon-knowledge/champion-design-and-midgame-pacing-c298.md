@@ -1,8 +1,14 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 418 | **Date**: December 2026 (first written C298)
+**Cycle**: 420 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C420: Blackout measurement (what decides B4)
+- **Gen 3 Explosion = 250 power AND the target's Defense is halved** (PokémonDB/Bulbapedia: halving Gen 1-4, removed Gen 5). So it hits like 500 power. A rough hand calc for a Lv62 wild ELECTRODE (Atk ~76) vs a Lv55-60 mon with Def ~90: about 188-221 damage, an OHKO on most. Against Def ~150 it does about 133-157, so no OHKO. **Normal type: Rock/Steel take half and Ghost takes 0.** LoH's own starters (Larvitar line, Changed Three Steel) are resistant leads. So B4 depends on the yardstick party's TYPES more than on the level. Dial 62→66 adds about 8% (level term 26→28) plus about 5% Atk, roughly 13% in all.
+- **Faint ceiling**: there are 3 Electrode and each explodes once, so ≥2 faints needs 2 of 3 OHKOs. With a damage roll of 85-100%, a borderline target makes the result depend on the seed. Measure on more than one seed (C398 sweep precedent).
+- **Mutual KO outcome is unclear by source** (PokémonDB Q&A threads disagree; Gen 4+ rule = the user loses). Whether a last-mon Explosion counts as a whiteout in Gen 3 is NOT confirmed externally, so read Cmd_checkteamslost / the battle-outcome bits in the code before reporting the whiteout count.
+- Sources: pokemondb.net/move/explosion; bulbapedia Explosion; pokemondb.net/pokebase 16207, 2108.
 
 ## C418: Blackout build (exploding Electrode, dark tunnels)
 - **Explosion vs Ghost**: Bulbapedia (Explosion page): the user faints even if it misses or the target is immune (Ghost). So a Ghost lead takes 0 damage and the wild ELECTRODE faints itself on turn 1. That means the B5 path is "survived but nothing caught". Verify the Gen 3 order in battle_scripts_1.s (faintifabilitynotdamp runs before the type check).
@@ -41,7 +47,6 @@
 ## C381: Weather Institute Shelly in other hacks (v3.7 "Rain indoors")
 - **Emerald Kaizo keeps Shelly off-theme and puts the rain on a grunt.** Her Kaizo team is 6 mons, Lv47-49 (Milotic, Hypno, Shuckle, Medicham, Dragonite, Lapras; cap 49). The Institute's Huntail (Lv47, King's Rock, Rain Dance) belongs to Grunt #5. So "the grunts teach the rain, then the boss" is a pattern seen elsewhere, and it matches spec (e). Our idea of a rain-themed *admin* in rain the machines set has no precedent we could find: no hack we found ties a boss's weather to the map's story.
 - **Swift Swim in permanent rain is the known wall.** Inclement Emerald's weather rework says it aims to "reign in Swift Swim and its clones a bit". Weather Mayhem left Swift Swim working in rain. In Gen 3, rain carried into battle from the overworld has no turn limit, so a 50%-HP team can't stall it out. A doubled-speed Huntail ace is the most likely FAIL-hard source.
-- **Search gap**: there were no community threads about worn-party or "spend a resource" tuning for this fight specifically. The Reborn "can't beat Shelly" threads are about a different Shelly.
 - Sources: nuzlockeredux.com/guides/emerald-kaizo; emulatorhacks.com Emerald Kaizo walkthrough (DecaPod); pokecommunity.com threads 457039 (Inclement Emerald) and 535675 (Weather Mayhem); Bulbapedia "Weather Institute".
 
 ## C380: Loud Hours 6-15 beat — optional vs critical-path boss
@@ -50,6 +55,3 @@
 - **The spikes players remember sit on the critical path.** An Imperium Reddit user named Mt. Chimney's doubles as a long-standing sticking point. Azure warns that its optional bosses can wipe a team. pokeemerald-expansion gives the Magma/Aqua admins fully evolved mons and leans Magma toward Ground so it doesn't overlap with Flannery.
 - **Applied here:** this project has no level scaling, so an optional loud fight needs a gate that pins the player's level band (badge N, not N+1) or a seat on the critical path. Our own v3.5 finding (WREN at the band floor = a gesture, not a wall) shows the inverse failure.
 - Sources: pokecommunity.com threads 498874 (Horizons) and 534582 (Imperium); r/PokemonROMhacks weekly thread 1ib3327; github.com/pkmnsnfrn/pokeemerald-expansion.
-
-## Older (C298, applied)
-- Champion = existing character + themed team (Unbound Jax, RR Lance). Forms must appear steadily (thread 455914).

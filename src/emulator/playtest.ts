@@ -22,7 +22,7 @@ import { z } from "zod";
 import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
 import { BUTTONS, EmulatorSession, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
-import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
+import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, markStarts, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
 import { BATTLE_POKEMON_PERSONALITY_OFFSET, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
@@ -1612,6 +1612,8 @@ const SIDE_OF_BATTLER: Record<number, "player" | "partner"> = { 0: "player", 2: 
 /** Messages after which an HP drop is no longer the last foe move's (end-of-turn and status damage, battle_message.c). */
 const RESIDUAL_DAMAGE = /(hurt by|buffeted by|pelted by|sapped by|hurt itself|is hurt|afflicted by|locked in a nightmare|restored|regained)/;
 const isWin = (m: string) => /\bdefeated\b/.test(m);
+/** A wild battle's opening line (sText_WildPkmnAppeared and its variants, src/battle_message.c). */
+const WILD_APPEARED = /^Wild .+ appeared/;
 const isLoss = (m: string) => m.includes("whited out") || m.includes("out of usable");
 
 /** The partner moves partnerGuards lists. */
@@ -1639,7 +1641,8 @@ export function summarizeBattle(log: readonly string[], index = 0): BattleSummar
   const playerFaints = fainted.length - opponentFaints - partnerFaints;
   return {
     index,
-    outcome: log.some(isLoss) ? "loss" : log.some(isWin) ? "win" : "unknown",
+    // A wild battle prints no win line: its one foe fainting (and no whiteout) is the win.
+    outcome: log.some(isLoss) ? "loss" : log.some(isWin) || (log.some((m) => WILD_APPEARED.test(m)) && log.some((m) => /^Wild .+ fainted/.test(m))) ? "win" : "unknown",
     turns: log.filter((m) => m.includes("What will")).length,
     playerFaints,
     opponentFaints,
@@ -1750,13 +1753,16 @@ export function summarizePartner(
 
 /**
  * Splits battleLog into battles: a new one starts at the first "What will" prompt (or a partner battle's
- * PARTNER_PARTY_MARK, written just before it) after a win or loss message.
+ * PARTNER_PARTY_MARK, written just before it) after a win or loss message, or at a "Wild X appeared!" line
+ * once the current battle has had a turn (wild battles print no win line, so back-to-back ones would merge).
  */
 export function summarizeBattles(log: readonly string[]): BattleSummary[] {
   const battles: string[][] = [[]];
   for (const m of log) {
     const cur = battles.at(-1)!;
-    if ((m.includes("What will") || m.startsWith(PARTNER_PARTY_MARK)) && cur.some((x) => isWin(x) || isLoss(x))) battles.push([m]);
+    const won = (m.includes("What will") || m.startsWith(PARTNER_PARTY_MARK)) && cur.some((x) => isWin(x) || isLoss(x));
+    const nextWild = WILD_APPEARED.test(m) && cur.some((x) => x.includes("What will"));
+    if (won || nextWild) battles.push([m]);
     else cur.push(m);
   }
   return battles.filter((b) => b.length).map((b, i) => summarizeBattle(b, i));
@@ -1878,8 +1884,23 @@ async function warp(s: EmulatorSession, map: string, x: number, y: number): Prom
   } catch (err) {
     fail(`warp ${map}: ${(err as Error).message}`);
   }
-  await s.run(60); // the map fades in, like bootScenario
-  for (let f = 0; f < 300 && !(await s.scriptIdle()); f += 10) await s.run(10);
+  // The map fades in, like bootScenario, then any load script (e.g. an ON_FRAME omen) runs to idle. Frame by
+  // frame, so a sound or cry that starts here counts for the next expectSound/expectCry (markStarts).
+  let se = await sampleSePlayers(s);
+  let cry = await sampleCryPlayers(s);
+  let seBase = s.seSamples ?? se;
+  let cryBase = s.crySamples ?? cry;
+  for (let f = 0; f < 360 && (f < 60 || !(await s.scriptIdle())); f++) {
+    await s.run(1);
+    const seNow = await sampleSePlayers(s);
+    const cryNow = await sampleCryPlayers(s);
+    seBase = markStarts(seBase, se, seNow, (p) => p.header, { header: 0, status: 0 });
+    cryBase = markStarts(cryBase, cry, cryNow, (p) => p.tone, { tone: 0, status: 0 });
+    se = seNow;
+    cry = cryNow;
+  }
+  s.seSamples = seBase;
+  s.crySamples = cryBase;
   const st = await s.readState();
   if (st.map !== map || st.x !== x || st.y !== y) fail(`warp: player is on ${st.map} ${st.x},${st.y}, expected ${map} ${x},${y}`);
 }

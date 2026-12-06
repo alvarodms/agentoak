@@ -4,32 +4,17 @@ Current state of the script-trap lints: C411's IMMEDIATE pass and check_intent, 
 
 ## check_coord_triggers additions (C411)
 - **BLOCKING set** (C411 additions): waitdooranim, waitfieldeffect, fadescreenswapbuffers, fadescreenspeed, waitmoncry.
-- **Macros.** A line naming a macro from asm/macros/event_macros.inc is judged by the macro's body (`parseMacros`):
-    - a body with a blocking command is a hit, printed as `lock in macro M`;
-    - a body whose last command is end/return stops the walk.
-    - C411 needed this for MeteorFalls_B1F_2R: `EventMacro_StaticDenTryRemove` ends in `return`. Without it, the walk fell through into the next label's `lock`.
+- **Macros.** A line naming a macro from asm/macros/event_macros.inc is judged by the macro's body (`parseMacros`): a body with a blocking command is a hit, printed as `lock in macro M`; a body whose last command is end/return stops the walk; C411 needed this for MeteorFalls_B1F_2R: `EventMacro_StaticDenTryRemove` ends in `return`. Without it, the walk fell through into the next label's `lock`.
 
 ## IMMEDIATE pass
 - **IMMEDIATE pass** (C411, same file, same walker): checks the map-header scripts that run through RunScriptImmediately with no frame passing.
   - **What runs immediately** (src/script.c): MapHeaderRunScriptType for ON_LOAD, ON_TRANSITION, ON_RESUME, ON_RETURN_TO_FIELD and ON_DIVE_WARP, plus TryRunOnWarpIntoMapScript, which runs each `map_script_2` row of the ON_WARP_INTO_MAP_TABLE. ON_FRAME_TABLE is the only global-context type (ScriptContext_SetupScript), so it is skipped.
   - **Roots** come from each map's `*_MapScripts::` table (`immediateRoots`). The error format is `IMMEDIATE <Map> <TYPE> <root> -> <cmd> (file:line)`, where TYPE ON_WARP_INTO marks a table row.
-  - **IMMEDIATE_ALLOWLIST** is keyed `"<Map> <TYPE> <root>"`, and a stale entry fails. It holds 10 vanilla roots, all safe in practice because of how each command's handler returns:
-    - 5 frontier/tent battle-room ON_WARP_INTO rows and TrainerHill_Entrance ON_RESUME use `applymovement`. ScrCmd_applymovement returns FALSE without waiting.
-    - PyramidFloor/Top ON_RESUME use `warpsilent`. It returns TRUE after DoDiveWarp, and the immediate loop just goes on.
-    - ContestHall ON_TRANSITION uses `waitstate` (wireless contests only). ScrCmd_waitstate stops the GLOBAL context and returns TRUE.
-    - PetalburgCity_Gym ON_LOAD reaches `waitstate` statically, but it is unreachable: VAR_0x8005 is 1 on that path.
+  - **IMMEDIATE_ALLOWLIST** is keyed `"<Map> <TYPE> <root>"`, and a stale entry fails. It holds 10 vanilla roots, all safe in practice because of how each command's handler returns: 5 frontier/tent battle-room ON_WARP_INTO rows and TrainerHill_Entrance ON_RESUME use `applymovement`. ScrCmd_applymovement returns FALSE without waiting; PyramidFloor/Top ON_RESUME use `warpsilent`. It returns TRUE after DoDiveWarp, and the immediate loop just goes on; ContestHall ON_TRANSITION uses `waitstate` (wireless contests only). ScrCmd_waitstate stops the GLOBAL context and returns TRUE; PetalburgCity_Gym ON_LOAD reaches `waitstate` statically, but it is unreachable: VAR_0x8005 is 1 on that path.
   - **Hack hits: 0.** No hack-added immediate script waits.
   - **Gotcha:** `delay` in the immediate context doesn't hang. RunPauseTimer counts down once per loop pass, so it is silently a no-op. The intended wait never happens, and that is still a bug.
   - **Output** (C411): `check_coord_triggers: OK (12 var-0 triggers scanned, 445 immediate map-script roots scanned (10 allowlisted), 0 blocking)`. Fewer than MIN_IMMEDIATE_ROOTS (100) roots fails as a parser failure.
-  - **Selftest** 16/16: the 8 C408 cases, plus 8 IMMEDIATE cases:
-    - ON_TRANSITION → call → msgbox (exactly one error);
-    - ON_LOAD with metatiles only (PASS);
-    - ON_FRAME_TABLE wait (PASS, skipped);
-    - ON_WARP_INTO row → delay;
-    - macro ending in return (PASS);
-    - macro with lock;
-    - allowlisted (PASS);
-    - stale allowlist.
+  - **Selftest** 16/16: the 8 C408 cases, plus 8 IMMEDIATE cases: ON_TRANSITION → call → msgbox (exactly one error); ON_LOAD with metatiles only (PASS); ON_FRAME_TABLE wait (PASS, skipped); ON_WARP_INTO row → delay; macro ending in return (PASS); macro with lock; allowlisted (PASS); stale allowlist.
   - **Planted** C411: `delay 1` in SootopolisCity_Gym_1F_OnTransition gave `IMMEDIATE SootopolisCity_Gym_1F ON_TRANSITION SootopolisCity_Gym_1F_OnTransition -> delay (data/maps/SootopolisCity_Gym_1F/scripts.inc:10)` and `make: *** [Makefile:312: check_coord_triggers] Error 1`. After the revert it printed the OK line.
 
 ## ON_FRAME pass (C419)
@@ -48,17 +33,7 @@ Current state of the script-trap lints: C411's IMMEDIATE pass and check_intent, 
     - BattlePyramidLobby `CHALLENGE_STATUS_WON` WonChallenge (PickItemsToKeep) and TrainerHill_Entrance `VAR_TEMP_5 1` EntryTrigger (AskChallengeTrainers) are unreachable: their `end` follows a switch that cases all 3 multichoice options (MULTI_FRONTIER_ITEM_CHOOSE / MULTI_YESNOINFO in src/data/script_menu.h) and MULTI_B_PRESSED.
 - **Sweep C419**: the first real run had 25 hits, and a run on vanilla pret/pokeemerald gave the same 25 with the same end labels. Hack hits: Route118 only, fixed before the run. 12 were resolved by walker precision and 13 are allowlisted.
 - **Output** (C419): `check_coord_triggers: OK (12 var-0 triggers scanned, 445 immediate map-script roots scanned (10 allowlisted), 351 on-frame rows scanned (13 allowlisted), 0 blocking)`.
-- **Selftest** 26/26: the 16 C408/C411 cases (the ON_FRAME "skipped" case now points at I_EventScript_FrameTalk, which advances), plus 10 ON_FRAME cases:
-    - flag-only script (exactly one error);
-    - goto_if_set early-out to a bare end (#226 shape);
-    - setvar on both paths (PASS);
-    - setvar inside a called subroutine (PASS);
-    - setvar back to the row value (error);
-    - YES/NO ladder (PASS);
-    - YES-only branch (error);
-    - warp (PASS);
-    - allowlisted (PASS);
-    - stale allowlist.
+- **Selftest** 26/26: the 16 C408/C411 cases (the ON_FRAME "skipped" case now points at I_EventScript_FrameTalk, which advances), plus 10 ON_FRAME cases: flag-only script (exactly one error); goto_if_set early-out to a bare end (#226 shape); setvar on both paths (PASS); setvar inside a called subroutine (PASS); setvar back to the row value (error); YES/NO ladder (PASS); YES-only branch (error); warp (PASS); allowlisted (PASS); stale allowlist.
 - **Planted** C419: deleting `setvar VAR_ROUTE118_STATE, 2` under Route118_EventScript_BirchCallEnd gave `ONFRAME Route118 VAR_ROUTE118_STATE==1 Route118_EventScript_BirchSecondWaveCall -> end without advancing VAR_ROUTE118_STATE (data/maps/Route118/scripts.inc:38) via Route118_EventScript_BirchCallEnd` and `make: *** [Makefile:316: check_coord_triggers] Error 1`. After the revert it printed the OK line above.
 - **Same core for tech-debt 408b**: var-gated VAR_TEMP_* coord triggers that end without a setvar can reuse `walkOnFrame` (the C411 prototype found 58/150 such paths).
 
