@@ -96,6 +96,8 @@ Route131_EventScript_ShimmerSpotTrigger::
 	@ Quest 3: Mossdeep Signal shimmer
 	goto_if_set FLAG_QUEST_MOSSDEEP_INVESTIGATED, Route131_EventScript_ShimmerSpotDone
 	goto_if_set FLAG_QUEST_MOSSDEEP_STARTED, Route131_EventScript_ShimmerSequence
+	@ C421: VAR_TEMP_1 stops the coord trigger re-firing on every step onto its tile; map load re-arms it.
+	setvar VAR_TEMP_1, 1
 	release
 	end
 

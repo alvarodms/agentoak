@@ -665,6 +665,8 @@ MtPyre_Summit_EventScript_GhostMigration::
 	end
 
 MtPyre_Summit_EventScript_GhostMigration_End::
+	@ C421: VAR_TEMP_1 stops the coord trigger re-firing on every step onto its tile; map load re-arms it.
+	setvar VAR_TEMP_1, 1
 	end
 
 MtPyre_Summit_EventScript_PyreKeeper::

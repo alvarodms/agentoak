@@ -26,6 +26,8 @@
     { "expectFlag": { "FLAG_ROUTE119_MIGRATION_EVENT": true } },
     { "expectFieldWeather": "WEATHER_RAIN" },
     { "wait": 60 },
-    { "screenshot": "st-hartley-eases-to-rain" }
+    { "screenshot": "st-hartley-eases-to-rain" },
+    { "comment": "C421: the scene released the player: one more step lands (check_playtest R7)" },
+    { "expectControl": "down" }
   ]
 }

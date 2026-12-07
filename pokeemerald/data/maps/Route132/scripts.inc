@@ -49,6 +49,8 @@ Route132_EventScript_DiveSpotTrigger::
 	lock
 	goto_if_set FLAG_QUEST_ELDER_INVESTIGATED, Route132_EventScript_DiveSpotDone
 	goto_if_set FLAG_QUEST_ELDER_STARTED, Route132_EventScript_DiveSequence
+	@ C421: VAR_TEMP_1 stops the coord trigger re-firing on every step onto its tile; map load re-arms it.
+	setvar VAR_TEMP_1, 1
 	release
 	end
 

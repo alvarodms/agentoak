@@ -8,9 +8,6 @@ Build failures and errors encountered, their causes, and how they were (or could
 **Cause**: pokeemerald `.string` only supports `\n`, `\l`, `\p`, `$`. Any other `\X` is fatal.
 **Resolution**: Before `make`, run: `grep -nP '\\\\[^nlp$"\\]' <modified .inc files>` to catch invalid escapes. Em-dashes NOT in charmap — use `--`.
 
-## Raw press/wait Screenshots Lag One Box (C361)
-first-ink-cue-screens first used `wait 120` per box; field text prints at ~3 frames a letter, so a 2-line box was still printing and each `press A` only finished the current box: every screenshot showed the box before the one it was named for. Fix: `wait 240` per box (README tip says "a few hundred frames"); read the PNGs before trusting a screenshot test, since a lagging one still passes. Also: bootScenario's 60 settle frames already cover an ON_FRAME emote, so screenshot a boot cue with `wait 1`.
-
 ## Boot Test Says a Visible NPC Is Absent (C367)
 `expectObject` reported Mauville's Wally "not on the map (hidden by its flag?)" though no flag hid him: the start tile 18,17 was 10 tiles from him, and objects outside the camera window (~x±7, y-4..y+5) are never spawned. Before blaming a hide flag, check the distance. Fix: keep the boot tile for the "no scene fired" checks, then `warp` next to the NPC (12,10 for Wally at 8,6) and assert there.
 
@@ -36,6 +33,10 @@ first-ink-cue-screens first used `wait 120` per box; field text prints at ~3 fra
 **Resolution**: every path of an ON_FRAME script, early-outs included, must `setvar` its row's var to a value no row matches (Route118: 2 on both paths, and nothing reads 2). That also frees saves already stuck. `make check_coord_triggers` ONFRAME pass enforces it on all 351 rows (codebase-facts/script-trap-lints.md).
 **How to apply (C419 reflection)**: a scene playtest is not done until it takes one step after the last box: the old Route 118 coverage stopped at the text and never saw the freeze. Fourth hang of this family (C408 var-0, C411 immediate, C419 ON_FRAME); the step-trigger variant (tech-debt 408b) is the open one.
 
+## Non-playtest JSON in playtests/ rolls back the harness (C421, again after C377) — CRITICAL
+**Symptom**: C421 put the scene-release manifest (a JSON array) in pokeemerald/playtests/; the runner gate `npx vitest run` parses every playtests/*.json as a playtest, failed, and discarded ALL src/emulator edits, so 19 playtests using the new `expectControl` step became invalid (suite 210/230).
+**Rule**: playtests/ holds playtests only (data goes in scripts/data/). Before finishing a harness change run `npx vitest run` and `npx tsc --noEmit` from the repo root AFTER the last playtests/ edit, not only after the code edit.
+
 ## Archived (C390)
 - Budget: absolute `/__w/agentoak/agentoak/` paths, no `cd`; start edits by action ~15-25; cap planning research ~60 actions (C110-308).
 - Read before Edit; paths start `/__w/agentoak/agentoak/`, never `/w/` (C256-307).
@@ -46,7 +47,7 @@ first-ink-cue-screens first used `wait 120` per box; field text prints at ~3 fra
 - After any species re-fetch, preview each touched _hoenn sprite against its sprite-iterations description (C312).
 - Never give a removeobject target a permanent flag: FLAG_TEMP object flag + permanent caught flag (C315).
 - Gift scripts: grep givemon/showmonpic SPECIES_ when text describes a custom form (C319).
-- Harness steps can be rolled back by the runner gate: keep them tiny, plan a fallback (C377).
+- Raw press/wait screenshots lag one box: wait for the text, not fixed frames (C361).
 Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 
 ## Anticipated Pitfalls

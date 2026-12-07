@@ -1,0 +1,57 @@
+{
+  "name": "mt-pyre-ghost-migration-guard-disarms",
+  "checks": "C421 re-fire pass: with the ghost migration already seen, stepping on the GhostMigration trigger (23,27) takes the early-out, which now sets VAR_TEMP_1 = 1 so the trigger stops re-running on every step; no text, and the player keeps walking",
+  "scenario": {
+    "map": "MAP_MT_PYRE_SUMMIT",
+    "x": 23,
+    "y": 29,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_MT_PYRE_GHOST_EVENT"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 0
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "x": 23,
+        "y": 27
+      }
+    },
+    {
+      "wait": 30
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectScreen": "CB2_Overworld"
+    },
+    {
+      "comment": "C421: the guard released the player and disarmed the trigger: the next step lands (check_playtest R7)"
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}

@@ -99,6 +99,12 @@
         "x": 38,
         "y": 15
       }
+    },
+    {
+      "comment": "C421: the scene released the player: one more step lands (check_playtest R7)"
+    },
+    {
+      "expectControl": "down"
     }
   ]
 }

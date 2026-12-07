@@ -43,11 +43,26 @@
 // whose var only C code or a special changes. A hack-added row is fixed, never allowlisted.
 // Fewer than MIN_ONFRAME_ROWS rows = parser failure.
 //
-// Usage: node scripts/check_coord_triggers.cjs [--selftest]
+// Fourth pass (C421, tech-debt 408b): var-gated coord triggers. TryStartCoordEventScript
+// (src/field_control_avatar.c) runs a trigger on every step onto its tile while VAR == VALUE,
+// so a path that ends with VAR unchanged re-runs the script on the next step (a lock; release
+// guard re-locks the player each time; Route126 DiveSpotTrigger). Same DFS as the ON_FRAME
+// pass, plus: `applymovement` / `applywaitmovement` of OBJ_EVENT_ID_PLAYER / LOCALID_PLAYER counts
+// as advancing (the player was moved; a later setvar back to VALUE still clears it). Fails as
+// `REFIRE <Map> <x>,<y> <VAR>==<VALUE> <SCRIPT> -> end without advancing <VAR> or moving the
+// player (file:line) via <label>`. REFIRE_ALLOWLIST ("<Map> <x>,<y> <VAR> <VALUE> <SCRIPT>")
+// holds vanilla hits only (same key and end label in pret/pokeemerald); REFIRE_KNOWN_ISSUES
+// holds hack triggers that need more than a setvar ({why, target}: a warning until the target
+// cycle, then an error; scripts/lib/current_cycle.cjs). Fewer than MIN_COORD_ROWS = parser
+// failure. `"var": "TRIGGER_RUN_IMMEDIATELY"` is var 0 (first pass), not var-gated.
+// sceneKeys() exports every coord-trigger + ON_FRAME key for check_playtest R7.
+//
+// Usage: node scripts/check_coord_triggers.cjs [--selftest | --hits]   (--hits: re-fire hits as JSON, for a vanilla diff)
 //        (run by `make check_coord_triggers`, part of `make check_all`)
 
 const fs = require('fs');
 const path = require('path');
+const { currentCycle, expired } = require('./lib/current_cycle.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const MAPS_DIR = path.join(ROOT, 'data/maps');
@@ -60,6 +75,10 @@ const BLOCKING = new Set(['lock', 'lockall', 'msgbox', 'message', 'waitmessage',
 const BLOCKING_PREFIX = ['multichoice', 'trainerbattle', 'warp'];
 // Lines after which execution does not fall through to the next line.
 const TERMINAL = new Set(['end', 'return', 'goto', 'step_end', 'releaseall_end']);
+
+// `"var": "0"` or its name TRIGGER_RUN_IMMEDIATELY (include/constants/vars.h; vanilla writes the
+// name in 36 map.json rows, which the var-0 pass skipped until C421).
+const isVar0 = (ev) => ['0', 'TRIGGER_RUN_IMMEDIATELY'].includes(String(ev.var));
 
 // "Map x,y" -> reason. Inspect each before adding; every entry must still match a var-0 trigger.
 const ALLOWLIST = {};
@@ -119,6 +138,91 @@ const ONFRAME_ALLOWLIST = {
   'TrainerHill_Entrance VAR_TEMP_5 1 TrainerHill_Entrance_EventScript_EntryTrigger': `${MENU3} (AskChallengeTrainers, MULTI_YESNOINFO)`,
 };
 
+// Re-fire pass (C421). Fewer var-gated coord triggers than this means the map.json scan broke.
+const MIN_COORD_ROWS = 239; // C421: floor(0.8 x 299)
+// `applymovement <one of these>, ...` moves the player off a coord trigger's tile.
+const PLAYER_IDS = new Set(['OBJ_EVENT_ID_PLAYER', 'LOCALID_PLAYER']);
+// "<Map> <x>,<y> <VAR> <VALUE> <SCRIPT>" -> reason. Vanilla only (pret/pokeemerald gives the same
+// hit with the same end label); a hack-added trigger is fixed or goes in REFIRE_KNOWN_ISSUES.
+const CABLE = 'vanilla: cable-club seat spot; special ColosseumPlayerSpotTriggered / PlayerEnteredTradeSeat / RecordMixingPlayerSpotTriggered + waitstate hand the player to the link code';
+const PIKE = 'vanilla: Battle Pike room exit; every room-type/final-room branch warps, the bare end after them is unreachable';
+const SWITCH = 'vanilla: gym floor switch re-fires by design (each step onto it toggles the barriers)';
+const SPIN = 'vanilla: gym floor spin switch re-fires by design';
+const CYCLING = 'vanilla: the end after the 0-10 score switch is unreachable (every case reaches EndChallenge)';
+const STARTER = 'vanilla: the end after the VAR_STARTER_MON 0/1/2 switch is unreachable';
+const BUTTON = 'vanilla: Trick House button re-fires by design (each press toggles the doors)';
+const PUSH = 'vanilla: one of the four call_if_eq VAR_0x8004 callees always pushes the player back (applymovement LOCALID_PLAYER); the walker cannot tell';
+const REFIRE_ALLOWLIST = {
+  'BattleColosseum_2P 3,5 VAR_TEMP_0 0 EventScript_BattleColosseum_2P_PlayerSpot0': CABLE,
+  'BattleColosseum_2P 10,5 VAR_TEMP_0 0 EventScript_BattleColosseum_2P_PlayerSpot1': CABLE,
+  'BattleColosseum_4P 3,4 VAR_TEMP_0 0 EventScript_BattleColosseum_4P_PlayerSpot0': CABLE,
+  'BattleColosseum_4P 3,6 VAR_TEMP_0 0 EventScript_BattleColosseum_4P_PlayerSpot2': CABLE,
+  'BattleColosseum_4P 10,4 VAR_TEMP_0 0 EventScript_BattleColosseum_4P_PlayerSpot1': CABLE,
+  'BattleColosseum_4P 10,6 VAR_TEMP_0 0 EventScript_BattleColosseum_4P_PlayerSpot3': CABLE,
+  'BattleFrontier_BattlePikeRoomNormal 4,3 VAR_TEMP_1 0 BattleFrontier_BattlePikeRoomNormal_EventScript_Exit': PIKE,
+  'BattleFrontier_BattlePikeRoomWildMons 4,3 VAR_TEMP_1 0 BattleFrontier_BattlePikeRoomWildMons_EventScript_Exit': PIKE,
+  'BattleFrontier_BattlePikeThreePathRoom 2,3 VAR_TEMP_1 0 BattleFrontier_BattlePikeThreePathRoom_EventScript_LeftRoomWarp': PIKE,
+  'BattleFrontier_BattlePikeThreePathRoom 6,3 VAR_TEMP_1 0 BattleFrontier_BattlePikeThreePathRoom_EventScript_CenterRoomWarp': PIKE,
+  'BattleFrontier_BattlePikeThreePathRoom 10,3 VAR_TEMP_1 0 BattleFrontier_BattlePikeThreePathRoom_EventScript_RightRoomWarp': PIKE,
+  'MauvilleCity_Gym 4,12 VAR_TEMP_0 0 MauvilleCity_Gym_EventScript_Switch2': SWITCH,
+  'MauvilleCity_Gym 3,9 VAR_TEMP_0 0 MauvilleCity_Gym_EventScript_Switch3': SWITCH,
+  'MauvilleCity_Gym 0,15 VAR_TEMP_0 0 MauvilleCity_Gym_EventScript_Switch1': SWITCH,
+  'MauvilleCity_Gym 8,9 VAR_TEMP_0 0 MauvilleCity_Gym_EventScript_Switch4': SWITCH,
+  'MossdeepCity_Gym 2,21 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_YellowFloorSwitch': SPIN,
+  'MossdeepCity_Gym 8,10 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_BlueFloorSwitch': SPIN,
+  'MossdeepCity_Gym 6,7 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_BlueFloorSwitch': SPIN,
+  'MossdeepCity_Gym 15,34 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_GreenFloorSwitch': SPIN,
+  'MossdeepCity_Gym 23,24 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_PurpleFloorSwitch': SPIN,
+  'MossdeepCity_Gym 23,21 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_PurpleFloorSwitch': SPIN,
+  'MossdeepCity_Gym 8,6 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_RedFloorSwitch': SPIN,
+  'MossdeepCity_Gym 3,30 VAR_TEMP_1 0 MossdeepCity_Gym_EventScript_YellowFloorSwitch': SPIN,
+  'RecordCorner 6,4 VAR_TEMP_0 0 EventScript_RecordCenter_Spot0': CABLE,
+  'RecordCorner 6,6 VAR_TEMP_0 0 EventScript_RecordCenter_Spot2': CABLE,
+  'RecordCorner 13,4 VAR_TEMP_0 0 EventScript_RecordCenter_Spot1': CABLE,
+  'RecordCorner 13,6 VAR_TEMP_0 0 EventScript_RecordCenter_Spot3': CABLE,
+  'Route110 28,92 VAR_CYCLING_CHALLENGE_STATE 2 Route110_EventScript_CyclingChallengeEnd': CYCLING,
+  'Route110 29,92 VAR_CYCLING_CHALLENGE_STATE 2 Route110_EventScript_CyclingChallengeEnd': CYCLING,
+  'Route110 33,56 VAR_ROUTE110_STATE 0 Route110_EventScript_RivalTrigger1': STARTER,
+  'Route110 34,56 VAR_ROUTE110_STATE 0 Route110_EventScript_RivalTrigger2': STARTER,
+  'Route110 35,56 VAR_ROUTE110_STATE 0 Route110_EventScript_RivalTrigger3': STARTER,
+  'Route110_TrickHousePuzzle3 4,14 VAR_TEMP_1 0 Route110_TrickHousePuzzle3_EventScript_Button1': BUTTON,
+  'Route110_TrickHousePuzzle3 3,11 VAR_TEMP_2 0 Route110_TrickHousePuzzle3_EventScript_Button2': BUTTON,
+  'Route110_TrickHousePuzzle3 12,5 VAR_TEMP_3 0 Route110_TrickHousePuzzle3_EventScript_Button3': BUTTON,
+  'Route110_TrickHousePuzzle3 8,2 VAR_TEMP_4 0 Route110_TrickHousePuzzle3_EventScript_Button4': BUTTON,
+  'Route110_TrickHousePuzzle7 8,19 VAR_TEMP_1 0 Route110_TrickHousePuzzle7_EventScript_YellowButton': BUTTON,
+  'Route110_TrickHousePuzzle7 0,14 VAR_TEMP_1 0 Route110_TrickHousePuzzle7_EventScript_BlueButton': BUTTON,
+  'Route110_TrickHousePuzzle7 6,6 VAR_TEMP_1 0 Route110_TrickHousePuzzle7_EventScript_GreenButton': BUTTON,
+  'Route110_TrickHousePuzzle7 9,7 VAR_TEMP_1 0 Route110_TrickHousePuzzle7_EventScript_PurpleButton': BUTTON,
+  'Route111 11,61 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerDown': PUSH,
+  'Route111 12,61 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerDown': PUSH,
+  'Route111 13,61 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerDown': PUSH,
+  'Route111 12,44 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'Route111 13,43 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'Route111 14,42 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'Route111 16,40 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'Route111 14,61 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerDown': PUSH,
+  'Route111 17,39 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'Route111 18,38 VAR_TEMP_3 0 Route111_EventScript_ViciousSandstormTriggerLeft': PUSH,
+  'TradeCenter 4,5 VAR_TEMP_0 0 EventScript_TradeCenter_Chair0': CABLE,
+  'TradeCenter 7,5 VAR_TEMP_0 0 EventScript_TradeCenter_Chair1': CABLE,
+};
+// Same key -> {why, target: 'C<n>'}: a hack trigger whose gate var is persistent, so a setvar on
+// the no-op path would disable it for good. Warning only; fails once target <= the current cycle.
+const REFIRE_KNOWN_ISSUES = {
+  'MeteorFalls_1F_1R 9,16 VAR_METEOR_FALLS_STATE 1 MeteorFalls_1F_1R_EventScript_ColonySighting': { why: 'persistent VAR_METEOR_FALLS_STATE: the one-shot early-out (goto_if_set FLAG_METEOR_FALLS_COLONY_EVENT / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_METEOR_FALLS_STATE where FLAG_METEOR_FALLS_COLONY_EVENT is set, then delete this row', target: 'C422' },
+  'MeteorFalls_1F_1R 10,16 VAR_METEOR_FALLS_STATE 1 MeteorFalls_1F_1R_EventScript_ColonySighting': { why: 'same as 9,16', target: 'C422' },
+  'PetalburgWoods 15,28 VAR_PETALBURG_WOODS_STATE 0 PetalburgWoods_EventScript_MigrationSighting': { why: 'persistent VAR_PETALBURG_WOODS_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_PETALBURG_WOODS / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_PETALBURG_WOODS_STATE where FLAG_MIGRATION_PETALBURG_WOODS is set, then delete this row', target: 'C422' },
+  'PetalburgWoods 16,28 VAR_PETALBURG_WOODS_STATE 0 PetalburgWoods_EventScript_MigrationSighting': { why: 'same as 15,28', target: 'C422' },
+  'Route101 10,12 VAR_ROUTE101_STATE 3 Route101_EventScript_MigrationGlimpse': { why: 'persistent VAR_ROUTE101_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE101 / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_ROUTE101_STATE where FLAG_MIGRATION_GLIMPSE_ROUTE101 is set, then delete this row (its early-out runs lock; release on every step: a gate var of its own is the likely fix)', target: 'C422' },
+  'Route101 11,12 VAR_ROUTE101_STATE 3 Route101_EventScript_MigrationGlimpse': { why: 'same as 10,12', target: 'C422' },
+  'Route104 22,62 VAR_ROUTE104_STATE 0 Route104_EventScript_MigrationGlimpse': { why: 'persistent VAR_ROUTE104_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE104 / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_ROUTE104_STATE where FLAG_MIGRATION_GLIMPSE_ROUTE104 is set, then delete this row (lock; release on every step; vanilla Route104 scenes also read this var)', target: 'C422' },
+  'Route104 23,62 VAR_ROUTE104_STATE 0 Route104_EventScript_MigrationGlimpse': { why: 'same as 22,62', target: 'C422' },
+  'Route119 27,26 VAR_WEATHER_INSTITUTE_STATE 2 Route119_EventScript_MigrationSighting': { why: 'persistent VAR_WEATHER_INSTITUTE_STATE: the one-shot early-out (goto_if_set FLAG_ROUTE119_MIGRATION_EVENT / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_WEATHER_INSTITUTE_STATE where FLAG_ROUTE119_MIGRATION_EVENT is set, then delete this row (vanilla Weather Institute var: give the storm tail a gate var of its own)', target: 'C422' },
+  'Route119 28,26 VAR_WEATHER_INSTITUTE_STATE 2 Route119_EventScript_MigrationSighting': { why: 'same as 27,26', target: 'C422' },
+  'Route126 10,38 VAR_TEMP_1 0 Route126_EventScript_DiveSpotTrigger': { why: 'VAR_TEMP_1, but FLAG_QUEST_FOG_STARTED is set on this map (the warm swimmer, Route126/scripts.inc), so a setvar on the no-quest path would mute the dive spot for the rest of the visit; fix = that setvar plus `setvar VAR_TEMP_1, 0` where the swimmer sets the flag (lock; release per step today)', target: 'C422' },
+  'SkyPillar_Top 14,9 VAR_TEMP_1 0 SkyPillar_Top_EventScript_CosmicArrival': { why: 'VAR_TEMP_1, but FLAG_DEFEATED_RAYQUAZA is set on this map (the Rayquaza battle, no warp after it), so a setvar on the guard path would hold Deoxys back until the next visit; fix = that setvar plus `setvar VAR_TEMP_1, 0` after each setflag FLAG_DEFEATED_RAYQUAZA (silent guard, no lock, today)', target: 'C422' },
+};
+
 const isBlocking = (cmd) => BLOCKING.has(cmd) || BLOCKING_PREFIX.some((p) => cmd.startsWith(p));
 
 // text -> { labels: Map(label -> line index), lines: [{cmd, args, raw}] }
@@ -175,7 +279,7 @@ function targets(l) {
 
 // inputs: { maps: [{name, json, scripts: text}], common: [{file, text}] }
 // -> { errors: [string], scanned: number }
-function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLIST, onFrameAllow = ONFRAME_ALLOWLIST) {
+function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLIST, onFrameAllow = ONFRAME_ALLOWLIST, refireAllow = REFIRE_ALLOWLIST, refireKnown = REFIRE_KNOWN_ISSUES, cycle = null) {
   const files = [];
   const index = new Map(); // label -> {file index, line index}; map files first, then common
   const addFile = (file, text) => {
@@ -242,7 +346,7 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
   let scanned = 0;
   for (const m of inputs.maps) {
     for (const ev of m.json.coord_events || []) {
-      if (ev.type !== 'trigger' || String(ev.var) !== '0') continue;
+      if (ev.type !== 'trigger' || !isVar0(ev)) continue;
       scanned++;
       const key = `${m.name} ${ev.x},${ev.y}`;
       const hit = walk(ev.script, m.name);
@@ -284,7 +388,9 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
   const NUM = /^(0x[\da-f]+|\d+)$/i;
   // null when every path from row.script advances row.var (or warps away), else the first
   // bad path as "<what> without advancing VAR (file:line) via <label>" or an unresolved label.
-  const walkOnFrame = (row, mapName) => {
+  // coord (C421 re-fire pass): `applymovement` of the player also counts as advancing (the
+  // player has left the trigger tile), and the message says "... or moving the player".
+  const walkOnFrame = (row, mapName, coord = false) => {
     const start = resolve(row.script, mapName);
     if (!start) return `unresolved label ${row.script}`;
     const same = (n) => (NUM.test(n) && NUM.test(row.value) ? Number(n) === Number(row.value) : n === row.value);
@@ -294,7 +400,7 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
       let { fi, li, adv, stack, label, excl, sw } = todo.pop();
       for (;;) {
         const f = files[fi];
-        const stop = (what, line) => (adv ? null : `${what} without advancing ${row.var} (${f.file}:${line}) via ${label}`);
+        const stop = (what, line) => (adv ? null : `${what} without advancing ${row.var}${coord ? ' or moving the player' : ''} (${f.file}:${line}) via ${label}`);
         if (li >= f.lines.length) {
           const bad = stop('end of file', f.lines.length);
           if (bad) return bad;
@@ -331,7 +437,8 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
           sw = '';
           continue;
         }
-        if (l.args[0] === row.var) {
+        if (coord && (cmd === 'applymovement' || cmd === 'applywaitmovement') && PLAYER_IDS.has(l.args[0])) adv = true;
+        else if (l.args[0] === row.var) {
           if (cmd === 'setvar') adv = !same(l.args[1] || '');
           else if (['addvar', 'subvar', 'copyvar', 'specialvar'].includes(cmd)) adv = true;
         }
@@ -388,6 +495,10 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
     return null;
   };
   let frameRows = 0;
+  // Every coord-trigger key (coordKey, var-0 included) and ON_FRAME key: the scene list that
+  // check_playtest R7 compares with playtests/scene_releases.json (C421).
+  const sceneKeys = [];
+  for (const m of inputs.maps) for (const ev of m.json.coord_events || []) if (ev.type === 'trigger') sceneKeys.push(coordKey(m.name, ev));
   const usedFrame = new Set();
   for (const m of inputs.maps) {
     const own = mapFile.get(m.name);
@@ -395,6 +506,7 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
     for (const row of onFrameRows(files[own], (l) => resolve(l, m.name), files)) {
       frameRows++;
       const key = `${m.name} ${row.var} ${row.value} ${row.script}`;
+      sceneKeys.push(key);
       const hit = walkOnFrame(row, m.name);
       if (!hit) continue;
       if (onFrameAllow[key]) {
@@ -405,8 +517,46 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
     }
   }
   for (const key of Object.keys(onFrameAllow)) if (!usedFrame.has(key)) errors.push(`stale ONFRAME_ALLOWLIST entry ${key}: no on-frame row there that ends without advancing its var`);
-  return { errors, scanned, roots, allowlisted: usedImm.size, frameRows, frameAllowlisted: usedFrame.size };
+
+  // Fourth pass (C421, tech-debt 408b): a var-gated coord trigger re-fires on every step onto
+  // its tile while VAR == VALUE, so every path must advance VAR, move the player, or warp.
+  const warnings = [];
+  const hits = []; // every re-fire hit before allowlisting, {key, label} (vanilla baseline runs)
+  let coordRows = 0;
+  const usedRefire = new Set();
+  const usedKnown = new Set();
+  for (const m of inputs.maps) {
+    for (const ev of m.json.coord_events || []) {
+      if (ev.type !== 'trigger' || isVar0(ev)) continue;
+      coordRows++;
+      const row = { var: String(ev.var), value: String(ev.var_value), script: ev.script };
+      const key = coordKey(m.name, ev);
+      const hit = walkOnFrame(row, m.name, true);
+      if (!hit) continue;
+      hits.push({ key, label: (/ via (\w+)$/.exec(hit) || [])[1] || '' });
+      if (refireAllow[key]) {
+        usedRefire.add(key);
+        continue;
+      }
+      const line = `REFIRE ${m.name} ${ev.x},${ev.y} ${row.var}==${row.value} ${row.script} -> ${hit}`;
+      if (refireKnown[key]) {
+        usedKnown.add(key);
+        const { why, target } = refireKnown[key];
+        if (expired(target, cycle)) errors.push(`${line} [REFIRE_KNOWN_ISSUES target ${target} has passed (current C${cycle}): fix it or re-plan it]`);
+        else warnings.push(`${line} [known issue, target ${target}: ${why}]`);
+        continue;
+      }
+      errors.push(line);
+    }
+  }
+  for (const key of Object.keys(refireAllow)) if (!usedRefire.has(key)) errors.push(`stale REFIRE_ALLOWLIST entry ${key}: no var-gated coord trigger there that ends without advancing its var`);
+  for (const key of Object.keys(refireKnown)) if (!usedKnown.has(key)) errors.push(`stale REFIRE_KNOWN_ISSUES entry ${key}: no var-gated coord trigger there that ends without advancing its var`);
+  return { errors, warnings, hits, sceneKeys, scanned, roots, allowlisted: usedImm.size, frameRows, frameAllowlisted: usedFrame.size, coordRows, refireAllowlisted: usedRefire.size, refireKnown: usedKnown.size };
 }
+
+// "<Map> <x>,<y> <VAR> <VALUE> <SCRIPT>": the REFIRE_ALLOWLIST / scene-manifest key of a coord
+// trigger (var-0 triggers too, with VAR "0").
+const coordKey = (mapName, ev) => `${mapName} ${ev.x},${ev.y} ${ev.var} ${ev.var_value} ${ev.script}`;
 
 // Parsed scripts.inc -> [{var, value, script}]: every map_script_2 row of the table that its
 // *_MapScripts:: points MAP_SCRIPT_ON_FRAME_TABLE at (rows until `.2byte 0`).
@@ -609,13 +759,76 @@ function selftest() {
     '\tend',
   ].join('\n');
   const frame = (root) => ({ maps: [{ name: 'F', json: {}, scripts: frameScripts(root) }], common: [], macros: '' });
+  // Map R (C421): one var-gated coord trigger at 1,1, `VAR_R == 1 -> root`.
+  const refireScripts = [
+    'R_EventScript_FlagOnly::',
+    '\tsetflag FLAG_X',
+    '\tend',
+    '',
+    'R_EventScript_EarlyOut::',
+    '\tlock',
+    '\tgoto_if_set FLAG_X, R_EventScript_EarlyOutGo',
+    '\trelease',
+    '\tend',
+    '',
+    'R_EventScript_EarlyOutGo::',
+    '\tmsgbox R_Text_Hi, MSGBOX_DEFAULT',
+    '\tsetvar VAR_R, 2',
+    '\trelease',
+    '\tend',
+    '',
+    'R_EventScript_BothPaths::',
+    '\tgoto_if_set FLAG_X, R_EventScript_BothPathsEnd',
+    '\tsetflag FLAG_X',
+    '\tsetvar VAR_R, 2',
+    '\tend',
+    'R_EventScript_BothPathsEnd::',
+    '\tsetvar VAR_R, 2',
+    '\tend',
+    '',
+    'R_EventScript_ViaCall::',
+    '\tcall R_EventScript_Advance',
+    '\tend',
+    '',
+    'R_EventScript_Advance::',
+    '\tsetvar VAR_R, 2',
+    '\treturn',
+    '',
+    'R_EventScript_PushBack::',
+    '\tgoto_if_set FLAG_X, R_EventScript_BothPathsEnd',
+    '\tlockall',
+    '\tmsgbox R_Text_Hi, MSGBOX_DEFAULT',
+    '\tapplymovement OBJ_EVENT_ID_PLAYER, R_Movement_Back',
+    '\twaitmovement 0',
+    '\treleaseall',
+    '\tend',
+    '',
+    'R_EventScript_MoveThenSetBack::',
+    '\tapplymovement LOCALID_PLAYER, R_Movement_Back',
+    '\twaitmovement 0',
+    '\tsetvar VAR_R, 1',
+    '\tend',
+    '',
+    'R_EventScript_Warp::',
+    '\tgoto_if_set FLAG_X, R_EventScript_BothPathsEnd',
+    '\twarp MAP_X, 1, 1',
+    '\twaitstate',
+    '\tend',
+    '',
+    'R_Movement_Back:',
+    '\twalk_down',
+    '\tstep_end',
+  ].join('\n');
+  const refire = (root, v = 'VAR_R') => ({ maps: [{ name: 'R', json: { coord_events: [{ type: 'trigger', x: 1, y: 1, elevation: 3, var: v, var_value: '1', script: root }] }, scripts: refireScripts }], common: [], macros: '' });
+  const RKEY = (root) => `R 1,1 VAR_R 1 ${root}`;
   const cases = [
     { name: 'var-0 trigger that locks', inputs: map([trig(1, 'T_EventScript_Lock')]), pass: false, mention: 'T 1,1 T_EventScript_Lock -> lock (data/maps/T/scripts.inc:2)' },
     { name: 'var-0 trigger reaching msgbox through goto', inputs: map([trig(2, 'T_EventScript_ViaGoto')]), pass: false, mention: '-> msgbox' },
     { name: 'var-0 trigger falling through into a label that waits', inputs: map([trig(3, 'T_EventScript_FallThrough')]), pass: false, mention: '-> waitmovement' },
     { name: 'var-0 trigger with an unknown label', inputs: map([trig(4, 'T_EventScript_Missing')]), pass: false, mention: 'unresolved label T_EventScript_Missing' },
     { name: 'var-0 trigger that only sets a var and a flag', inputs: map([trig(5, 'T_EventScript_Quiet')]), pass: true },
-    { name: 'var-gated trigger that locks', inputs: map([trig(6, 'T_EventScript_Lock', 'VAR_TEMP_1')]), pass: true },
+    // (its re-fire, C421's pass, is allowlisted here: this case is about the var-0 pass)
+    { name: 'var-gated trigger that locks', inputs: map([trig(6, 'T_EventScript_Lock', 'VAR_TEMP_1')]), refireAllow: { 'T 6,1 VAR_TEMP_1 0 T_EventScript_Lock': 'selftest' }, pass: true },
     { name: 'allowlisted var-0 lock', inputs: map([trig(1, 'T_EventScript_Lock')]), allow: { 'T 1,1': 'selftest' }, pass: true },
     { name: 'stale allowlist entry', inputs: map([trig(5, 'T_EventScript_Quiet')]), allow: { 'T 5,1': 'selftest' }, pass: false, mention: 'stale ALLOWLIST entry T 5,1' },
     // Second pass (C411): map-header scripts run by RunScriptImmediately.
@@ -638,10 +851,24 @@ function selftest() {
     { name: 'ON_FRAME warp leaves the map', inputs: frame('F_EventScript_Warp'), pass: true },
     { name: 'allowlisted ON_FRAME row', inputs: frame('F_EventScript_FlagOnly'), frameAllow: { 'F VAR_F 1 F_EventScript_FlagOnly': 'selftest' }, pass: true },
     { name: 'stale ON_FRAME allowlist entry', inputs: frame('F_EventScript_BothPaths'), frameAllow: { 'F VAR_F 1 F_EventScript_BothPaths': 'selftest' }, pass: false, mention: 'stale ONFRAME_ALLOWLIST entry F VAR_F 1 F_EventScript_BothPaths' },
+    // Fourth pass (C421): var-gated coord triggers must advance their var, move the player, or warp.
+    { name: 'REFIRE flag-only script', inputs: refire('R_EventScript_FlagOnly'), pass: false, mention: 'REFIRE R 1,1 VAR_R==1 R_EventScript_FlagOnly -> end without advancing VAR_R or moving the player (data/maps/R/scripts.inc:3) via R_EventScript_FlagOnly' },
+    { name: 'REFIRE goto_if_set early-out to lock; release; end (Route126 shape)', inputs: refire('R_EventScript_EarlyOut'), pass: false, mention: '-> end without advancing VAR_R or moving the player (data/maps/R/scripts.inc:9) via R_EventScript_EarlyOut' },
+    { name: 'REFIRE setvar on both branches', inputs: refire('R_EventScript_BothPaths'), pass: true },
+    { name: 'REFIRE setvar inside a called subroutine', inputs: refire('R_EventScript_ViaCall'), pass: true },
+    { name: 'REFIRE applymovement OBJ_EVENT_ID_PLAYER on the no-advance branch', inputs: refire('R_EventScript_PushBack'), pass: true },
+    { name: 'REFIRE setvar back to VALUE after moving the player', inputs: refire('R_EventScript_MoveThenSetBack'), pass: false, mention: 'REFIRE R 1,1 VAR_R==1 R_EventScript_MoveThenSetBack -> end without advancing VAR_R or moving the player' },
+    { name: 'REFIRE warp on the bare branch', inputs: refire('R_EventScript_Warp'), pass: true },
+    { name: 'stale REFIRE_ALLOWLIST entry', inputs: refire('R_EventScript_BothPaths'), refireAllow: { [RKEY('R_EventScript_BothPaths')]: 'selftest' }, pass: false, mention: `stale REFIRE_ALLOWLIST entry ${RKEY('R_EventScript_BothPaths')}` },
+    { name: 'REFIRE allowlisted hit', inputs: refire('R_EventScript_FlagOnly'), refireAllow: { [RKEY('R_EventScript_FlagOnly')]: 'selftest' }, pass: true },
+    { name: 'REFIRE known issue before its target cycle (warning only)', inputs: refire('R_EventScript_FlagOnly'), refireKnown: { [RKEY('R_EventScript_FlagOnly')]: { why: 'selftest', target: 'C422' } }, cycle: 421, pass: true },
+    { name: 'REFIRE known issue at its target cycle', inputs: refire('R_EventScript_FlagOnly'), refireKnown: { [RKEY('R_EventScript_FlagOnly')]: { why: 'selftest', target: 'C422' } }, cycle: 422, pass: false, mention: 'REFIRE_KNOWN_ISSUES target C422 has passed (current C422)' },
+    { name: 'stale REFIRE_KNOWN_ISSUES entry', inputs: refire('R_EventScript_BothPaths'), refireKnown: { [RKEY('R_EventScript_BothPaths')]: { why: 'selftest', target: 'C422' } }, pass: false, mention: `stale REFIRE_KNOWN_ISSUES entry ${RKEY('R_EventScript_BothPaths')}` },
+    { name: 'TRIGGER_RUN_IMMEDIATELY is var 0 (var-0 pass, not re-fire)', inputs: map([trig(1, 'T_EventScript_Lock', 'TRIGGER_RUN_IMMEDIATELY')]), pass: false, mention: 'T 1,1 T_EventScript_Lock -> lock' },
   ];
   let bad = 0;
   for (const c of cases) {
-    const { errors } = check(c.inputs, c.allow || {}, c.immAllow || {}, c.frameAllow || {});
+    const { errors } = check(c.inputs, c.allow || {}, c.immAllow || {}, c.frameAllow || {}, c.refireAllow || {}, c.refireKnown || {}, c.cycle ?? null);
     const ok = c.pass ? errors.length === 0 : errors.length === 1 && errors[0].includes(c.mention);
     if (!ok) {
       bad++;
@@ -657,17 +884,32 @@ function main() {
     selftest();
     return;
   }
-  const { errors, scanned, roots, allowlisted, frameRows, frameAllowlisted } = check(readInputs());
+  const cycle = currentCycle();
+  if (cycle === null) console.warn('check_coord_triggers: warning: ../journal unreadable, REFIRE_KNOWN_ISSUES targets not checked');
+  const r = check(readInputs(), ALLOWLIST, IMMEDIATE_ALLOWLIST, ONFRAME_ALLOWLIST, REFIRE_ALLOWLIST, REFIRE_KNOWN_ISSUES, cycle);
+  const { errors, warnings, scanned, roots, allowlisted, frameRows, frameAllowlisted, coordRows } = r;
+  // --hits: every re-fire hit as JSON, before allowlisting (the vanilla baseline comparison, C421).
+  if (process.argv.includes('--hits')) {
+    console.log(JSON.stringify(r.hits, null, 1));
+    return;
+  }
   if (roots < MIN_IMMEDIATE_ROOTS) errors.push(`only ${roots} immediate map-script roots found (< ${MIN_IMMEDIATE_ROOTS}): the *_MapScripts:: parser is broken`);
   if (frameRows < MIN_ONFRAME_ROWS) errors.push(`only ${frameRows} on-frame rows found (< ${MIN_ONFRAME_ROWS}): the ON_FRAME_TABLE parser is broken`);
+  if (coordRows < MIN_COORD_ROWS) errors.push(`only ${coordRows} var-gated coord triggers found (< ${MIN_COORD_ROWS}): the map.json coord_events scan is broken`);
+  for (const w of warnings) console.warn(`check_coord_triggers: warning: ${w}`);
   if (errors.length) {
-    console.error(`check_coord_triggers: ${errors.length} error(s): var-0 triggers or immediate map scripts (ON_LOAD/ON_TRANSITION/ON_RESUME/ON_RETURN_TO_FIELD/ON_DIVE_WARP/ON_WARP_INTO) reach a blocking command; RunScriptImmediately passes no frame. Var-gate a trigger with a VAR_TEMP; move map-script waits to an ON_FRAME_TABLE row. ONFRAME rows (TryRunOnFrameMapScript) restart every frame until their var changes: setvar it on every path, early-outs included:`);
+    console.error(`check_coord_triggers: ${errors.length} error(s): var-0 triggers or immediate map scripts (ON_LOAD/ON_TRANSITION/ON_RESUME/ON_RETURN_TO_FIELD/ON_DIVE_WARP/ON_WARP_INTO) reach a blocking command; RunScriptImmediately passes no frame. Var-gate a trigger with a VAR_TEMP; move map-script waits to an ON_FRAME_TABLE row. ONFRAME rows (TryRunOnFrameMapScript) restart every frame until their var changes: setvar it on every path, early-outs included. REFIRE coord triggers re-run on every step onto the tile until their var changes: setvar it (VAR_TEMP_*) on the no-op path, or move the player:`);
     for (const e of errors) console.error(`  ${e}`);
     process.exit(1);
   }
-  console.log(`check_coord_triggers: OK (${scanned} var-0 triggers scanned, ${roots} immediate map-script roots scanned (${allowlisted} allowlisted), ${frameRows} on-frame rows scanned (${frameAllowlisted} allowlisted), 0 blocking)`);
+  console.log(`check_coord_triggers: OK (${scanned} var-0 triggers scanned, ${roots} immediate map-script roots scanned (${allowlisted} allowlisted), ${frameRows} on-frame rows scanned (${frameAllowlisted} allowlisted), ${coordRows} var-gated coord triggers scanned (${r.refireAllowlisted} allowlisted, ${r.refireKnown} known issues), 0 blocking)`);
 }
 
 if (require.main === module) main();
 
-module.exports = { check, parseScript, isBlocking };
+// All coord-trigger + ON_FRAME scene keys of a tree (default: this one), for check_playtest R7.
+function sceneKeys(inputs = readInputs()) {
+  return check(inputs, {}, {}, {}, {}, {}).sceneKeys;
+}
+
+module.exports = { check, parseScript, isBlocking, sceneKeys, readInputs, coordKey };

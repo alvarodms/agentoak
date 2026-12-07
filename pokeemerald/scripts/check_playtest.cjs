@@ -38,6 +38,15 @@
 //       NewGameInitData runs before the preset) and left alone by the preset,
 //       nor allowlisted (the preset's hideAllowlist, each entry with a reason;
 //       a stale entry also fails).
+//   R7. (C421, the "frozen after a scene" family: #226) playtests/scene_releases.json, one row
+//       per hack-added scene: every coord trigger and ON_FRAME row whose key (check_coord_triggers
+//       sceneKeys: "<Map> <x>,<y> <VAR> <VALUE> <SCRIPT>" / "<Map> <VAR> <VALUE> <SCRIPT>") is
+//       not in the frozen vanilla list scripts/data/vanilla_scene_keys.json. A row is
+//       {scene, playtest} or {scene, pending: "C<n>", why}. Fails when (a) a hack scene has no
+//       row, (b) a row names a scene that no longer exists, (c) the playtest file is missing,
+//       (d) its last step other than screenshot/comment is not expectControl, or (e) a pending
+//       row's cycle is <= the current one (../journal; warning + skip if unreadable).
+//       Duplicate rows and rows with neither playtest nor pending fail too.
 //
 // Adding a preset = new .inc + PRESETS row here + new_game.c branch + Makefile target.
 //
@@ -48,6 +57,8 @@ const fs = require('fs');
 const path = require('path');
 
 const { mustReadEntries } = require('./lib/beats.cjs');
+const { sceneKeys } = require('./check_coord_triggers.cjs');
+const { currentCycle, expired } = require('./lib/current_cycle.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const MAPS_DIR = path.join(ROOT, 'data/maps');
@@ -403,6 +414,48 @@ function checkRouteHides(p, preset, resetFlags, errors) {
   return stats;
 }
 
+// ---- R7 scene-release manifest (C421) ----------------------------------------
+
+const SCENES_JSON = path.join(ROOT, 'playtests/scene_releases.json');
+const VANILLA_SCENES = path.join(ROOT, 'scripts/data/vanilla_scene_keys.json');
+const MIN_VANILLA_SCENES = 500; // C421: 629 keys; fewer means the baseline file was damaged
+const PASSIVE_STEPS = ['screenshot', 'comment'];
+
+// Pure: keys = this tree's scene keys, vanilla = the frozen list, rows = the manifest,
+// playtest(file) -> parsed playtest JSON or null, cycle = current cycle (null skips (e)).
+function checkSceneReleases(keys, vanilla, rows, playtest, cycle) {
+  const errors = [];
+  const have = new Set(keys);
+  const isVanilla = new Set(vanilla);
+  const hack = [...have].filter((k) => !isVanilla.has(k));
+  const byScene = new Map();
+  for (const r of rows) {
+    if (byScene.has(r.scene)) errors.push(`R7 duplicate scene_releases row for "${r.scene}"`);
+    byScene.set(r.scene, r);
+    if (!have.has(r.scene)) errors.push(`R7 stale scene_releases row "${r.scene}": no coord trigger or ON_FRAME row has that key now (renamed or moved? update the row)`);
+    if (r.playtest) {
+      const t = playtest(r.playtest);
+      if (!t) {
+        errors.push(`R7 "${r.scene}": playtest ${r.playtest} does not exist`);
+        continue;
+      }
+      const last = (t.steps || []).filter((st) => !PASSIVE_STEPS.some((k) => k in st)).at(-1);
+      if (!last || !('expectControl' in last))
+        errors.push(`R7 "${r.scene}": ${r.playtest} must end with an expectControl step (its last step besides screenshot/comment is ${last ? Object.keys(last)[0] : 'nothing'}); a scene playtest proves the player walks after the last box`);
+    } else if (r.pending) {
+      if (!r.why) errors.push(`R7 "${r.scene}": a pending row needs a why`);
+      if (expired(r.pending, cycle)) errors.push(`R7 "${r.scene}": pending ${r.pending} has arrived (current C${cycle}); write its expectControl playtest or re-plan it`);
+    } else errors.push(`R7 "${r.scene}": a row needs a playtest or a pending cycle`);
+  }
+  for (const k of hack) if (!byScene.has(k)) errors.push(`R7 hack-added scene "${k}" has no playtests/scene_releases.json row: add {scene, playtest} (ending in expectControl) or {scene, pending: "C<n>", why}`);
+  return { errors, hack: hack.length, covered: rows.filter((r) => r.playtest && have.has(r.scene)).length, pending: rows.filter((r) => r.pending).length };
+}
+
+function readPlaytestFile(file) {
+  const p = path.join(ROOT, 'playtests', file);
+  return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : null;
+}
+
 // ---- selftest -----------------------------------------------------------------
 
 // A minimal block that satisfies every prereq table of `preset`.
@@ -497,6 +550,25 @@ function selftest() {
     fail('coda: missing SPECIES_VULPIX_HOENN not reported (R3)');
   if (!has(run(coda, withLine(goodCoda, '\tsetflag FLAG_RECEIVED_GRANITE_HIKER_HARD_STONE')), 'R4', 'FLAG_RECEIVED_GRANITE_HIKER_HARD_STONE')) // (h)
     fail('coda: pre-set FLAG_RECEIVED_GRANITE_HIKER_HARD_STONE not reported (R4)');
+  // R7 scene-release manifest (C421): one case per failure (a)-(e), plus passes.
+  const V = 'V 1,1 VAR_V 0 V_EventScript_Old';
+  const H = 'H 1,1 VAR_TEMP_1 0 H_EventScript_Scene';
+  const tests = {
+    'good.json': { steps: [{ walk: 'up' }, { talk: { start: false } }, { expectControl: 'down' }, { screenshot: 'after' }] },
+    'no-control.json': { steps: [{ walk: 'up' }, { talk: { start: false } }, { walk: 'down' }] },
+  };
+  const r7 = (rows, cycle = 421) => checkSceneReleases([V, H], [V], rows, (file) => tests[file] || null, cycle).errors;
+  const r7case = (what, errs, want) => {
+    if (want === null ? errs.length !== 0 : !(errs.length === 1 && errs[0].includes(want))) fail(`R7 ${what}: got ${JSON.stringify(errs)}`);
+  };
+  r7case('pass', r7([{ scene: H, playtest: 'good.json' }]), null);
+  r7case('(a) missing row', r7([]), `hack-added scene "${H}" has no`);
+  r7case('(b) stale row', r7([{ scene: H, playtest: 'good.json' }, { scene: 'H 9,9 VAR_TEMP_1 0 Gone', playtest: 'good.json' }]), 'stale scene_releases row "H 9,9');
+  r7case('(c) missing playtest', r7([{ scene: H, playtest: 'nope.json' }]), 'playtest nope.json does not exist');
+  r7case('(d) no expectControl at the end', r7([{ scene: H, playtest: 'no-control.json' }]), 'must end with an expectControl step');
+  r7case('(e) pending cycle arrived', r7([{ scene: H, pending: 'C421', why: 'x' }]), 'pending C421 has arrived');
+  r7case('pending in the future', r7([{ scene: H, pending: 'C422', why: 'x' }]), null);
+  r7case('(e) skipped without a journal', r7([{ scene: H, pending: 'C421', why: 'x' }], null), null);
   console.log('check_playtest selftest: OK');
 }
 
@@ -524,6 +596,13 @@ function main() {
   checkBeats(beats, beatErrors);
   errors.push(...beatErrors.map((e) => `[beats] ${e}`));
   const oks = [];
+  const cycle = currentCycle();
+  if (cycle === null) console.warn('check_playtest: warning: ../journal unreadable, R7 pending cycles not checked');
+  const vanillaScenes = JSON.parse(fs.readFileSync(VANILLA_SCENES, 'utf8'));
+  if (vanillaScenes.length < MIN_VANILLA_SCENES) errors.push(`[scenes] R7 only ${vanillaScenes.length} keys in scripts/data/vanilla_scene_keys.json (< ${MIN_VANILLA_SCENES})`);
+  const scenes = checkSceneReleases(sceneKeys(), vanillaScenes, JSON.parse(fs.readFileSync(SCENES_JSON, 'utf8')), readPlaytestFile, cycle);
+  errors.push(...scenes.errors.map((e) => `[scenes] ${e}`));
+  oks.push(`check_playtest: OK [scenes] playtests/scene_releases.json (${scenes.hack} hack-added scenes: ${scenes.covered} end in expectControl, ${scenes.pending} pending)`);
   for (const preset of PRESETS) {
     const errs = [];
     const file = path.join(ROOT, preset.file);

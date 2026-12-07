@@ -52,3 +52,7 @@ Current state of the script-trap lints: C411's IMMEDIATE pass and check_intent, 
   - **Planted** C411: FACE_DOWN → FACE_UP in VictoryRoad_1F gave `FAIL I1 VictoryRoad_1F_EventScript_StepsAsideMoved no longer has "setobjectmovementtype LOCALID_VICTORY_ROAD_CHALLENGER, MOVEMENT_TYPE_FACE_DOWN" ...`, `FAIL I1 data/maps/VictoryRoad_1F/scripts.inc:261 ...` and `make: *** [Makefile:320: check_intent] Error 1`. After the revert it printed `I1-I5: 5 invariants OK`.
   - **Planted** C414: the DAX row pic → COOLTRAINER_M gave `FAIL I6 [SCENE_TRAINER_DAX] row in src/data/scene_trainer_parties.h no longer has .trainerPic = TRAINER_PIC_YOUNGSTER` + Error 1; reverted → `I1-I6: 6 invariants OK`.
   - **Adding an invariant:** prose in strategy-notes first, then a rule I7 + a plant + a claims.json bump (intent-invariant-count).
+
+## REFIRE pass (C421, tech-debt 408b)
+- Var-gated coord triggers re-fire on every step onto the tile while var == value (each step: lock/release or a silent script). Same `walkOnFrame` core as ON_FRAME; terminators = warp/player movement. 299 rows, 52 vanilla allowlisted (pret clone diff, scripts/data/vanilla_scene_keys.json), expiring known issues via scripts/lib/current_cycle.cjs. Detail: completed-work/c421-scene-release.md.
+- Gotcha: a setvar on the "quest not started" path mutes the tile for the visit if the quest flag can be set on the SAME map; re-arm with `setvar VAR_TEMP_1, 0` where the flag is set (Route126 swimmer, SkyPillar Rayquaza).

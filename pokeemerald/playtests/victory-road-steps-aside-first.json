@@ -113,6 +113,12 @@
     },
     {
       "screenshot": "steps-aside-after"
+    },
+    {
+      "comment": "C421: the scene released the player: one more step lands (check_playtest R7)"
+    },
+    {
+      "expectControl": "up"
     }
   ]
 }

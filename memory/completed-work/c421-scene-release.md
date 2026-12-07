@@ -1,0 +1,15 @@
+# C421 scene-release family (tech-debt 408b + 419/420, R2 water NPCs)
+
+## Shipped (in the tree)
+- `scripts/check_coord_triggers.cjs` REFIRE pass: every coord trigger gated on a var (not var-0) is walked with the C419 `walkOnFrame` core; a path that ends without advancing the gate var (or warping/moving the player) is `REFIRE <Map> x,y VAR==N SCRIPT -> end without advancing ... (file:line) via <label>`. 299 rows, 52 vanilla allowlisted (keys diffed against a /tmp pret/pokeemerald clone, saved as `scripts/data/vanilla_scene_keys.json`, 629 lines), 12 hack known issues `{why, target: 'C422'}` that become errors once the target cycle arrives. Floor MIN_COORD_ROWS 239 (claims.json coord-refire-rows-floor). Selftest 39. Runs in 0.3 s.
+- 4 hack fixes, each `setvar VAR_TEMP_1, 1` on the silent path: MtPyre_Summit GhostMigration_End, Route128 DeepMigration_End, Route131 ShimmerSpotTrigger, Route132 DiveSpotTrigger. New playtest mt-pyre-ghost-migration-guard-disarms.json (invalid until expectControl returns).
+- Known issues needing more than a setvar: Route126 DiveSpot (FLAG_QUEST_FOG_STARTED is set on the same map, so also `setvar VAR_TEMP_1, 0` where the swimmer sets it); SkyPillar_Top CosmicArrival (same, after each setflag FLAG_DEFEATED_RAYQUAZA); Route119 27,26/28,26 MigrationSighting (VAR_WEATHER_INSTITUTE_STATE).
+- `scripts/lib/current_cycle.cjs`: current cycle = 1 + highest journal/cycle-NNNN.md; `expired(target, cur)`. After cycle-0421.md exists, every `C422` row FAILS.
+- `scripts/check_playtest.cjs` R7: `playtests/scene_releases.json` rows `{scene, playtest}` (the playtest must end in expectControl) or `{scene, pending: "C<n>", why}`; fails on a missing hack scene, a stale row, a duplicate, an expired pending. 69 hack scenes: 48 covered by 19 playtests, 21 pending C422. Selftest OK.
+- 19 playtests gained a final `{ "comment": "C421: ..." }, { "expectControl": "<dir>" }`.
+- NPCs off water (check_object_reach R2): Route118 fisherman 30,10 → 30,9; Route120 SecondWave ranger BOY_3 18,24 e3 LOOK_AROUND → 18,16 e4 FACE_DOWN; SlateportCity Aqua 38,9 → 37,13 FACE_UP; TerraCave_End Magma 15,18 → 12,24 FACE_UP. Screenshots viewed for each new tile.
+
+## Broken at end of C421 (C422 repairs)
+- **expectControl rolled back**: the runner's `npx vitest run` test "every playtest file parses" loads every `playtests/*.json` through the zod schema; scene_releases.json is an array → fail → all src/emulator changes discarded. The step itself had passed vitest before the manifest existed. Redo: hold a direction, assert the player tile (or facing) changed, fail "player frozen after scene". Move the manifest to `scripts/data/scene_releases.json` (update check_playtest SCENES_JSON).
+- 20 playtests invalid (19 with expectControl + scene_releases.json itself): suite 210/230.
+- check_object_reach: 4 ERROR "KNOWN_ISSUES ... stale, no object on water there" (Route118 30,10, Route120 18,24, SlateportCity 38,9, TerraCave_End 15,18): delete those rows. Remaining R2 (warnings): MeteorFalls_1F_1R researcher 9,14 (MB_WATERFALL), Route110 twin Mia 15,75 and birdwatcher 12,60.

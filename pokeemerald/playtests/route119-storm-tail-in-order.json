@@ -67,6 +67,8 @@
     { "expectPlayer": { "map": "MAP_ROUTE119", "x": 39, "y": 8 } },
     { "walkTo": { "x": 31, "y": 8 } },
     { "walkTo": { "x": 31, "y": 13, "yFirst": true } },
-    { "expectFieldWeather": "WEATHER_SUNNY" }
+    { "expectFieldWeather": "WEATHER_SUNNY" },
+    { "comment": "C421: the scene released the player: one more step lands (check_playtest R7)" },
+    { "expectControl": "down" }
   ]
 }

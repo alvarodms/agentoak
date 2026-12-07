@@ -389,6 +389,8 @@ Route128_EventScript_DeepMigration::
 	end
 
 Route128_EventScript_DeepMigration_End::
+	@ C421: VAR_TEMP_1 stops the coord trigger re-firing on every step onto its tile; map load re-arms it.
+	setvar VAR_TEMP_1, 1
 	end
 
 @ =============================================
