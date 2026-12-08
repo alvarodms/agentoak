@@ -1,0 +1,24 @@
+{
+  "name": "route110-birdwatcher-on-land",
+  "checks": "C423: the Route 110 birdwatcher stands on land. C423 moved him from 12,60 (MB_OCEAN_WATER e1: on the sea, unreachable on foot) to 11,73, the nearest on-foot shoreline tile (e3 MB_NORMAL, the sea on his east, a talk spot south), facing up toward the north the TAILLOW flocks come from. Talked to from 11,74 he gives his two-page line unchanged, and the field is free after",
+  "scenario": {
+    "map": "MAP_ROUTE110",
+    "x": 11,
+    "y": 74,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED", "FLAG_BADGE01_GET", "FLAG_BADGE02_GET"],
+    "party": [{ "species": "SPECIES_COMBUSKEN", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "11,74 (e3 MB_NORMAL) is the talk spot right below him; Isabel (10,76) faces left and Kaleb (7,76) faces right, so neither sees this tile" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": 39, "x": 11, "y": 73, "facing": "up", "visible": true } },
+    { "face": "up" },
+    { "talk": true },
+    { "expectText": "I've been watching the skies all week." },
+    { "expectText": "Something is driving them here." },
+    { "expectBoxCount": 1 },
+    { "comment": "walk-after: the field is free" },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 11, "y": 75 } }
+  ]
+}

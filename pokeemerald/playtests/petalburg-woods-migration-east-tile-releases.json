@@ -1,0 +1,29 @@
+{
+  "name": "petalburg-woods-migration-east-tile-releases",
+  "checks": "C423: the Petalburg Woods migration sighting's second trigger tile fires. Its pair was 15,28 (a c1 tree: check_coord_triggers DEAD D1) and 16,28; C423 moved the dead one to 17,28, beside 16,28 on row 28 where the Pikachu dash is staged. Stepping on 17,28 plays the sighting once, hands the field back, and stepping back on is silent (VAR_TEMP_2 1)",
+  "scenario": {
+    "map": "MAP_PETALBURG_WOODS",
+    "x": 17,
+    "y": 29,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"],
+    "vars": { "VAR_PETALBURG_WOODS_STATE": 0 },
+    "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "17,29 is plain e3 grass directly south of the moved trigger tile" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "walk": "up" },
+    { "expectPlayer": { "x": 17, "y": 28 } },
+    { "talk": { "start": false } },
+    { "expectText": "A small yellow creature just bolted" },
+    { "expectFlag": { "FLAG_MIGRATION_PETALBURG_WOODS": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: back up to the main path toward Rustboro" },
+    { "expectControl": "up" },
+    { "expectPlayer": { "x": 17, "y": 27 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 17, "y": 28 } },
+    { "expectControl": "up" }
+  ]
+}

@@ -9,6 +9,9 @@
 //   tileInfo(mapDir, x, y)            -> { collision, elevation, behaviorName, metatile } or { error }
 //   bfsReachable(mapDir, starts, opts) -> Map<'x,y', steps>  (on foot, from [{x, y}, ...])
 //   talkableOnFoot(mapDir, obj, reach) -> true when the player can stand next to obj and press A
+//   tileClass(mapDir, x, y)           -> 'error' | 'collision' | 'water' | 'ledge' | 'walkable' (C423;
+//                                        checked in that order, shared by check_object_reach R2 and
+//                                        the check_coord_triggers DEAD pass; classOf(tileInfo) is the pure core)
 //
 // On-foot rules (conservative; a lint built on this may under-report reach, never over-report):
 //   - next tile in bounds, collision 0, not water (isWater), not a MB_JUMP_* ledge;
@@ -22,7 +25,7 @@
 
 const cot = require('../check_object_tiles.cjs');
 
-const WATER_RE = /_WATER|WATERFALL/;
+const WATER_RE = /_WATER|WATERFALL|WARD_CURRENT/; // C423: the 4 MB_*WARD_CURRENT tiles are surf-only too
 const WATER_EXEMPT = new Set(['MB_SHALLOW_WATER', 'MB_PUDDLE']);
 const isWater = (name) => !!name && WATER_RE.test(name) && !WATER_EXEMPT.has(name);
 const isLedge = (name) => !!name && /^MB_JUMP_/.test(name);
@@ -58,6 +61,18 @@ function tileInfo(mapDir, x, y) {
   const behaviorName = c.behaviorNames[t.behavior] || `0x${t.behavior.toString(16)}`;
   return { collision: t.collision, elevation: t.elevation, behaviorName, metatile: t.metatile };
 }
+
+// One word for what a tile is to a player on foot. Order matters: a collision tile with a
+// water behaviour is 'collision'; MB_SHALLOW_WATER / MB_PUDDLE are 'walkable' (isWater).
+// classOf(t) is the same on a tileInfo result (pure; selftests pass synthetic tiles).
+function classOf(t) {
+  if (t.error) return 'error';
+  if (t.collision !== 0) return 'collision';
+  if (isWater(t.behaviorName)) return 'water';
+  if (isLedge(t.behaviorName)) return 'ledge';
+  return 'walkable';
+}
+const tileClass = (mapDir, x, y) => classOf(tileInfo(mapDir, x, y));
 
 const standable = (t) => !t.error && t.collision === 0 && !isWater(t.behaviorName) && !isLedge(t.behaviorName);
 
@@ -117,4 +132,4 @@ function talkSpot(mapDir, obj, reach) {
 
 const talkableOnFoot = (mapDir, obj, reach) => talkSpot(mapDir, obj, reach) !== null;
 
-module.exports = { tileInfo, bfsReachable, talkableOnFoot, talkSpot, isWater, isLedge, elevationsCompatible, loadMap, standable };
+module.exports = { tileInfo, tileClass, classOf, bfsReachable, talkableOnFoot, talkSpot, isWater, isLedge, elevationsCompatible, loadMap, standable };

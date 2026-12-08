@@ -57,12 +57,36 @@
 // failure. `"var": "TRIGGER_RUN_IMMEDIATELY"` is var 0 (first pass), not var-gated.
 // sceneKeys() exports every coord-trigger + ON_FRAME key for check_playtest R7.
 //
+// Fifth pass (C423, DEAD): a hack-added coord trigger (its coordKey is not in
+// scripts/data/vanilla_scene_keys.json) whose tile the player can never stand on at a matching
+// elevation never fires (C422 found two: Route104 glimpse on c1 rock, MeteorFalls on e1 pond).
+// GetCoordEventScriptAtPosition (src/field_control_avatar.c:907) runs an event only when its
+// elevation == the player's or == ELEVATION_TRANSITION (0, include/global.fieldmap.h:16); a
+// surfing player is elevation 1; on a tile of elevation 0 or 15 the player keeps the previous
+// elevation. Tile classes come from scripts/lib/map_reach.cjs tileClass. First rule wins:
+//   D1 cls collision / ledge / error: nobody stands there.
+//   D5 a forced-movement behaviour (MetatileBehavior_IsForcedMovementTile, src/metatile_behavior.c:338:
+//      MB_WALK_*..TRICK_HOUSE_PUZZLE_8_FLOOR, the 4 currents, MUDDY_SLOPE, CRACKED_FLOOR, WATERFALL,
+//      ICE, SECRET_BASE_JUMP/SPIN_MAT): FieldGetPlayerInput (src/field_control_avatar.c:93, :116-119)
+//      sets tookStep only off forced tiles and ProcessPlayerFieldInput (:155-159) runs coord events
+//      only on tookStep, so a trigger there never fires (C423: Route132 dive spot on a current).
+//      Checked right after D1, before D2 (a waterfall or current is also water).
+//   D2 cls water and trigger elevation not 1 or 0: a surfer is elevation 1.
+//   D3 cls walkable, tile elevation not 0/15, trigger elevation not 0 and not the tile's.
+//   D4 cls walkable and not reached by bfsReachable (no objects) from every standable warp tile,
+//      the tile below each unstandable (door) warp, and every standable tile on a border that
+//      has a connection. Water tiles skip D4 (surf reach is not modelled).
+// Failures print as `D<n> <Map> <x>,<y> <SCRIPT>: cls <cls> (tile c<c> e<e> <MB_X>, trigger
+// elevation <n>) ...`. DEAD_ALLOWLIST ("<coordKey>" -> reason) is for BFS limits only (a tile
+// reached by a scripted warp), never a real dead trigger; a stale entry fails.
+//
 // Usage: node scripts/check_coord_triggers.cjs [--selftest | --hits]   (--hits: re-fire hits as JSON, for a vanilla diff)
 //        (run by `make check_coord_triggers`, part of `make check_all`)
 
 const fs = require('fs');
 const path = require('path');
 const { currentCycle, expired } = require('./lib/current_cycle.cjs');
+const mapReach = require('./lib/map_reach.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const MAPS_DIR = path.join(ROOT, 'data/maps');
@@ -864,8 +888,176 @@ function selftest() {
       console.error(`check_coord_triggers selftest FAILED: ${c.name} (expected ${c.pass ? 'pass' : `fail naming "${c.mention}"`}); errors: ${JSON.stringify(errors)}`);
     }
   }
+  // Fifth pass (C423): DEAD rules on synthetic tiles.
+  const dead = deadSelftest();
+  bad += dead.bad;
   if (bad) process.exit(1);
-  console.log(`check_coord_triggers selftest OK (${cases.length} cases)`);
+  console.log(`check_coord_triggers selftest OK (${cases.length + dead.total} cases: ${cases.length} walker, ${dead.total} DEAD)`);
+}
+
+// ---- DEAD pass (C423) --------------------------------------------------------
+
+const VANILLA_KEYS = path.join(ROOT, 'scripts/data/vanilla_scene_keys.json');
+// Fewer hack triggers than this means the vanilla-key match broke. C423: floor(0.8 x 59).
+const MIN_DEAD_ROWS = 47;
+// "<coordKey>" -> reason. BFS limitations only; a real dead trigger is moved, never listed here.
+const BARRIER = 'BFS limit: behind New Mauville barrier metatiles (c1 in the layout) that the Blue/Green buttons open with setmetatile; C423: a BFS treating the 46 setmetatile tiles of NewMauville_Inside/scripts.inc as open reaches all 15 from the 32,33 warp, and new-mauville-blackout-* playtests stand on 33,6';
+const DEAD_ALLOWLIST = {
+  'NewMauville_Inside 25,16 VAR_TEMP_3 0 NewMauville_Inside_EventScript_SurgeB1_25_16': BARRIER,
+  'NewMauville_Inside 23,18 VAR_TEMP_3 0 NewMauville_Inside_EventScript_SurgeB1_23_18': BARRIER,
+  'NewMauville_Inside 24,17 VAR_TEMP_3 0 NewMauville_Inside_EventScript_SurgeB1_24_17': BARRIER,
+  'NewMauville_Inside 24,19 VAR_TEMP_3 0 NewMauville_Inside_EventScript_SurgeB1_24_19': BARRIER,
+  'NewMauville_Inside 4,11 VAR_TEMP_4 0 NewMauville_Inside_EventScript_SurgeB2_4_11': BARRIER,
+  'NewMauville_Inside 5,10 VAR_TEMP_4 0 NewMauville_Inside_EventScript_SurgeB2_5_10': BARRIER,
+  'NewMauville_Inside 7,10 VAR_TEMP_4 0 NewMauville_Inside_EventScript_SurgeB2_7_10': BARRIER,
+  'NewMauville_Inside 5,12 VAR_TEMP_4 0 NewMauville_Inside_EventScript_SurgeB2_5_12': BARRIER,
+  'NewMauville_Inside 7,12 VAR_TEMP_4 0 NewMauville_Inside_EventScript_SurgeB2_7_12': BARRIER,
+  'NewMauville_Inside 15,10 VAR_TEMP_5 0 NewMauville_Inside_EventScript_SurgeB3_15_10': BARRIER,
+  'NewMauville_Inside 12,9 VAR_TEMP_5 0 NewMauville_Inside_EventScript_SurgeB3_12_9': BARRIER,
+  'NewMauville_Inside 14,9 VAR_TEMP_5 0 NewMauville_Inside_EventScript_SurgeB3_14_9': BARRIER,
+  'NewMauville_Inside 12,11 VAR_TEMP_5 0 NewMauville_Inside_EventScript_SurgeB3_12_11': BARRIER,
+  'NewMauville_Inside 14,11 VAR_TEMP_5 0 NewMauville_Inside_EventScript_SurgeB3_14_11': BARRIER,
+  'NewMauville_Inside 33,6 VAR_TEMP_6 0 NewMauville_Inside_EventScript_BlackoutSwitch': BARRIER,
+};
+
+// One trigger + its tile -> { rule, why } or null. t: tileInfo, cls: map_reach classOf(t),
+// reached: whether D4's BFS reached the tile.
+function deadRule(ev, t, cls, reached, forced = forcedMovementBehaviors()) {
+  const e = Number(ev.elevation) || 0;
+  if (cls === 'collision' || cls === 'ledge' || cls === 'error') return { rule: 'D1', why: 'the player can never stand on this tile' };
+  if (forced.has(t.behaviorName)) return { rule: 'D5', why: 'forced-movement tile: no tookStep there, so coord events never run (field_control_avatar.c:116-119, :155-159)' };
+  if (cls === 'water') {
+    if (e !== 1 && e !== 0) return { rule: 'D2', why: 'a surfing player is elevation 1, so only a trigger elevation of 1 or 0 fires on water' };
+    return null;
+  }
+  const te = t.elevation;
+  if (te !== 0 && te !== 15 && e !== 0 && e !== te) return { rule: 'D3', why: `a player on this tile is elevation ${te}; the trigger needs ${te} or 0` };
+  if (!reached) return { rule: 'D4', why: 'not reachable on foot from any warp or map connection' };
+  return null;
+}
+
+// maps: [{name, json}]; vanilla: Set of coordKeys; tiles: { info(map, x, y), reachable(map) -> Set|Map of 'x,y' }.
+function deadPass(maps, vanilla, tiles, allow = DEAD_ALLOWLIST) {
+  const errors = [];
+  const counts = { D1: 0, D2: 0, D3: 0, D4: 0, D5: 0 };
+  const used = new Set();
+  let scanned = 0;
+  for (const m of maps) {
+    for (const ev of m.json.coord_events || []) {
+      if (ev.type !== 'trigger') continue;
+      const key = coordKey(m.name, ev);
+      if (vanilla.has(key)) continue;
+      scanned++;
+      const t = tiles.info(m.name, ev.x, ev.y);
+      const cls = mapReach.classOf(t);
+      const reached = cls !== 'walkable' || tiles.reachable(m.name).has(`${ev.x},${ev.y}`);
+      const hit = deadRule(ev, t, cls, reached);
+      if (!hit) continue;
+      if (allow[key]) {
+        used.add(key);
+        continue;
+      }
+      counts[hit.rule]++;
+      const tile = t.error ? t.error : `c${t.collision} e${t.elevation} ${t.behaviorName}`;
+      errors.push(`${hit.rule} ${m.name} ${ev.x},${ev.y} ${ev.script}: cls ${cls} (tile ${tile}, trigger elevation ${Number(ev.elevation) || 0}): ${hit.why}`);
+    }
+  }
+  for (const key of Object.keys(allow)) if (!used.has(key)) errors.push(`stale DEAD_ALLOWLIST entry ${key}: no dead hack trigger there`);
+  return { errors, counts, scanned, allowlisted: used.size };
+}
+
+// Behaviour names MetatileBehavior_IsForcedMovementTile (src/metatile_behavior.c:338) returns TRUE
+// for, from the enum order of include/constants/metatile_behaviors.h.
+let forcedNames = null;
+function forcedMovementBehaviors() {
+  if (!forcedNames) {
+    const h = fs.readFileSync(path.join(ROOT, 'include/constants/metatile_behaviors.h'), 'utf8');
+    const names = [...h.matchAll(/^\s*(MB_\w+),?/gm)].map((m) => m[1]);
+    const span = (a, b) => names.slice(names.indexOf(a), names.indexOf(b) + 1);
+    const walk = span('MB_WALK_EAST', 'MB_TRICK_HOUSE_PUZZLE_8_FLOOR');
+    const currents = span('MB_EASTWARD_CURRENT', 'MB_SOUTHWARD_CURRENT');
+    if (walk.length < 2 || currents.length !== 4) throw new Error('check_coord_triggers: metatile_behaviors.h enum not parsed (forced-movement spans)');
+    forcedNames = new Set([...walk, ...currents, 'MB_MUDDY_SLOPE', 'MB_CRACKED_FLOOR', 'MB_WATERFALL', 'MB_ICE', 'MB_SECRET_BASE_JUMP_MAT', 'MB_SECRET_BASE_SPIN_MAT']);
+  }
+  return forcedNames;
+}
+
+// D4 seeds for a real map: standable warp tiles, the tile below an unstandable (door) warp,
+// and standable tiles on each border with an up/down/left/right connection.
+function deadSeeds(mapName) {
+  const { map, layout } = mapReach.loadMap(mapName);
+  const seeds = [];
+  for (const w of map.warp_events || []) {
+    seeds.push({ x: w.x, y: w.y });
+    if (!mapReach.standable(mapReach.tileInfo(mapName, w.x, w.y))) seeds.push({ x: w.x, y: w.y + 1 });
+  }
+  const dirs = new Set((map.connections || []).map((c) => c.direction));
+  if (dirs.has('up')) for (let x = 0; x < layout.width; x++) seeds.push({ x, y: 0 });
+  if (dirs.has('down')) for (let x = 0; x < layout.width; x++) seeds.push({ x, y: layout.height - 1 });
+  if (dirs.has('left')) for (let y = 0; y < layout.height; y++) seeds.push({ x: 0, y });
+  if (dirs.has('right')) for (let y = 0; y < layout.height; y++) seeds.push({ x: layout.width - 1, y });
+  return seeds; // bfsReachable drops the unstandable ones
+}
+
+function realTiles() {
+  const reach = new Map();
+  return {
+    info: (m, x, y) => mapReach.tileInfo(m, x, y),
+    reachable: (m) => {
+      if (!reach.has(m)) reach.set(m, mapReach.bfsReachable(m, deadSeeds(m), { objectsOverride: [] }));
+      return reach.get(m);
+    },
+  };
+}
+
+function deadSelftest() {
+  const grass = (e) => ({ collision: 0, elevation: e, behaviorName: 'MB_NORMAL' });
+  const grid = {
+    '1,1': { collision: 1, elevation: 3, behaviorName: 'MB_NORMAL' }, // rock
+    '2,1': { collision: 0, elevation: 1, behaviorName: 'MB_OCEAN_WATER' },
+    '3,1': grass(4),
+    '4,1': grass(3), // walkable but cut off
+    '5,1': grass(3),
+    '6,1': { collision: 0, elevation: 3, behaviorName: 'MB_JUMP_SOUTH' },
+    '7,1': grass(15),
+    '8,1': { collision: 0, elevation: 1, behaviorName: 'MB_WESTWARD_CURRENT' },
+    '10,1': { collision: 0, elevation: 3, behaviorName: 'MB_ICE' },
+  };
+  const tiles = {
+    info: (m, x, y) => grid[`${x},${y}`] || { error: 'out of bounds' },
+    reachable: () => new Set(['3,1', '5,1', '7,1', '10,1']),
+  };
+  const ev = (x, e, script = `D_EventScript_${x}_${e}`) => ({ type: 'trigger', x, y: 1, elevation: e, var: 'VAR_TEMP_2', var_value: '0', script });
+  const one = (e, allow = {}, vanilla = new Set()) => deadPass([{ name: 'D', json: { coord_events: [e] } }], vanilla, tiles, allow);
+  const K = (e) => coordKey('D', e);
+  const cases = [
+    { name: 'D1 trigger on a c1 rock', r: one(ev(1, 3)), mention: 'D1 D 1,1 D_EventScript_1_3: cls collision (tile c1 e3 MB_NORMAL, trigger elevation 3)' },
+    { name: 'D1 trigger on a ledge', r: one(ev(6, 3)), mention: 'D1 D 6,1 D_EventScript_6_3: cls ledge' },
+    { name: 'D1 trigger off the map', r: one(ev(9, 3)), mention: 'D1 D 9,1 D_EventScript_9_3: cls error' },
+    { name: 'D2 elevation-3 trigger on e1 water (C422 Meteor Falls pond)', r: one(ev(2, 3)), mention: 'D2 D 2,1 D_EventScript_2_3: cls water (tile c0 e1 MB_OCEAN_WATER, trigger elevation 3)' },
+    { name: 'D3 elevation-3 trigger on an e4 tile', r: one(ev(3, 3)), mention: 'D3 D 3,1 D_EventScript_3_3: cls walkable (tile c0 e4 MB_NORMAL, trigger elevation 3)' },
+    { name: 'D4 walkable tile the BFS never reaches', r: one(ev(4, 3)), mention: 'D4 D 4,1 D_EventScript_4_3: cls walkable' },
+    { name: 'D5 elevation-0 trigger on a westward current (C423 Route132 dive spot)', r: one(ev(8, 0)), mention: 'D5 D 8,1 D_EventScript_8_0: cls water (tile c0 e1 MB_WESTWARD_CURRENT, trigger elevation 0)' },
+    { name: 'D5 trigger on reached ice', r: one(ev(10, 3)), mention: 'D5 D 10,1 D_EventScript_10_3: cls walkable (tile c0 e3 MB_ICE' },
+    { name: 'elevation-0 trigger on an e3 tile passes', r: one(ev(5, 0)), pass: true },
+    { name: 'elevation-1 trigger on water passes (surfer)', r: one(ev(2, 1)), pass: true },
+    { name: 'elevation-0 trigger on water passes', r: one(ev(2, 0)), pass: true },
+    { name: 'any trigger elevation on an e15 bridge tile passes D3', r: one(ev(7, 4)), pass: true },
+    { name: 'matching elevation on a reached tile passes', r: one(ev(3, 4)), pass: true },
+    { name: 'vanilla key is skipped', r: one(ev(1, 3), {}, new Set([K(ev(1, 3))])), pass: true },
+    { name: 'allowlisted D4', r: one(ev(4, 3), { [K(ev(4, 3))]: 'selftest' }), pass: true },
+    { name: 'stale DEAD_ALLOWLIST entry', r: one(ev(5, 3), { [K(ev(5, 3))]: 'selftest' }), mention: `stale DEAD_ALLOWLIST entry ${K(ev(5, 3))}` },
+  ];
+  let bad = 0;
+  for (const c of cases) {
+    const { errors } = c.r;
+    const ok = c.pass ? errors.length === 0 : errors.length === 1 && errors[0].startsWith(c.mention.split(':')[0]) && errors[0].includes(c.mention);
+    if (!ok) {
+      bad++;
+      console.error(`check_coord_triggers selftest FAILED: DEAD ${c.name} (expected ${c.pass ? 'pass' : `fail naming "${c.mention}"`}); errors: ${JSON.stringify(errors)}`);
+    }
+  }
+  return { bad, total: cases.length };
 }
 
 function main() {
@@ -875,7 +1067,8 @@ function main() {
   }
   const cycle = currentCycle();
   if (cycle === null) console.warn('check_coord_triggers: warning: ../journal unreadable, REFIRE_KNOWN_ISSUES targets not checked');
-  const r = check(readInputs(), ALLOWLIST, IMMEDIATE_ALLOWLIST, ONFRAME_ALLOWLIST, REFIRE_ALLOWLIST, REFIRE_KNOWN_ISSUES, cycle);
+  const inputs = readInputs();
+  const r = check(inputs, ALLOWLIST, IMMEDIATE_ALLOWLIST, ONFRAME_ALLOWLIST, REFIRE_ALLOWLIST, REFIRE_KNOWN_ISSUES, cycle);
   const { errors, warnings, scanned, roots, allowlisted, frameRows, frameAllowlisted, coordRows } = r;
   // --hits: every re-fire hit as JSON, before allowlisting (the vanilla baseline comparison, C421).
   if (process.argv.includes('--hits')) {
@@ -884,10 +1077,17 @@ function main() {
   }
   if (roots < MIN_IMMEDIATE_ROOTS) errors.push(`only ${roots} immediate map-script roots found (< ${MIN_IMMEDIATE_ROOTS}): the *_MapScripts:: parser is broken`);
   if (frameRows < MIN_ONFRAME_ROWS) errors.push(`only ${frameRows} on-frame rows found (< ${MIN_ONFRAME_ROWS}): the ON_FRAME_TABLE parser is broken`);
+  // Fifth pass (C423): hack coord triggers on tiles the player never stands on at their elevation.
+  const vanillaKeys = new Set(JSON.parse(fs.readFileSync(VANILLA_KEYS, 'utf8')));
+  const dead = deadPass(inputs.maps, vanillaKeys, realTiles());
+  errors.push(...dead.errors);
+  if (dead.scanned < MIN_DEAD_ROWS) errors.push(`only ${dead.scanned} hack coord triggers found for the DEAD pass (< ${MIN_DEAD_ROWS}): the vanilla_scene_keys match is broken`);
+  const dc = dead.counts;
+  console.log(`check_coord_triggers: DEAD pass ${dead.scanned} hack triggers scanned (D1 ${dc.D1}, D2 ${dc.D2}, D3 ${dc.D3}, D4 ${dc.D4}, D5 ${dc.D5} failures; ${dead.allowlisted} allowlisted)`);
   if (coordRows < MIN_COORD_ROWS) errors.push(`only ${coordRows} var-gated coord triggers found (< ${MIN_COORD_ROWS}): the map.json coord_events scan is broken`);
   for (const w of warnings) console.warn(`check_coord_triggers: warning: ${w}`);
   if (errors.length) {
-    console.error(`check_coord_triggers: ${errors.length} error(s): var-0 triggers or immediate map scripts (ON_LOAD/ON_TRANSITION/ON_RESUME/ON_RETURN_TO_FIELD/ON_DIVE_WARP/ON_WARP_INTO) reach a blocking command; RunScriptImmediately passes no frame. Var-gate a trigger with a VAR_TEMP; move map-script waits to an ON_FRAME_TABLE row. ONFRAME rows (TryRunOnFrameMapScript) restart every frame until their var changes: setvar it on every path, early-outs included. REFIRE coord triggers re-run on every step onto the tile until their var changes: setvar it (VAR_TEMP_*) on the no-op path, or move the player:`);
+    console.error(`check_coord_triggers: ${errors.length} error(s): var-0 triggers or immediate map scripts (ON_LOAD/ON_TRANSITION/ON_RESUME/ON_RETURN_TO_FIELD/ON_DIVE_WARP/ON_WARP_INTO) reach a blocking command; RunScriptImmediately passes no frame. Var-gate a trigger with a VAR_TEMP; move map-script waits to an ON_FRAME_TABLE row. ONFRAME rows (TryRunOnFrameMapScript) restart every frame until their var changes: setvar it on every path, early-outs included. REFIRE coord triggers re-run on every step onto the tile until their var changes: setvar it (VAR_TEMP_*) on the no-op path, or move the player. D1-D5 (DEAD) hack triggers never fire: move the trigger to a standable tile on the scene's path at the player's elevation:`);
     for (const e of errors) console.error(`  ${e}`);
     process.exit(1);
   }
@@ -901,4 +1101,4 @@ function sceneKeys(inputs = readInputs()) {
   return check(inputs, {}, {}, {}, {}, {}).sceneKeys;
 }
 
-module.exports = { check, parseScript, isBlocking, sceneKeys, readInputs, coordKey };
+module.exports = { check, parseScript, isBlocking, sceneKeys, readInputs, coordKey, deadPass, deadRule };

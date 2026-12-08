@@ -1,0 +1,33 @@
+{
+  "name": "route102-glimpse-east-tile-releases",
+  "checks": "C423: the Route 102 migration glimpse's second trigger tile fires. Its pair was 22,13 (c1 rock: check_coord_triggers DEAD D1) and 23,13; C423 moved the dead one to 24,13, beside 23,13 on the row-13 corridor out of the upper meadow. Stepping on 24,13 plays both boxes once, hands the field back, and stepping back on is silent (VAR_TEMP_2 1)",
+  "scenario": {
+    "map": "MAP_ROUTE102",
+    "x": 24,
+    "y": 12,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"],
+    "defeatedTrainers": ["TRAINER_RICK", "TRAINER_CALVIN_1"],
+    "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "24,12 is e3 grass directly north of the moved trigger tile; Rick (25,15, faces up, sight 2) sees 25,13, so he and Calvin are marked beaten" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 24, "y": 13 } },
+    { "talk": { "start": false } },
+    { "expectText": ["A sharp, metallic clicking echoed", "It locked onto you with a single red"] },
+    { "expectFlag": { "FLAG_MIGRATION_GLIMPSE_ROUTE102": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: east along row 13 toward Oldale" },
+    { "comment": "expectControl passes on a turn alone (the player faces another way after the scene), so the step itself is a walk" },
+    { "expectControl": "right" },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 25, "y": 13 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "left" },
+    { "expectPlayer": { "x": 24, "y": 13 } },
+    { "talk": { "start": false } },
+    { "expectNoText": "metallic clicking" },
+    { "expectControl": "up" }
+  ]
+}

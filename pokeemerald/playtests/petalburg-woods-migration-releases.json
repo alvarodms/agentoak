@@ -1,6 +1,6 @@
 {
   "name": "petalburg-woods-migration-releases",
-  "checks": "C422: the Petalburg Woods migration sighting (16,28; 15,28 is a tree) plays once before the Devon scene (VAR_PETALBURG_WOODS_STATE 0), then hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of re-running the guard",
+  "checks": "C422: the Petalburg Woods migration sighting (16,28; its pair was 15,28, a tree, until C423 moved it to 17,28: petalburg-woods-migration-east-tile-releases) plays once before the Devon scene (VAR_PETALBURG_WOODS_STATE 0), then hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of re-running the guard",
   "scenario": {
     "map": "MAP_PETALBURG_WOODS",
     "x": 16,
@@ -10,7 +10,7 @@
     "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
   },
   "steps": [
-    { "comment": "16,29 is plain e3 grass directly south of the only walkable trigger tile" },
+    { "comment": "16,29 is plain e3 grass directly south of trigger tile 16,28" },
     { "waitFor": "overworld", "maxFrames": 120 },
     { "walk": "up" },
     { "expectPlayer": { "x": 16, "y": 28 } },

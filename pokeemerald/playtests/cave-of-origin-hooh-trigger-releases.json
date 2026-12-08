@@ -1,0 +1,35 @@
+{
+  "name": "cave-of-origin-hooh-trigger-releases",
+  "checks": "C423: the Ho-Oh encounter trigger fires and hands the field back. Its only coord event sat on 9,7, a c1 MB_IMPASSABLE_NORTH wall (check_coord_triggers DEAD D1: the scene could never start); C423 moved it to 9,6 and added 9,5, the two corridor tiles right under Ho-Oh (9,3), so a player crossing row 5 or row 6 meets it. Stepping on 9,5 shakes the cave, plays Ho-Oh's cry, starts the Lv70 legendary battle; a Master Ball catch sets FLAG_CAUGHT_HO_OH and VAR_TEMP_1 1, and stepping back on is silent. The scenario boots inside the map: no warp in the game leads to CaveOfOrigin_UnusedRubySapphireMap1-3 (C423 finding)",
+  "scenario": {
+    "map": "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3",
+    "x": 8,
+    "y": 5,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED", "FLAG_LEGENDS_AWAKENED"],
+    "bag": { "ITEM_MASTER_BALL": 1 },
+    "party": [{ "species": "SPECIES_SALAMENCE", "level": 70, "moves": ["MOVE_DRAGON_CLAW"] }]
+  },
+  "steps": [
+    { "comment": "8,5 is e3 cave floor west of the trigger pair; FLAG_LEGENDS_AWAKENED keeps the ON_TRANSITION gate from warping the player out, and with Ho-Oh neither caught nor beaten it shows Ho-Oh and arms VAR_TEMP_1 0" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": 1, "x": 9, "y": 3, "visible": true } },
+    { "expectVar": { "VAR_TEMP_1": 0 } },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 9, "y": 5 } },
+    { "expectCry": { "species": "SPECIES_HO_OH", "maxFrames": 900 } },
+    { "waitFor": "battle", "maxFrames": 1800 },
+    { "catchWild": { "ball": "ITEM_MASTER_BALL" } },
+    { "talk": { "start": false } },
+    { "expectFlag": { "FLAG_CAUGHT_HO_OH": true } },
+    { "expectVar": { "VAR_TEMP_1": 1 } },
+    { "comment": "onward: east toward the B1F exit at 12,6" },
+    { "comment": "expectControl passes on a turn alone (the player faces another way after the scene), so the step itself is a walk" },
+    { "expectControl": "right" },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 10, "y": 5 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "left" },
+    { "expectPlayer": { "x": 9, "y": 5 } },
+    { "expectControl": "left" }
+  ]
+}

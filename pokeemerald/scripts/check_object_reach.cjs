@@ -13,7 +13,7 @@
 //    when `from` is not standable, when a warp_event tile is not reached, or when an
 //    object with a script (not "0x0") cannot be talked to from a reached tile.
 // R2 (all maps): fails for every object_event whose elevation is not 0, 1 or 15 and
-//    whose start tile has a water behaviour (map_reach isWater) or tile elevation 1
+//    whose start tile is map_reach tileClass 'water' (C423; was isWater) or tile elevation 1
 //    (an NPC standing on the sea). Genuine vanilla cases go in ALLOWLIST; Agent Oak
 //    NPCs awaiting a fix go in KNOWN_ISSUES (warning only). A stale entry in either fails.
 // Records floor: fails when R2 checked fewer than MIN_OBJECTS objects (parser broke).
@@ -51,10 +51,8 @@ const ALLOWLIST = {
 
 // NOT vanilla: Agent Oak NPCs on water, awaiting a move (warning only).
 // Remove an entry once the NPC is moved (a stale entry fails).
-const KNOWN_ISSUES = {
-  'Route110:15,75': 'C416 R2: migration twin Mia on ocean water',
-  'Route110:12,60': 'C416 R2: birdwatcher on ocean water',
-};
+// Empty since C423 (Route110 twin Mia -> 17,75 e4 on the cycling-road bridge, birdwatcher -> 11,73).
+const KNOWN_ISSUES = {};
 
 const objName = (o, i) => o.local_id || `#${i + 1} ${o.graphics_id} ${o.script}`;
 
@@ -95,7 +93,11 @@ function waterObjects(mapDir, objects) {
       out.push({ key: `${mapDir}:${o.x},${o.y}`, msg: `${objName(o, i)}: ${t.error}` });
       return;
     }
-    if (reach.isWater(t.behaviorName) || t.elevation === 1)
+    // tileClass checks collision before water, but a c1 water tile is still the sea: the
+    // Underwater_SeafloorCavern stolen-sub objects (ALLOWLIST) stand on c1 MB_DEEP_WATER (C423).
+    const cls = reach.tileClass(mapDir, o.x, o.y);
+    const sea = cls === 'water' || (cls === 'collision' && reach.isWater(t.behaviorName));
+    if (sea || t.elevation === 1)
       out.push({ key: `${mapDir}:${o.x},${o.y}`,
         msg: `${objName(o, i)} (elevation ${elev}) stands on ${t.behaviorName} tile elevation ${t.elevation}` });
   });
@@ -154,6 +156,12 @@ function selftest() {
     !reach.standable({ collision: 0, elevation: 3, behaviorName: 'MB_JUMP_SOUTH' }) &&
     !reach.standable({ collision: 0, elevation: 3, behaviorName: 'MB_OCEAN_WATER' }) &&
     reach.standable({ collision: 0, elevation: 3, behaviorName: 'MB_SHALLOW_WATER' }));
+  // (g) tileClass (C423), shared with the check_coord_triggers DEAD pass.
+  check('(g) tileClass: Pacifidlog landing 8,16 is walkable', reach.tileClass(pac, PACIFIDLOG_LANDING.x, PACIFIDLOG_LANDING.y) === 'walkable');
+  check('(g) tileClass: open ocean 13,19 (the C415 elder tile) is water', reach.tileClass(pac, 13, 19) === 'water');
+  check('(g) tileClass: the house wall 8,14 above the door 8,15 is collision', reach.tileClass(pac, 8, 14) === 'collision');
+  check('(g) tileClass: out of bounds is error', reach.tileClass(pac, layout.width, 0) === 'error');
+  check('(g) tileClass: a Route132 westward current (25,8) is water, not walkable', reach.tileClass('Route132', 25, 8) === 'water');
 
   const total = passed + failures.length;
   for (const f of failures) console.error(`check_object_reach selftest FAILED: ${f}`);

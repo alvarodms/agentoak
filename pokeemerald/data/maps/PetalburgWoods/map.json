@@ -292,7 +292,7 @@
     },
     {
       "type": "trigger",
-      "x": 15,
+      "x": 17,
       "y": 28,
       "elevation": 3,
       "var": "VAR_TEMP_2",

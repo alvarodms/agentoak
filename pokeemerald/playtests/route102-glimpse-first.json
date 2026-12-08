@@ -23,7 +23,7 @@
   },
   "steps": [
     {
-      "comment": "23,12 / 24,13 are walkable e3 grass with no event; 22,13 (the other trigger tile) is c1, 23,14 is c1; Rick (25,15, faces up, sight 2) and Calvin are marked beaten so no sight line interferes"
+      "comment": "23,12 is walkable e3 grass with no event; 24,13 is the second trigger tile since C423 (moved off the c1 rock 22,13; silent here because VAR_TEMP_2 is 1 by then), 23,14 is c1; Rick (25,15, faces up, sight 2) and Calvin are marked beaten so no sight line interferes"
     },
     {
       "waitFor": "overworld",

@@ -12,6 +12,10 @@ playtest gets one `playtest-failure` issue, closed automatically once it passes
 again. The cycle run's `playtests` artifact (kept 14 days) has the report and
 screenshots.
 
+## What lives here
+
+Only playtest *.json files live in this folder. Data manifests (e.g. scene_releases.json) live in scripts/data/; the loader rejects any non-playtest file here. After the last edit to playtests/ or src/emulator/, run `make gate` before finishing.
+
 The schema lives in `src/emulator/playtest.ts`. `npm test` rejects files that
 don't match it, and a file must be named after its `name`.
 

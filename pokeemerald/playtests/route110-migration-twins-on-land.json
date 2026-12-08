@@ -1,0 +1,42 @@
+{
+  "name": "route110-migration-twins-on-land",
+  "checks": "C423: the migration twins MIA & LIA stand side by side on the Cycling Road bridge, off the sea. C423 moved Mia from 15,75 (MB_OCEAN_WATER e1: on the sea, unreachable) to 17,75 beside Lia on 16,75, and set both to elevation 4: the bridge tiles are e15, only elevation 0 is a wildcard for objects (AreElevationsCompatible), and the vanilla cycling-road trainers on this bridge (Jacob 21,78) are e4, so an e3 twin could neither spot nor block a rider. A rider coming down the road and turning into column 17 is spotted, Mia's intro plays, the double battle is won, re-talking gives the post-battle line, and the field is free after",
+  "scenario": {
+    "map": "MAP_ROUTE110",
+    "x": 18,
+    "y": 73,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED", "FLAG_BADGE01_GET", "FLAG_BADGE02_GET"],
+    "defeatedTrainers": ["TRAINER_JASMINE", "TRAINER_JACOB"],
+    "party": [
+      { "species": "SPECIES_GOLEM", "level": 50, "moves": ["MOVE_ROCK_SLIDE"] },
+      { "species": "SPECIES_TYRANITAR", "level": 50, "moves": ["MOVE_ROCK_SLIDE"] }
+    ]
+  },
+  "steps": [
+    { "comment": "18,73 is the e4 cycling road (player elevation 4 after the first frame); Jasmine (16,73) and Jacob (21,78) are marked beaten so they can't spot first. Column 18 is outside both twins' sight (they face down from 16,75 / 17,75)" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": 37, "x": 17, "y": 75, "facing": "down", "visible": true } },
+    { "expectObject": { "id": 38, "x": 16, "y": 75, "facing": "down", "visible": true } },
+    { "walk": "down", "tiles": 4 },
+    { "expectPlayer": { "x": 18, "y": 77 } },
+    { "comment": "left into column 17, two tiles below Mia: inside her sight 3" },
+    { "walk": "left" },
+    { "talk": { "start": false } },
+    { "expectText": "This GROWLITHE followed us home" },
+    { "waitFor": "battle", "maxFrames": 1200 },
+    { "comment": "ROCK SLIDE hits both foes and never the partner: no target prompt (SURF would feed POLIWAG's WATER ABSORB)" },
+    { "battleTurns": { "move": 1, "until": ["used to HOENN, just like us"], "maxTurns": 6 } },
+    { "talk": { "start": false } },
+    { "expectScreen": "CB2_Overworld" },
+    { "expectBattleSummary": { "outcome": "win" } },
+    { "comment": "Mia walked to 17,76 to battle; re-talk from 17,77" },
+    { "expectObject": { "id": 37, "x": 17, "y": 76 } },
+    { "face": "up" },
+    { "talk": true },
+    { "expectText": "Have you seen other new POKeMON" },
+    { "expectBoxCount": 1 },
+    { "comment": "walk-after: the field is free" },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 18, "y": 77 } }
+  ]
+}
