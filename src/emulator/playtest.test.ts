@@ -35,6 +35,7 @@ import {
   checkFieldWeather,
   checkFlashLevel,
   encodeWarpData,
+  judgeControl,
   loadPlaytestFiles,
   loadPlaytests,
   messageBoxes,
@@ -145,6 +146,13 @@ describe("parsePlaytest", () => {
     expect(() => parsePlaytest(step({ slot: 7 }))).toThrow();
   });
 
+  it("accepts expectControl with a direction and optional frames only", () => {
+    const step = (s: unknown) => ({ ...MINIMAL, steps: [s] });
+    expect(() => parsePlaytest(step({ expectControl: "left" }))).not.toThrow();
+    expect(() => parsePlaytest(step({ expectControl: "up", frames: 30 }))).not.toThrow();
+    expect(() => parsePlaytest(step({ expectControl: "north" }))).toThrow();
+  });
+
   it("rejects names that cannot be screenshot directories", () => {
     expect(() => parsePlaytest({ ...MINIMAL, name: "has spaces" })).toThrow();
   });
@@ -165,6 +173,32 @@ describe("loadPlaytestFiles", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("names a data file (top-level array) as not a playtest and says where it belongs", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oak-pt-"));
+    try {
+      fs.writeFileSync(path.join(dir, "scene_releases.json"), JSON.stringify([{ scene: "x", pending: "C1" }]));
+      const [loaded] = loadPlaytestFiles([dir]);
+      expect(loaded.error).toContain("not a playtest (top-level array); data files belong in pokeemerald/scripts/data/");
+      expect(() => loadPlaytests([dir])).toThrow(/not a playtest \(top-level array\)/);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("judgeControl", () => {
+  const at = { x: 10, y: 12, facing: "up" as const };
+  it("passes when the player stepped or turned and no box opened", () => {
+    expect(judgeControl("up", 60, at, { ...at, y: 11 }, false)).toBeNull();
+    expect(judgeControl("left", 60, at, { ...at, facing: "left" }, false)).toBeNull();
+  });
+  it("fails a frozen player with where they stood", () => {
+    expect(judgeControl("up", 60, at, at, false)).toBe("player frozen after scene: held up 60 frames, still at 10,12 facing up");
+  });
+  it("fails when a box opened, even after a step", () => {
+    expect(judgeControl("up", 30, at, { ...at, y: 11 }, true)).toBe("scene re-fired: a box opened while holding up at 10,11");
   });
 });
 

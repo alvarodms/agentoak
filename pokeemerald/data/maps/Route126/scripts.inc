@@ -108,6 +108,7 @@ Route126_EventScript_SwimmerQuestOffer::
 	faceplayer
 	msgbox Route126_Text_SwimmerQuestOffer, MSGBOX_DEFAULT
 	setflag FLAG_QUEST_FOG_STARTED
+	setvar VAR_TEMP_1, 0 @ C422: re-arm the dive spot (muted on this visit before the quest started)
 	release
 	end
 
@@ -254,6 +255,7 @@ Route126_EventScript_DiveSpotTrigger::
 	lock
 	goto_if_set FLAG_QUEST_FOG_INVESTIGATED, Route126_EventScript_DiveSpotDone
 	goto_if_set FLAG_QUEST_FOG_STARTED, Route126_EventScript_DiveSequence
+	setvar VAR_TEMP_1, 1
 	release
 	end
 

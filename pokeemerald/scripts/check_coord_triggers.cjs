@@ -209,18 +209,7 @@ const REFIRE_ALLOWLIST = {
 // Same key -> {why, target: 'C<n>'}: a hack trigger whose gate var is persistent, so a setvar on
 // the no-op path would disable it for good. Warning only; fails once target <= the current cycle.
 const REFIRE_KNOWN_ISSUES = {
-  'MeteorFalls_1F_1R 9,16 VAR_METEOR_FALLS_STATE 1 MeteorFalls_1F_1R_EventScript_ColonySighting': { why: 'persistent VAR_METEOR_FALLS_STATE: the one-shot early-out (goto_if_set FLAG_METEOR_FALLS_COLONY_EVENT / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_METEOR_FALLS_STATE where FLAG_METEOR_FALLS_COLONY_EVENT is set, then delete this row', target: 'C422' },
-  'MeteorFalls_1F_1R 10,16 VAR_METEOR_FALLS_STATE 1 MeteorFalls_1F_1R_EventScript_ColonySighting': { why: 'same as 9,16', target: 'C422' },
-  'PetalburgWoods 15,28 VAR_PETALBURG_WOODS_STATE 0 PetalburgWoods_EventScript_MigrationSighting': { why: 'persistent VAR_PETALBURG_WOODS_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_PETALBURG_WOODS / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_PETALBURG_WOODS_STATE where FLAG_MIGRATION_PETALBURG_WOODS is set, then delete this row', target: 'C422' },
-  'PetalburgWoods 16,28 VAR_PETALBURG_WOODS_STATE 0 PetalburgWoods_EventScript_MigrationSighting': { why: 'same as 15,28', target: 'C422' },
-  'Route101 10,12 VAR_ROUTE101_STATE 3 Route101_EventScript_MigrationGlimpse': { why: 'persistent VAR_ROUTE101_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE101 / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_ROUTE101_STATE where FLAG_MIGRATION_GLIMPSE_ROUTE101 is set, then delete this row (its early-out runs lock; release on every step: a gate var of its own is the likely fix)', target: 'C422' },
-  'Route101 11,12 VAR_ROUTE101_STATE 3 Route101_EventScript_MigrationGlimpse': { why: 'same as 10,12', target: 'C422' },
-  'Route104 22,62 VAR_ROUTE104_STATE 0 Route104_EventScript_MigrationGlimpse': { why: 'persistent VAR_ROUTE104_STATE: the one-shot early-out (goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE104 / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_ROUTE104_STATE where FLAG_MIGRATION_GLIMPSE_ROUTE104 is set, then delete this row (lock; release on every step; vanilla Route104 scenes also read this var)', target: 'C422' },
-  'Route104 23,62 VAR_ROUTE104_STATE 0 Route104_EventScript_MigrationGlimpse': { why: 'same as 22,62', target: 'C422' },
-  'Route119 27,26 VAR_WEATHER_INSTITUTE_STATE 2 Route119_EventScript_MigrationSighting': { why: 'persistent VAR_WEATHER_INSTITUTE_STATE: the one-shot early-out (goto_if_set FLAG_ROUTE119_MIGRATION_EVENT / missing prerequisite) ends without advancing it, so every later step onto the tile re-runs the guard; advance VAR_WEATHER_INSTITUTE_STATE where FLAG_ROUTE119_MIGRATION_EVENT is set, then delete this row (vanilla Weather Institute var: give the storm tail a gate var of its own)', target: 'C422' },
-  'Route119 28,26 VAR_WEATHER_INSTITUTE_STATE 2 Route119_EventScript_MigrationSighting': { why: 'same as 27,26', target: 'C422' },
-  'Route126 10,38 VAR_TEMP_1 0 Route126_EventScript_DiveSpotTrigger': { why: 'VAR_TEMP_1, but FLAG_QUEST_FOG_STARTED is set on this map (the warm swimmer, Route126/scripts.inc), so a setvar on the no-quest path would mute the dive spot for the rest of the visit; fix = that setvar plus `setvar VAR_TEMP_1, 0` where the swimmer sets the flag (lock; release per step today)', target: 'C422' },
-  'SkyPillar_Top 14,9 VAR_TEMP_1 0 SkyPillar_Top_EventScript_CosmicArrival': { why: 'VAR_TEMP_1, but FLAG_DEFEATED_RAYQUAZA is set on this map (the Rayquaza battle, no warp after it), so a setvar on the guard path would hold Deoxys back until the next visit; fix = that setvar plus `setvar VAR_TEMP_1, 0` after each setflag FLAG_DEFEATED_RAYQUAZA (silent guard, no lock, today)', target: 'C422' },
+  // C422: all 12 C421 rows fixed (VAR_TEMP re-gate + re-arm; codebase-facts/script-trap-lints.md).
 };
 
 const isBlocking = (cmd) => BLOCKING.has(cmd) || BLOCKING_PREFIX.some((p) => cmd.startsWith(p));
@@ -496,7 +485,7 @@ function check(inputs, allowlist = ALLOWLIST, immediateAllow = IMMEDIATE_ALLOWLI
   };
   let frameRows = 0;
   // Every coord-trigger key (coordKey, var-0 included) and ON_FRAME key: the scene list that
-  // check_playtest R7 compares with playtests/scene_releases.json (C421).
+  // check_playtest R7 compares with scripts/data/scene_releases.json (C421, moved C422).
   const sceneKeys = [];
   for (const m of inputs.maps) for (const ev of m.json.coord_events || []) if (ev.type === 'trigger') sceneKeys.push(coordKey(m.name, ev));
   const usedFrame = new Set();

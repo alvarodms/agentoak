@@ -62,6 +62,8 @@
     { "walk": "up" },
     { "talk": true },
     { "expectText": "The generator quieted down." },
-    { "expectBoxCount": 1 }
+    { "expectBoxCount": 1 },
+    { "comment": "C422: the field answers after the last box and no box opens on the way back toward the spent switch 33,6 (check_playtest R7)" },
+    { "expectControl": "down" }
   ]
 }

@@ -99,6 +99,15 @@ const StepSchema = z.union([
   z.strictObject({ face: Direction }),
   z.strictObject({
     /**
+     * After a scene: wait for its script to end, then hold this direction for up to `frames`
+     * (default 60). Fails if the player neither moves nor turns ("player frozen after scene"),
+     * or if a message box opens meanwhile ("scene re-fired").
+     */
+    expectControl: Direction,
+    frames: z.number().int().positive().optional(),
+  }),
+  z.strictObject({
+    /**
      * Walk to a tile on this map: along the row first (x), then the column (y), or the column
      * first with yFirst. For a start tile that isn't fixed, e.g. after findWildBattle. Fails if blocked.
      */
@@ -384,7 +393,13 @@ export function loadPlaytestFiles(paths: string[]): LoadedPlaytest[] {
   );
   return files.map((file) => {
     try {
-      const test = parsePlaytest(JSON.parse(fs.readFileSync(file, "utf8")), file);
+      const json: unknown = JSON.parse(fs.readFileSync(file, "utf8"));
+      // C421 put a manifest array here and the runner gate rolled the harness back: name the fix.
+      if (json === null || typeof json !== "object" || Array.isArray(json)) {
+        const type = json === null ? "null" : Array.isArray(json) ? "array" : typeof json;
+        throw new Error(`${file}: not a playtest (top-level ${type}); data files belong in pokeemerald/scripts/data/`);
+      }
+      const test = parsePlaytest(json, file);
       return { file, name: test.name, test };
     } catch (err) {
       return { file, name: path.basename(file, ".json"), error: (err as Error).message };
@@ -532,6 +547,8 @@ async function runStep(
     }
     return;
   }
+
+  if ("expectControl" in step) return expectControl(s, step.expectControl, step.frames ?? 60);
 
   if ("walkTo" in step) {
     const { x, y, yFirst } = step.walkTo;
@@ -1520,6 +1537,75 @@ async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, l
   await s.hold([]);
   await s.run(8);
   if (!moved) fail(`${label}: blocked at ${before.x},${before.y} (${detail})`);
+}
+
+export interface ControlSnapshot {
+  x: number;
+  y: number;
+  facing: Facing;
+}
+
+/**
+ * expectControl's verdict: null when the player had control (the tile or the facing changed and no
+ * box opened), else the failure message. `after` is where the player was when the box opened, if one did.
+ */
+export function judgeControl(
+  dir: z.infer<typeof Direction>,
+  frames: number,
+  before: ControlSnapshot,
+  after: ControlSnapshot,
+  boxOpened: boolean,
+): string | null {
+  if (boxOpened) return `scene re-fired: a box opened while holding ${dir} at ${after.x},${after.y}`;
+  if (after.x !== before.x || after.y !== before.y || after.facing !== before.facing) return null;
+  return `player frozen after scene: held ${dir} ${frames} frames, still at ${after.x},${after.y} facing ${after.facing}`;
+}
+
+/** True while a field message box is on screen (sFieldMessageBoxMode != FIELD_MESSAGE_BOX_HIDDEN). */
+async function fieldBoxOpen(s: EmulatorSession): Promise<boolean> {
+  return (await s.readU8(s.symbols.address("sFieldMessageBoxMode"))) !== 0;
+}
+
+/**
+ * The expectControl step: waits (up to 300 frames) for the field script to end, then holds `dir`
+ * until the player moves or turns, or `frames` pass. A box opening at any point fails the step,
+ * which is how a trigger that re-fires on the tile shows up.
+ */
+async function expectControl(s: EmulatorSession, dir: z.infer<typeof Direction>, frames: number): Promise<void> {
+  const snap = async (): Promise<ControlSnapshot> => {
+    const { x, y, facing } = await s.readState();
+    return { x, y, facing };
+  };
+  const judge = (before: ControlSnapshot, after: ControlSnapshot, box: boolean) => {
+    const why = judgeControl(dir, frames, before, after, box);
+    if (why) fail(why);
+  };
+  let idleChecks = 0;
+  for (let f = 0; f < 300 && idleChecks < 2; f += 10) {
+    if (await fieldBoxOpen(s)) {
+      const here = await snap();
+      judge(here, here, true);
+    }
+    idleChecks = (await s.scriptIdle()) ? idleChecks + 1 : 0;
+    await s.run(10);
+  }
+  const before = await snap();
+  let after = before;
+  let box = false;
+  await s.hold(DIR_BUTTON[dir]);
+  for (let f = 0; f < frames; f += 2) {
+    await s.run(2);
+    after = await snap();
+    box = await fieldBoxOpen(s);
+    if (box || after.x !== before.x || after.y !== before.y || after.facing !== before.facing) break;
+  }
+  await s.hold([]);
+  // A trigger on the tile just reached starts its script once the step finishes.
+  for (let f = 0; f < 24 && !box; f += 4) {
+    await s.run(4);
+    box = await fieldBoxOpen(s);
+  }
+  judge(before, box ? await snap() : after, box);
 }
 
 /** The walkTo route: one direction per tile, the row (x) first unless yFirst. */

@@ -1,0 +1,33 @@
+{
+  "name": "route101-migration-glimpse-releases",
+  "checks": "C422: the Route 101 migration glimpse (10,12) plays once after the starter rescue (VAR_ROUTE101_STATE 3), then hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate; the rescue's setvar to 3 re-arms VAR_TEMP_2) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of lock/release on every step",
+  "scenario": {
+    "map": "MAP_ROUTE101",
+    "x": 9,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED",
+      "FLAG_HIDE_ROUTE_101_BIRCH_ZIGZAGOON_BATTLE", "FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG", "FLAG_HIDE_ROUTE_101_ZIGZAGOON"
+    ],
+    "vars": { "VAR_ROUTE101_STATE": 3 },
+    "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "9,12 and the 10,x column are plain grass (no wild battles); 11,12 (the other trigger) is tall grass; 10,13 is a ledge row" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 10, "y": 12 } },
+    { "talk": { "start": false } },
+    { "expectText": "The tall grass rustled violently" },
+    { "expectFlag": { "FLAG_MIGRATION_GLIMPSE_ROUTE101": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: north toward Oldale" },
+    { "expectControl": "up" },
+    { "walkTo": { "x": 10, "y": 11 } },
+    { "expectPlayer": { "x": 10, "y": 11 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 10, "y": 12 } },
+    { "expectControl": "up" }
+  ]
+}

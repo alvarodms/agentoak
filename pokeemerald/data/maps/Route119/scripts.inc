@@ -776,7 +776,10 @@ Route119_Text_MigrationSrJrPostBattle:
 @ Triggers once after Weather Institute cleared
 @ =============================================
 
+@ C422: gated on VAR_TEMP_2 == 0 (was VAR_WEATHER_INSTITUTE_STATE 2, which no path advanced: the tile re-fired every step).
+@ No re-arm: the only setvar to 2 on this map is in Route119_OnTransition (VAR_TEMPs are cleared on load anyway).
 Route119_EventScript_MigrationSighting::
+	goto_if_ne VAR_WEATHER_INSTITUTE_STATE, 2, Route119_EventScript_MigrationSighting_End
 	goto_if_set FLAG_ROUTE119_MIGRATION_EVENT, Route119_EventScript_MigrationSighting_End
 	lockall
 	@ Intensify the storm
@@ -808,9 +811,8 @@ Route119_EventScript_MigrationSighting::
 	@ Mark event complete
 	setflag FLAG_ROUTE119_MIGRATION_EVENT
 	releaseall
-	end
-
 Route119_EventScript_MigrationSighting_End::
+	setvar VAR_TEMP_2, 1
 	end
 
 Route119_Movement_HartleyApproach:

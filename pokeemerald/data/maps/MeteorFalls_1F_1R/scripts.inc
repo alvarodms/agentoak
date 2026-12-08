@@ -97,6 +97,7 @@ MeteorFalls_1F_1R_EventScript_MagmaStealsMeteoriteScene::
 	setflag FLAG_MET_ARCHIE_METEOR_FALLS
 	setflag FLAG_HIDE_FALLARBOR_TOWN_BATTLE_TENT_SCOTT
 	setvar VAR_METEOR_FALLS_STATE, 1
+	setvar VAR_TEMP_2, 0 @ C422: re-arm the colony sighting (gated on VAR_TEMP_2) for this visit
 	releaseall
 	end
 
@@ -320,10 +321,13 @@ MeteorFalls_1F_1R_Text_WhatsTeamMagmaDoingAtMtChimney:
 
 @ =============================================
 @ Migration Event: The Bagon Colony (C153)
-@ Triggers post-Badge 4 near the waterfall
+@ Triggers post-Badge 4 near the waterfall: C422 moved the pair from the pond (9,16/10,16, e1 water: never fired)
+@ to 15,17/15,18, the e4 ledge choke every Route 114 <-> stairs crossing passes
 @ =============================================
 
+@ C422: gated on VAR_TEMP_2 == 0 (was VAR_METEOR_FALLS_STATE 1, which no path advanced: the tile re-fired every step)
 MeteorFalls_1F_1R_EventScript_ColonySighting::
+	goto_if_ne VAR_METEOR_FALLS_STATE, 1, MeteorFalls_1F_1R_EventScript_ColonySighting_End
 	goto_if_set FLAG_METEOR_FALLS_COLONY_EVENT, MeteorFalls_1F_1R_EventScript_ColonySighting_End
 	goto_if_unset FLAG_BADGE04_GET, MeteorFalls_1F_1R_EventScript_ColonySighting_End
 	lockall
@@ -340,6 +344,8 @@ MeteorFalls_1F_1R_EventScript_ColonySighting::
 	waitmoncry
 	applymovement LOCALID_METEOR_FALLS_RESEARCHER, MeteorFalls_1F_1R_Movement_ResearcherApproach
 	waitmovement 0
+	applymovement LOCALID_METEOR_FALLS_RESEARCHER, Common_Movement_FacePlayer
+	waitmovement 0
 	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher1, MSGBOX_DEFAULT
 	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher2, MSGBOX_DEFAULT
 	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher3, MSGBOX_DEFAULT
@@ -353,9 +359,8 @@ MeteorFalls_1F_1R_EventScript_ColonySighting::
 	msgbox MeteorFalls_1F_1R_Text_ColonyPostBattle3, MSGBOX_DEFAULT
 	setflag FLAG_METEOR_FALLS_COLONY_EVENT
 	releaseall
-	end
-
 MeteorFalls_1F_1R_EventScript_ColonySighting_End::
+	setvar VAR_TEMP_2, 1
 	end
 
 MeteorFalls_1F_1R_EventScript_ColonyResearcher::
@@ -396,9 +401,10 @@ MeteorFalls_1F_1R_EventScript_ColonyResearcherWitness::
 	release
 	end
 
+@ C422: from the ledge bank 12,17 (was the waterfall tile 9,14) to 14,17, beside the trigger pair 15,17/15,18
 MeteorFalls_1F_1R_Movement_ResearcherApproach:
-	walk_down
-	walk_in_place_faster_down
+	walk_right
+	walk_right
 	step_end
 
 @ =============================================

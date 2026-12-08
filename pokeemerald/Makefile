@@ -177,7 +177,7 @@ MAKEFLAGS += --no-print-directory
 RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidynonmodern generated clean-generated
 # playtest/playtest_coda only re-invoke make (PLAYTEST=1/2 rom), which does the scanning itself
 RULES_NO_SCAN += playtest playtest_coda check_playtest_build
-.PHONY: all rom modern compare playtest playtest_coda check_playtest_build check_trainers check_ascii check_scripts check_flags check_encounters check_e4_rematches check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_species check_evolution check_map_scan check_battle_weather report_partner_typing report_obj_gfx_slots report_memory_budget check_generate_trainer check_new_beat check_coord_triggers check_scene_trainers check_intent check_memory check_all check_all_quick
+.PHONY: all rom modern compare playtest playtest_coda check_playtest_build check_trainers check_ascii check_scripts check_flags check_encounters check_e4_rematches check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_species check_evolution check_map_scan check_battle_weather report_partner_typing report_obj_gfx_slots report_memory_budget check_generate_trainer check_new_beat check_coord_triggers check_scene_trainers check_intent check_memory check_all check_all_quick gate
 .PHONY: $(RULES_NO_SCAN)
 
 # Trainer data validation
@@ -351,6 +351,13 @@ check_all: check_species check_encounters check_e4_rematches check_evolution che
 check_all_quick: check_scripts check_species check_trainers
 	@echo ""
 	@echo "=== Quick validation checks passed ==="
+
+# Mirrors the runner's harness gate (vitest + tsc over src/emulator and playtests/) plus the lints; no ROM build (C422)
+gate:
+	cd .. && npx vitest run
+	cd .. && npx tsc --noEmit
+	$(MAKE) -k check_all
+	@echo "=== gate passed ==="
 
 infoshell = $(foreach line, $(shell $1 | sed "s/ /__SPACE__/g"), $(info $(subst __SPACE__, ,$(line))))
 

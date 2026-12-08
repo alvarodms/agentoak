@@ -295,7 +295,7 @@
       "x": 15,
       "y": 28,
       "elevation": 3,
-      "var": "VAR_PETALBURG_WOODS_STATE",
+      "var": "VAR_TEMP_2",
       "var_value": "0",
       "script": "PetalburgWoods_EventScript_MigrationSighting"
     },
@@ -304,7 +304,7 @@
       "x": 16,
       "y": 28,
       "elevation": 3,
-      "var": "VAR_PETALBURG_WOODS_STATE",
+      "var": "VAR_TEMP_2",
       "var_value": "0",
       "script": "PetalburgWoods_EventScript_MigrationSighting"
     }

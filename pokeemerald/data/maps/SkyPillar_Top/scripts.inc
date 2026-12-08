@@ -82,6 +82,7 @@ SkyPillar_Top_EventScript_Rayquaza::
 	@ Caught - the trilogy concludes
 	setflag FLAG_CAUGHT_RAYQUAZA_GUARDIAN
 	setflag FLAG_DEFEATED_RAYQUAZA
+	setvar VAR_TEMP_1, 0 @ C422: re-arm CosmicArrival (its guard muted it on this visit)
 	msgbox SkyPillar_Top_Text_RayquazaCaught, MSGBOX_DEFAULT
 	releaseall
 	end
@@ -89,6 +90,7 @@ SkyPillar_Top_EventScript_Rayquaza::
 SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza::
 	setflag FLAG_DEFEATED_RAYQUAZA_GUARDIAN
 	setflag FLAG_DEFEATED_RAYQUAZA
+	setvar VAR_TEMP_1, 0 @ C422: re-arm CosmicArrival (its guard muted it on this visit)
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject VAR_LAST_TALKED
 	fadescreenswapbuffers FADE_FROM_BLACK
@@ -99,6 +101,7 @@ SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza::
 SkyPillar_Top_EventScript_EnhancedRanFromRayquaza::
 	setflag FLAG_DEFEATED_RAYQUAZA_GUARDIAN
 	setflag FLAG_DEFEATED_RAYQUAZA
+	setvar VAR_TEMP_1, 0 @ C422: re-arm CosmicArrival (its guard muted it on this visit)
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject VAR_LAST_TALKED
 	fadescreenswapbuffers FADE_FROM_BLACK
@@ -322,6 +325,7 @@ SkyPillar_Top_EventScript_CosmicNotCaught::
 	end
 
 SkyPillar_Top_EventScript_CosmicEnd::
+	setvar VAR_TEMP_1, 1
 	end
 
 @ --- Quest 7 text strings ---

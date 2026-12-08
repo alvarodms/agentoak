@@ -52,13 +52,8 @@ const ALLOWLIST = {
 // NOT vanilla: Agent Oak NPCs on water, awaiting a move (warning only).
 // Remove an entry once the NPC is moved (a stale entry fails).
 const KNOWN_ISSUES = {
-  'MeteorFalls_1F_1R:9,14': 'C416 R2: colony researcher on the MB_WATERFALL tile',
   'Route110:15,75': 'C416 R2: migration twin Mia on ocean water',
   'Route110:12,60': 'C416 R2: birdwatcher on ocean water',
-  'Route118:30,10': 'C416 R2: second-wave fisherman on ocean water',
-  'Route120:18,24': 'C416 R2: second-wave ranger on pond water',
-  'SlateportCity:38,9': 'C416 R2: postgame ex-Aqua grunt on ocean water',
-  'TerraCave_End:15,18': 'C416 R2: Magma admin on the cave pool',
 };
 
 const objName = (o, i) => o.local_id || `#${i + 1} ${o.graphics_id} ${o.script}`;

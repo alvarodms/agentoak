@@ -1,0 +1,29 @@
+{
+  "name": "route104-migration-glimpse-releases",
+  "checks": "C422: the Route 104 migration glimpse plays once (VAR_ROUTE104_STATE 0) and hands the field back. C422 moved its pair from 22,62/23,62 (c1 rock wall: the scene could never fire) to 24,62/25,62, the first walkable tiles east of the cliff, and gated it on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate) with every path setting VAR_TEMP_2 1, so stepping back on is silent",
+  "scenario": {
+    "map": "MAP_ROUTE104",
+    "x": 24,
+    "y": 63,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"],
+    "vars": { "VAR_ROUTE104_STATE": 0, "VAR_REPEL_STEP_COUNT": 250 },
+    "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "24,63 is plain grass south of the trigger; 24,61 north of it is tall grass, so a repel keeps wild battles out" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "walk": "up" },
+    { "expectPlayer": { "x": 24, "y": 62 } },
+    { "talk": { "start": false } },
+    { "expectText": "Something darted through the flowers" },
+    { "expectFlag": { "FLAG_MIGRATION_GLIMPSE_ROUTE104": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: north through the grass toward Petalburg Woods" },
+    { "expectControl": "up" },
+    { "expectPlayer": { "x": 24, "y": 61 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 24, "y": 62 } },
+    { "expectControl": "up" }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "name": "petalburg-woods-pen-scratch-releases",
+  "checks": "C422: First Ink already seen on page 1 (FLAG_FIELD_NOTES_PEN_LOTAD set, so the C396 legacy-save migration stays out of it); Petalburg Woods with SHROOMISH_HOENN caught plays the page-2 PenScratch (VAR_TEMP_7 2: SE_M_SKETCH, no text), sets FLAG_FIELD_NOTES_PEN_SHROOMISH, and the player walks on (check_playtest R7)",
+  "scenario": {
+    "map": "MAP_PETALBURG_WOODS",
+    "x": 16,
+    "y": 29,
+    "name": "SAGE",
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED", "FLAG_MIGRATION_PETALBURG_WOODS", "FLAG_RECEIVED_FIELD_NOTES", "FLAG_FIELD_NOTES_FIRST_INK", "FLAG_FIELD_NOTES_PEN_LOTAD"],
+    "vars": { "VAR_PETALBURG_WOODS_STATE": 1 },
+    "bag": { "ITEM_FIELD_NOTES": 1 },
+    "party": [{ "species": "SPECIES_SALAMENCE", "level": 50 }],
+    "caught": ["SPECIES_LOTAD_HOENN", "SPECIES_SHROOMISH_HOENN"]
+  },
+  "steps": [
+    { "comment": "PenScratch: pen flag set, delay, SE_M_SKETCH, end (no lockall, no text); 17,29 east of the start is plain grass" },
+    { "expectSound": { "song": "SE_M_SKETCH" } },
+    { "talk": { "start": false, "maxPresses": 5 } },
+    { "expectNoText": ["opened FIELD NOTES", "took out a pen", "ready on SELECT"] },
+    { "expectFlag": { "FLAG_FIELD_NOTES_PEN_SHROOMISH": true } },
+    { "expectControl": "right" }
+  ]
+}

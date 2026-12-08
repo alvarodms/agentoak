@@ -1,0 +1,42 @@
+{
+  "name": "meteor-falls-colony-sighting-releases",
+  "checks": "C422: the Meteor Falls Bagon colony sighting plays once after Badge 4 (VAR_METEOR_FALLS_STATE 1) and hands the field back after the Bagon battle. C422 moved the trigger pair from the pond (9,16/10,16, e1 water vs coord elevation 3: never fired) to the e4 ledge choke 15,17/15,18, moved the researcher off the waterfall tile 9,14 to the ledge bank 12,17 (e4, facing up at the falls), and gated the pair on VAR_TEMP_2 0 with every path setting VAR_TEMP_2 1, so stepping back on is silent",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 16,
+    "y": 18,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET", "FLAG_BADGE02_GET", "FLAG_BADGE03_GET", "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA", "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA", "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO"
+    ],
+    "vars": { "VAR_METEOR_FALLS_STATE": 1 },
+    "party": [{ "species": "SPECIES_CROBAT", "level": 50 }]
+  },
+  "steps": [
+    { "comment": "16,18 is the e4 ledge east of the trigger pair; the researcher stands on 12,17 facing the falls" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": "LOCALID_METEOR_FALLS_RESEARCHER", "x": 12, "y": 17, "facing": "up" } },
+    { "screenshot": "researcher-faces-falls" },
+    { "walk": "left" },
+    { "expectPlayer": { "x": 15, "y": 18 } },
+    { "talk": { "start": false } },
+    { "expectText": "Shh! Stay still" },
+    { "comment": "the scripted Bagon battle: a level-50 Crobat outruns it, so RUN always works" },
+    { "waitFor": "battle" },
+    { "waitForBattleText": "What will" },
+    { "press": "RIGHT" },
+    { "press": "DOWN" },
+    { "press": "A" },
+    { "talk": { "start": false } },
+    { "expectFlag": { "FLAG_METEOR_FALLS_COLONY_EVENT": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: west along the ledge to the stairs and the cave interior" },
+    { "expectControl": "left" },
+    { "walkTo": { "x": 14, "y": 18 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "right" },
+    { "expectPlayer": { "x": 15, "y": 18 } },
+    { "expectControl": "left" }
+  ]
+}

@@ -236,6 +236,7 @@ Route101_EventScript_BirchsBag::
 	setflag FLAG_HIDE_ROUTE_101_BIRCH_STARTERS_BAG
 	setvar VAR_BIRCH_LAB_STATE, 2
 	setvar VAR_ROUTE101_STATE, 3
+	setvar VAR_TEMP_2, 0 @ C422: re-arm the migration glimpse (gated on VAR_TEMP_2)
 	clearflag FLAG_HIDE_MAP_NAME_POPUP
 	checkplayergender
 	call_if_eq VAR_RESULT, MALE, Route101_EventScript_HideMayInBedroom
@@ -296,7 +297,9 @@ Route101_Text_WildPokemonInTallGrass:
 	.string "If you want to catch POKéMON, you have\n"
 	.string "to go into the tall grass and search.$"
 
+@ C422: gated on VAR_TEMP_2 == 0 (was VAR_ROUTE101_STATE 3, which no path advanced: lock/release on every step)
 Route101_EventScript_MigrationGlimpse::
+	goto_if_ne VAR_ROUTE101_STATE, 3, Route101_EventScript_MigrationGlimpse_End
 	lock
 	goto_if_unset FLAG_ADVENTURE_STARTED, Route101_EventScript_MigrationGlimpse_End
 	goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE101, Route101_EventScript_MigrationGlimpse_End
@@ -307,6 +310,7 @@ Route101_EventScript_MigrationGlimpse::
 	msgbox Route101_Text_MigrationGlimpse2, MSGBOX_DEFAULT
 	setflag FLAG_MIGRATION_GLIMPSE_ROUTE101
 Route101_EventScript_MigrationGlimpse_End::
+	setvar VAR_TEMP_2, 1
 	release
 	end
 

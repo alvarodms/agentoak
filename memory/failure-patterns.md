@@ -35,7 +35,7 @@ Build failures and errors encountered, their causes, and how they were (or could
 
 ## Non-playtest JSON in playtests/ rolls back the harness (C421, again after C377) — CRITICAL
 **Symptom**: C421 put the scene-release manifest (a JSON array) in pokeemerald/playtests/; the runner gate `npx vitest run` parses every playtests/*.json as a playtest, failed, and discarded ALL src/emulator edits, so 19 playtests using the new `expectControl` step became invalid (suite 210/230).
-**Rule**: playtests/ holds playtests only (data goes in scripts/data/). Before finishing a harness change run `npx vitest run` and `npx tsc --noEmit` from the repo root AFTER the last playtests/ edit, not only after the code edit.
+**Rule**: playtests/ holds playtests only (data goes in scripts/data/). Before finishing a harness change run `npx vitest run` and `npx tsc --noEmit` from the repo root AFTER the last playtests/ edit, not only after the code edit. Guarded since C422: the loader throws "not a playtest (top-level array)" and `make gate` runs both checks plus check_all.
 
 ## Archived (C390)
 - Budget: absolute `/__w/agentoak/agentoak/` paths, no `cd`; start edits by action ~15-25; cap planning research ~60 actions (C110-308).

@@ -1,0 +1,29 @@
+{
+  "name": "petalburg-woods-migration-releases",
+  "checks": "C422: the Petalburg Woods migration sighting (16,28; 15,28 is a tree) plays once before the Devon scene (VAR_PETALBURG_WOODS_STATE 0), then hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of re-running the guard",
+  "scenario": {
+    "map": "MAP_PETALBURG_WOODS",
+    "x": 16,
+    "y": 29,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"],
+    "vars": { "VAR_PETALBURG_WOODS_STATE": 0 },
+    "party": [{ "species": "SPECIES_MARSHTOMP", "level": 20 }]
+  },
+  "steps": [
+    { "comment": "16,29 is plain e3 grass directly south of the only walkable trigger tile" },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "walk": "up" },
+    { "expectPlayer": { "x": 16, "y": 28 } },
+    { "talk": { "start": false } },
+    { "expectText": "A small yellow creature just bolted" },
+    { "expectFlag": { "FLAG_MIGRATION_PETALBURG_WOODS": true } },
+    { "expectVar": { "VAR_TEMP_2": 1 } },
+    { "comment": "onward: deeper into the woods toward Rustboro" },
+    { "expectControl": "up" },
+    { "expectPlayer": { "x": 16, "y": 27 } },
+    { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 16, "y": 28 } },
+    { "expectControl": "up" }
+  ]
+}

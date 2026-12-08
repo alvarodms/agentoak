@@ -517,7 +517,9 @@ PetalburgWoods_Text_TrainerTipsPP:
 @ A Pikachu dashes across the path, startling the player
 @ =============================================
 
+@ C422: gated on VAR_TEMP_2 == 0 (was VAR_PETALBURG_WOODS_STATE 0, which no path advanced: the tile re-fired every step)
 PetalburgWoods_EventScript_MigrationSighting::
+	goto_if_ne VAR_PETALBURG_WOODS_STATE, 0, PetalburgWoods_EventScript_MigrationSighting_End
 	goto_if_set FLAG_MIGRATION_PETALBURG_WOODS, PetalburgWoods_EventScript_MigrationSighting_End
 	goto_if_unset FLAG_ADVENTURE_STARTED, PetalburgWoods_EventScript_MigrationSighting_End
 	lockall
@@ -545,9 +547,8 @@ PetalburgWoods_EventScript_MigrationSighting::
 	@ Mark event complete
 	setflag FLAG_MIGRATION_PETALBURG_WOODS
 	releaseall
-	end
-
 PetalburgWoods_EventScript_MigrationSighting_End::
+	setvar VAR_TEMP_2, 1
 	end
 
 PetalburgWoods_Movement_MigrationDash:

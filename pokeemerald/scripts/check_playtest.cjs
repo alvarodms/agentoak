@@ -38,7 +38,7 @@
 //       NewGameInitData runs before the preset) and left alone by the preset,
 //       nor allowlisted (the preset's hideAllowlist, each entry with a reason;
 //       a stale entry also fails).
-//   R7. (C421, the "frozen after a scene" family: #226) playtests/scene_releases.json, one row
+//   R7. (C421, the "frozen after a scene" family: #226) scripts/data/scene_releases.json (moved out of playtests/ C422), one row
 //       per hack-added scene: every coord trigger and ON_FRAME row whose key (check_coord_triggers
 //       sceneKeys: "<Map> <x>,<y> <VAR> <VALUE> <SCRIPT>" / "<Map> <VAR> <VALUE> <SCRIPT>") is
 //       not in the frozen vanilla list scripts/data/vanilla_scene_keys.json. A row is
@@ -416,7 +416,7 @@ function checkRouteHides(p, preset, resetFlags, errors) {
 
 // ---- R7 scene-release manifest (C421) ----------------------------------------
 
-const SCENES_JSON = path.join(ROOT, 'playtests/scene_releases.json');
+const SCENES_JSON = path.join(ROOT, 'scripts/data/scene_releases.json');
 const VANILLA_SCENES = path.join(ROOT, 'scripts/data/vanilla_scene_keys.json');
 const MIN_VANILLA_SCENES = 500; // C421: 629 keys; fewer means the baseline file was damaged
 const PASSIVE_STEPS = ['screenshot', 'comment'];
@@ -447,7 +447,7 @@ function checkSceneReleases(keys, vanilla, rows, playtest, cycle) {
       if (expired(r.pending, cycle)) errors.push(`R7 "${r.scene}": pending ${r.pending} has arrived (current C${cycle}); write its expectControl playtest or re-plan it`);
     } else errors.push(`R7 "${r.scene}": a row needs a playtest or a pending cycle`);
   }
-  for (const k of hack) if (!byScene.has(k)) errors.push(`R7 hack-added scene "${k}" has no playtests/scene_releases.json row: add {scene, playtest} (ending in expectControl) or {scene, pending: "C<n>", why}`);
+  for (const k of hack) if (!byScene.has(k)) errors.push(`R7 hack-added scene "${k}" has no scripts/data/scene_releases.json row: add {scene, playtest} (ending in expectControl) or {scene, pending: "C<n>", why}`);
   return { errors, hack: hack.length, covered: rows.filter((r) => r.playtest && have.has(r.scene)).length, pending: rows.filter((r) => r.pending).length };
 }
 
@@ -602,7 +602,7 @@ function main() {
   if (vanillaScenes.length < MIN_VANILLA_SCENES) errors.push(`[scenes] R7 only ${vanillaScenes.length} keys in scripts/data/vanilla_scene_keys.json (< ${MIN_VANILLA_SCENES})`);
   const scenes = checkSceneReleases(sceneKeys(), vanillaScenes, JSON.parse(fs.readFileSync(SCENES_JSON, 'utf8')), readPlaytestFile, cycle);
   errors.push(...scenes.errors.map((e) => `[scenes] ${e}`));
-  oks.push(`check_playtest: OK [scenes] playtests/scene_releases.json (${scenes.hack} hack-added scenes: ${scenes.covered} end in expectControl, ${scenes.pending} pending)`);
+  oks.push(`check_playtest: OK [scenes] scripts/data/scene_releases.json (${scenes.hack} hack-added scenes: ${scenes.covered} end in expectControl, ${scenes.pending} pending)`);
   for (const preset of PRESETS) {
     const errs = [];
     const file = path.join(ROOT, preset.file);

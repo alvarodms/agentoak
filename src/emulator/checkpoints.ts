@@ -80,7 +80,7 @@ const SLATEPORT_ARRIVAL: Checkpoint = {
     VAR_BRINEY_LOCATION: 3,
     // VAR_RUSTBORO_CITY_STATE=8: after the rival/Briney's cottage (data/maps/Route104_MrBrineysHouse/scripts.inc:78); Rustboro OnFrame waits on 6 (RustboroCity/scripts.inc:28)
     VAR_RUSTBORO_CITY_STATE: 8,
-    // VAR_ROUTE104_STATE=2: Route104_MrBrineysHouse/scripts.inc:79; Route104 coord events want 0 (22,62/23,62) or 1 (17,51), so none fire
+    // VAR_ROUTE104_STATE=2: Route104_MrBrineysHouse/scripts.inc:79; Route104 coord events want 0 (24,62/25,62 since C422) or 1 (17,51), so none fire
     VAR_ROUTE104_STATE: 2,
     // VAR_PETALBURG_WOODS_STATE=1: data/maps/PetalburgWoods/scripts.inc:141 (grunt scene done)
     VAR_PETALBURG_WOODS_STATE: 1,

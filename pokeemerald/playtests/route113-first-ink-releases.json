@@ -1,0 +1,22 @@
+{
+  "name": "route113-first-ink-releases",
+  "checks": "C422: Route 113 with VULPIX_HOENN caught and no First Ink yet plays the page-4 First Ink (VAR_TEMP_7 1: the pen moment with text), sets FLAG_FIELD_NOTES_FIRST_INK, and the player walks on (check_playtest R7)",
+  "scenario": {
+    "map": "MAP_ROUTE113",
+    "x": 41,
+    "y": 7,
+    "name": "SAGE",
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_RECEIVED_FIELD_NOTES"],
+    "vars": { "VAR_REPEL_STEP_COUNT": 200 },
+    "bag": { "ITEM_FIELD_NOTES": 1 },
+    "party": [{ "species": "SPECIES_SALAMENCE", "level": 50 }],
+    "caught": ["SPECIES_VULPIX_HOENN"]
+  },
+  "steps": [
+    { "comment": "the cue starts by itself on the first free frame (ON_RESUME arms VAR_TEMP_7, ON_FRAME fires); 41,6 is the step pen-scratch-page4-vulpix takes" },
+    { "talk": { "start": false } },
+    { "expectText": ["SAGE opened FIELD NOTES", "and took out a pen."] },
+    { "expectFlag": { "FLAG_FIELD_NOTES_FIRST_INK": true } },
+    { "expectControl": "up" }
+  ]
+}

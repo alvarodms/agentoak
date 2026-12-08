@@ -1295,7 +1295,9 @@ Route104_Text_BrendanPostBattle:
 	.string "Like MR. BRINEY, it's important to\n"
 	.string "become friends with your POKéMON.$"
 
+@ C422: gated on VAR_TEMP_2 == 0 (was VAR_ROUTE104_STATE 0, which no path advanced: lock/release on every step)
 Route104_EventScript_MigrationGlimpse::
+	goto_if_ne VAR_ROUTE104_STATE, 0, Route104_EventScript_MigrationGlimpse_End
 	lock
 	goto_if_unset FLAG_ADVENTURE_STARTED, Route104_EventScript_MigrationGlimpse_End
 	goto_if_set FLAG_MIGRATION_GLIMPSE_ROUTE104, Route104_EventScript_MigrationGlimpse_End
@@ -1306,6 +1308,7 @@ Route104_EventScript_MigrationGlimpse::
 	msgbox Route104_Text_MigrationGlimpse2, MSGBOX_DEFAULT
 	setflag FLAG_MIGRATION_GLIMPSE_ROUTE104
 Route104_EventScript_MigrationGlimpse_End::
+	setvar VAR_TEMP_2, 1
 	release
 	end
 
