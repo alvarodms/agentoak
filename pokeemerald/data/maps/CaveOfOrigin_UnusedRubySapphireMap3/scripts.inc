@@ -3,6 +3,7 @@ CaveOfOrigin_UnusedRubySapphireMap3_MapScripts::
 	map_script MAP_SCRIPT_ON_RESUME, CaveOfOrigin_Depths_OnResume
 	.byte 0
 
+@ C424: entered by the B1F hole (gated on the same flag); the setwarp below is a vestigial guard.
 CaveOfOrigin_Depths_OnTransition:
 	@ Gate: warp player out if climax not triggered
 	goto_if_unset FLAG_LEGENDS_AWAKENED, CaveOfOrigin_Depths_EventScript_WarpOut

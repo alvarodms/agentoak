@@ -1,0 +1,29 @@
+{
+  "name": "cave-of-origin-b1f-hole-fall-releases",
+  "checks": "C424 scene release for the B1F ON_FRAME row VAR_ICE_STEP_COUNT 0 EventScript_FallDownHole (vanilla cave-hole recipe, as MirageTower_3F). Both that row and the hole tile itself (TryStartMiscWalkingScripts on MB_CRACKED_FLOOR_HOLE) run EventScript_FallDownHole: lockall, fall, warphole to the setholewarp map. The player lands on 6,5 of Ho-Oh's chamber and walks on at once; the field is handed back after the fall",
+  "scenario": {
+    "map": "MAP_CAVE_OF_ORIGIN_B1F",
+    "x": 6,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_HIDE_CAVE_OF_ORIGIN_B1F_WALLACE",
+      "FLAG_LEGENDS_AWAKENED"
+    ],
+    "vars": { "VAR_REPEL_STEP_COUNT": 250 },
+    "party": [{ "species": "SPECIES_SALAMENCE", "level": 70 }]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "comment": "ON_TRANSITION (CaveHole_FixCrackedGround) ran at boot, so the ON_FRAME row is quiet until the player steps into the hole" },
+    { "expectPlayer": { "map": "MAP_CAVE_OF_ORIGIN_B1F", "x": 6, "y": 4 } },
+    { "walk": "down" },
+    { "waitFor": "overworld", "maxFrames": 600 },
+    { "wait": 120 },
+    { "expectPlayer": { "map": "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3", "x": 6, "y": 5 } },
+    { "expectControl": "right" }
+  ]
+}

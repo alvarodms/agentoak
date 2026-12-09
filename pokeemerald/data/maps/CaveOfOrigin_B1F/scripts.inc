@@ -1,5 +1,24 @@
 CaveOfOrigin_B1F_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, CaveOfOrigin_B1F_OnLoad
+	map_script MAP_SCRIPT_ON_FRAME_TABLE, CaveHole_CheckFallDownHole
+	map_script MAP_SCRIPT_ON_TRANSITION, CaveHole_FixCrackedGround
+	map_script MAP_SCRIPT_ON_RESUME, CaveOfOrigin_B1F_SetHoleWarp
 	.byte 0
+
+@ C424: after the legends awaken (postgame only), the B1F floor has given way into the old R/S depths
+@ where HO-OH waits. Vanilla cave-hole fall; lands on the same x,y of UnusedRubySapphireMap3.
+@ 6,5 is in view of the arrival ladder (9,3 -> 9,4) and off the ring path, so the player can walk around it.
+CaveOfOrigin_B1F_OnLoad:
+	goto_if_unset FLAG_SYS_GAME_CLEAR, CaveOfOrigin_B1F_OnLoadEnd
+	goto_if_unset FLAG_LEGENDS_AWAKENED, CaveOfOrigin_B1F_OnLoadEnd
+	setmetatile 6, 5, METATILE_Cave_CrackedFloor_Hole, FALSE
+CaveOfOrigin_B1F_OnLoadEnd:
+	end
+
+CaveOfOrigin_B1F_SetHoleWarp:
+	setstepcallback STEP_CB_CRACKED_FLOOR
+	setholewarp MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3
+	end
 
 CaveOfOrigin_B1F_EventScript_Wallace::
 	lock

@@ -1,0 +1,29 @@
+{
+  "name": "cave-of-origin-b1f-sealed-before-awakening",
+  "checks": "C424: the B1F hole to Ho-Oh's chamber stays shut until Birch's reveal. Postgame (FLAG_SYS_GAME_CLEAR) but FLAG_LEGENDS_AWAKENED unset: 6,5 is plain cave floor, the player walks over it and on without falling (the ON_TRANSITION CaveHole_FixCrackedGround keeps the ON_FRAME fall row quiet)",
+  "scenario": {
+    "map": "MAP_CAVE_OF_ORIGIN_B1F",
+    "x": 9,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_HIDE_CAVE_OF_ORIGIN_B1F_WALLACE"
+    ],
+    "vars": { "VAR_REPEL_STEP_COUNT": 250 },
+    "party": [{ "species": "SPECIES_SALAMENCE", "level": 70 }]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectFlag": { "FLAG_LEGENDS_AWAKENED": false } },
+    { "screenshot": "b1f-before" },
+    { "walkTo": { "x": 6, "y": 5 } },
+    { "wait": 120 },
+    { "expectPlayer": { "map": "MAP_CAVE_OF_ORIGIN_B1F", "x": 6, "y": 5 } },
+    { "walk": "left" },
+    { "wait": 120 },
+    { "expectPlayer": { "map": "MAP_CAVE_OF_ORIGIN_B1F", "x": 5, "y": 5 } }
+  ]
+}

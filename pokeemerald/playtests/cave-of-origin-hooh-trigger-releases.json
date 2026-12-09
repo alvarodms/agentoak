@@ -1,6 +1,6 @@
 {
   "name": "cave-of-origin-hooh-trigger-releases",
-  "checks": "C423: the Ho-Oh encounter trigger fires and hands the field back. Its only coord event sat on 9,7, a c1 MB_IMPASSABLE_NORTH wall (check_coord_triggers DEAD D1: the scene could never start); C423 moved it to 9,6 and added 9,5, the two corridor tiles right under Ho-Oh (9,3), so a player crossing row 5 or row 6 meets it. Stepping on 9,5 shakes the cave, plays Ho-Oh's cry, starts the Lv70 legendary battle; a Master Ball catch sets FLAG_CAUGHT_HO_OH and VAR_TEMP_1 1, and stepping back on is silent. The scenario boots inside the map: no warp in the game leads to CaveOfOrigin_UnusedRubySapphireMap1-3 (C423 finding)",
+  "checks": "C423: the Ho-Oh encounter trigger fires and hands the field back. Its only coord event sat on 9,7, a c1 MB_IMPASSABLE_NORTH wall (check_coord_triggers DEAD D1: the scene could never start); C423 moved it to 9,6 and added 9,5, the two corridor tiles right under Ho-Oh (9,3), so a player crossing row 5 or row 6 meets it. Stepping on 9,5 shakes the cave, plays Ho-Oh's cry, starts the Lv70 legendary battle; a Master Ball catch sets FLAG_CAUGHT_HO_OH and VAR_TEMP_1 1, and stepping back on is silent. Since C424 a postgame player enters through the B1F hole (cave-of-origin-hooh-walk-in walks it); this test boots inside the map only for speed",
   "scenario": {
     "map": "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3",
     "x": 8,
