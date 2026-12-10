@@ -95,4 +95,5 @@ Tips from writing the first suite:
 - Put the player on a walkable tile next to the target; a scenario can drop them on water.
 - Text prints at the default (mid) speed; `talk` handles it, but raw `press`/`wait` scripts need a few hundred frames per box.
 - Leaving through an indoor exit mat: walk onto the mat, then `press DOWN` (the warp fires on the press, not the step). `wait` a few hundred frames and check the new map with `expectPlayer`. Coming back in is an ordinary `walk` onto the door.
-- Not possible yet: checking the bag, surfing or fishing, a battle message history. **Add the step yourself** in `src/emulator/playtest.ts` (schema + `runStep()` + a unit test + a row here) when a playtest needs it.
+- Surfing and diving need no special step (C426): face the water and `talk` with `"answers": ["yes"]` (the SURF/DIVE prompt). Underwater, `press B` then `talk` with `"start": false, "answers": ["yes"]` surfaces. See primal-saga-route128-dive.
+- Not possible yet: checking the bag, fishing, a battle message history. **Add the step yourself** in `src/emulator/playtest.ts` (schema + `runStep()` + a unit test + a row here) when a playtest needs it.

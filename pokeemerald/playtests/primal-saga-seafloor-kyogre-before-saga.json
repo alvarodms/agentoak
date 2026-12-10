@@ -1,0 +1,88 @@
+{
+  "name": "primal-saga-seafloor-kyogre-before-saga",
+  "checks": "C426: a postgame player who never reached Birch's caves directive (no FLAG_ALL_SIGNS_REPORTED) finds Room 9 empty: no Kyogre, and 17,42 is quiet",
+  "scenario": {
+    "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+    "x": 16,
+    "y": 42,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_1",
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_2",
+      "TRAINER_AQUA_ADMIN_SEAFLOOR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SEAFLOOR_CAVERN_KYOGRE",
+        "absent": true
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+        "x": 17,
+        "y": 42
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_DETECT",
+        "frames": 300
+      }
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_PRIMAL_KYOGRE": false,
+        "FLAG_DEFEATED_PRIMAL_KYOGRE": false,
+        "FLAG_SEAFLOOR_CAVERN_INVESTIGATED": false
+      }
+    }
+  ]
+}

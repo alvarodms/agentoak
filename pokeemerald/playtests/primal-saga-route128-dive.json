@@ -1,0 +1,188 @@
+{
+  "name": "primal-saga-route128-dive",
+  "checks": "C426 saga walk step 2, the way down: from the Route 128 island (Steven's, 40,23) a postgame player SURFs south, DIVEs on the deep-water patch at 38,27, swims up into the underwater door at 38,26 (Underwater_Route128 → Underwater_SeafloorCavern), surfaces with B into SEAFLOOR CAVERN's entrance pool (10,17) and walks up to the Room 1 door. Field-move prompts are answered through talk answers; no harness change",
+  "scenario": {
+    "map": "MAP_ROUTE128",
+    "x": 40,
+    "y": 23,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_HIDE_ROUTE_128_STEVEN",
+      "FLAG_HIDE_ROUTE_128_ARCHIE",
+      "FLAG_HIDE_ROUTE_128_MAXIE",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ENTRANCE_AQUA_GRUNT"
+    ],
+    "vars": {
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_ROUTE128_STATE": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_WAILORD",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "down"
+    },
+    {
+      "comment": "facing the sea: the SURF prompt, YES"
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ],
+        "maxPresses": 300
+      }
+    },
+    {
+      "expectText": "SURF"
+    },
+    {
+      "comment": "SURF itself carries the player onto 40,24"
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE128",
+        "x": 38,
+        "y": 27
+      }
+    },
+    {
+      "screenshot": "route128-dive-patch-visible"
+    },
+    {
+      "comment": "on the dark deep-water patch: the DIVE prompt, YES"
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ],
+        "maxPresses": 300
+      }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_UNDERWATER_ROUTE128",
+        "x": 38,
+        "y": 27
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_UNDERWATER_SEAFLOOR_CAVERN",
+        "x": 6,
+        "y": 7
+      }
+    },
+    {
+      "comment": "B underwater: 'Light is filtering down from above', YES surfaces into the cavern's pool"
+    },
+    {
+      "press": "B"
+    },
+    {
+      "talk": {
+        "start": false,
+        "answers": [
+          "yes"
+        ],
+        "maxPresses": 300
+      }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ENTRANCE",
+        "x": 10,
+        "y": 17
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 16
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM1"
+      }
+    }
+  ]
+}

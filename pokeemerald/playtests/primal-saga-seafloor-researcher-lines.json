@@ -1,0 +1,83 @@
+{
+  "name": "primal-saga-seafloor-researcher-lines",
+  "checks": "C426: the Room 9 researcher (8,6, talked to from 9,6) is colour only now. Before Kyogre: one 'Something massive' line, and FLAG_SEAFLOOR_CAVERN_INVESTIGATED stays unset (the encounter sets it)",
+  "scenario": {
+    "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+    "x": 9,
+    "y": 6,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_1",
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_2",
+      "TRAINER_AQUA_ADMIN_SEAFLOOR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Something massive"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectNoText": "PROF. BIRCH must hear"
+    },
+    {
+      "expectFlag": {
+        "FLAG_SEAFLOOR_CAVERN_INVESTIGATED": false,
+        "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE": false
+      }
+    }
+  ]
+}

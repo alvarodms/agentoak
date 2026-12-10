@@ -499,6 +499,11 @@ Route119_WeatherInstitute_2F_EventScript_HartleyReturn::
 Route119_WeatherInstitute_2F_EventScript_HartleyQuestDone::
 	lock
 	faceplayer
+	@ C426 (425b): after Hartley's report the scientist goes back to vanilla abnormal-weather tracking (lost since C192),
+	@ except while the PRIMAL STIRRING still waits on KYOGRE: no MARINE CAVE (a second KYOGRE) until it is settled
+	goto_if_unset FLAG_ALL_SIGNS_REPORTED, Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather
+	goto_if_set FLAG_CAUGHT_PRIMAL_KYOGRE, Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather
+	goto_if_set FLAG_DEFEATED_PRIMAL_KYOGRE, Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather
 	msgbox Route119_WeatherInstitute_2F_Text_HartleyQuestDone, MSGBOX_DEFAULT
 	release
 	end

@@ -11,7 +11,6 @@ SeafloorCavern_Room9_EventScript_TryShowPrimalKyogre::
 	goto_if_set FLAG_CAUGHT_PRIMAL_KYOGRE, SeafloorCavern_Room9_EventScript_HidePrimalKyogre
 	goto_if_set FLAG_DEFEATED_PRIMAL_KYOGRE, SeafloorCavern_Room9_EventScript_HidePrimalKyogre
 	goto_if_unset FLAG_ALL_SIGNS_REPORTED, SeafloorCavern_Room9_EventScript_HidePrimalKyogre
-	goto_if_unset FLAG_SEAFLOOR_CAVERN_INVESTIGATED, SeafloorCavern_Room9_EventScript_HidePrimalKyogre
 	clearflag FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE
 	setvar VAR_TEMP_1, 0
 	return
@@ -33,35 +32,29 @@ SeafloorCavern_Room9_EventScript_TryRemoveKyogre::
 
 @ === Deep-Sea Researcher (Primal Stirring investigation) ===
 
+@ C426: optional colour only. KYOGRE no longer waits on this talk; the encounter sets the investigated flag
 SeafloorCavern_Room9_EventScript_DeepSeaResearcher::
 	lock
 	faceplayer
-	goto_if_set FLAG_SEAFLOOR_CAVERN_INVESTIGATED, SeafloorCavern_Room9_EventScript_DeepSeaResearcherShort
-	msgbox SeafloorCavern_Room9_Text_DeepSeaResearcherFull, MSGBOX_DEFAULT
-	setflag FLAG_SEAFLOOR_CAVERN_INVESTIGATED
-	release
-	end
-
-SeafloorCavern_Room9_EventScript_DeepSeaResearcherShort::
+	goto_if_set FLAG_CAUGHT_PRIMAL_KYOGRE, SeafloorCavern_Room9_EventScript_DeepSeaResearcherAfter
+	goto_if_set FLAG_DEFEATED_PRIMAL_KYOGRE, SeafloorCavern_Room9_EventScript_DeepSeaResearcherAfter
 	msgbox SeafloorCavern_Room9_Text_DeepSeaResearcherShort, MSGBOX_DEFAULT
 	release
 	end
 
-SeafloorCavern_Room9_Text_DeepSeaResearcherFull:
-	.string "The ocean currents have reversed\n"
-	.string "in the cavern depths!\p"
-	.string "Species that haven't been seen\n"
-	.string "at this depth in centuries are\l"
-	.string "emerging from the abyss.\p"
-	.string "This matches the ancient texts -\n"
-	.string "KYOGRE's domain is awakening.\p"
-	.string "PROF. BIRCH must hear of this!\n"
-	.string "The primal tides are rising!$"
+SeafloorCavern_Room9_EventScript_DeepSeaResearcherAfter::
+	msgbox SeafloorCavern_Room9_Text_DeepSeaResearcherAfter, MSGBOX_DEFAULT
+	release
+	end
 
 SeafloorCavern_Room9_Text_DeepSeaResearcherShort:
 	.string "The water pressure keeps\n"
 	.string "fluctuating. Something massive\l"
 	.string "is moving in the deep.$"
+
+SeafloorCavern_Room9_Text_DeepSeaResearcherAfter:
+	.string "It came back to where\n"
+	.string "it was woken.$"
 
 SeafloorCavern_Room9_EventScript_ArchieAwakenKyogre::
 	lockall
@@ -395,17 +388,24 @@ SeafloorCavern_Room9_EventScript_PrimalKyogre::
 	setvar VAR_TEMP_1, 1
 	applymovement LOCALID_PLAYER, Common_Movement_FaceUp
 	waitmovement 0
-	setweather WEATHER_RAIN
-	doweather
-	playse SE_M_HYDRO_PUMP
+	@ C426: Archie's awakening replayed as sound and light, no narration (music out, orb sparkle, shake, cry)
+	special Script_FadeOutMapMusic
+	waitstate
+	delay 60
+	setvar VAR_RESULT, 1
+	playse SE_M_DETECT
+	dofieldeffectsparkle 16, 42, 0
+	waitfieldeffect FLDEFF_SPARKLE
+	setvar VAR_RESULT, 0
+	delay 30
 	setvar VAR_0x8004, 2
 	setvar VAR_0x8005, 1
 	setvar VAR_0x8006, 6
 	setvar VAR_0x8007, 2
 	special ShakeCamera
 	waitstate
+	waitse
 	delay 20
-	msgbox SeafloorCavern_Room9_Text_PrimalKyogreAwakens, MSGBOX_DEFAULT
 	playmoncry SPECIES_KYOGRE, CRY_MODE_ENCOUNTER
 	delay 40
 	waitmoncry
@@ -421,34 +421,34 @@ SeafloorCavern_Room9_EventScript_PrimalKyogre::
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, SeafloorCavern_Room9_EventScript_PrimalKyogreFled
 	@ Caught
 	setflag FLAG_CAUGHT_PRIMAL_KYOGRE
-	setweather WEATHER_NONE
-	doweather
+	call SeafloorCavern_Room9_EventScript_PrimalKyogreCloseOut
 	msgbox SeafloorCavern_Room9_Text_KyogreCaught, MSGBOX_DEFAULT
 	releaseall
 	end
 
 SeafloorCavern_Room9_EventScript_PrimalKyogreDefeated::
 	setflag FLAG_DEFEATED_PRIMAL_KYOGRE
-	setflag FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE
-	setweather WEATHER_NONE
-	doweather
+	call SeafloorCavern_Room9_EventScript_PrimalKyogreCloseOut
+	removeobject LOCALID_SEAFLOOR_CAVERN_KYOGRE
 	msgbox SeafloorCavern_Room9_Text_KyogreFled, MSGBOX_DEFAULT
 	releaseall
 	end
 
 SeafloorCavern_Room9_EventScript_PrimalKyogreFled::
 	setflag FLAG_DEFEATED_PRIMAL_KYOGRE
-	setflag FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE
-	setweather WEATHER_NONE
-	doweather
+	call SeafloorCavern_Room9_EventScript_PrimalKyogreCloseOut
+	removeobject LOCALID_SEAFLOOR_CAVERN_KYOGRE
 	msgbox SeafloorCavern_Room9_Text_KyogreFled, MSGBOX_DEFAULT
 	releaseall
 	end
 
-SeafloorCavern_Room9_Text_PrimalKyogreAwakens:
-	.string "The cavern floods with surging water!\n"
-	.string "A deafening roar echoes from the\l"
-	.string "depths as ancient power awakens...$"
+@ C426: like vanilla Kyogre, every Primal outcome spends KYOGRE (no second one in MARINE CAVE) and closes an open Marine site
+SeafloorCavern_Room9_EventScript_PrimalKyogreCloseOut::
+	setflag FLAG_DEFEATED_KYOGRE
+	setflag FLAG_SEAFLOOR_CAVERN_INVESTIGATED
+	goto_if_lt VAR_ABNORMAL_WEATHER_LOCATION, MARINE_CAVE_LOCATIONS_START, Common_EventScript_NopReturn
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	return
 
 SeafloorCavern_Room9_Text_KyogreCaught:
 	.string "The churning waters grow calm.\n"
@@ -458,10 +458,8 @@ SeafloorCavern_Room9_Text_KyogreCaught:
 	.string "tempest finally stilled.$"
 
 SeafloorCavern_Room9_Text_KyogreFled:
-	.string "The waters recede slowly.\n"
-	.string "The ancient presence fades...\p"
-	.string "But the ocean still churns\n"
-	.string "with restless energy.$"
+	.string "The water goes still.\p"
+	.string "KYOGRE is gone.$"
 
 @ === Team Aqua Remnant Trainers (C123) ===
 

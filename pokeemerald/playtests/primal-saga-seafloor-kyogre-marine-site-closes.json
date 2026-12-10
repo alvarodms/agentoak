@@ -1,0 +1,140 @@
+{
+  "name": "primal-saga-seafloor-kyogre-marine-site-closes",
+  "checks": "C426: with a MARINE CAVE site open (VAR_ABNORMAL_WEATHER_LOCATION 9, ROUTE 105 NORTH), settling Primal Kyogre spends KYOGRE like vanilla, so the open Marine site closes: VAR_SHOULD_END_ABNORMAL_WEATHER 1",
+  "scenario": {
+    "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+    "x": 16,
+    "y": 42,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ABNORMAL_WEATHER_LOCATION": 9,
+      "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 0,
+      "VAR_SHOULD_END_ABNORMAL_WEATHER": 0
+    },
+    "defeatedTrainers": [
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_1",
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_2",
+      "TRAINER_AQUA_ADMIN_SEAFLOOR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SCEPTILE",
+        "level": 100,
+        "moves": [
+          "MOVE_LEAF_BLADE"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SEAFLOOR_CAVERN_KYOGRE",
+        "x": 17,
+        "y": 38
+      }
+    },
+    {
+      "comment": "17,42 is the VAR_TEMP_1 0 trigger: music out, the orb's sparkle, a shake, the cry. No narration"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+        "x": 17,
+        "y": 42
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_DETECT",
+        "maxFrames": 600
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_KYOGRE",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "expectBattleWeather": "rain"
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": "KYOGRE fainted",
+        "maxTurns": 6
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "KYOGRE is gone."
+    },
+    {
+      "expectNoText": "restless energy"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_PRIMAL_KYOGRE": true,
+        "FLAG_DEFEATED_KYOGRE": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_SHOULD_END_ABNORMAL_WEATHER": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "name": "primal-saga-seafloor-kyogre-fled",
+  "checks": "C426: running from Primal Kyogre (SCEPTILE Lv100 outspeeds it, so RUN always works) walks the fled path like a KO: \"KYOGRE is gone.\", FLAG_DEFEATED_PRIMAL_KYOGRE + FLAG_DEFEATED_KYOGRE + FLAG_SEAFLOOR_CAVERN_INVESTIGATED, the sprite removed at once, and the player keeps control",
+  "scenario": {
+    "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+    "x": 16,
+    "y": 42,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_1",
+      "TRAINER_AQUA_GRUNT_SEAFLOOR_2",
+      "TRAINER_AQUA_ADMIN_SEAFLOOR"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SCEPTILE",
+        "level": 100,
+        "moves": [
+          "MOVE_LEAF_BLADE"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SEAFLOOR_CAVERN_KYOGRE",
+        "x": 17,
+        "y": 38
+      }
+    },
+    {
+      "comment": "17,42 is the VAR_TEMP_1 0 trigger: music out, the orb's sparkle, a shake, the cry. No narration"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+        "x": 17,
+        "y": 42
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_DETECT",
+        "maxFrames": 600
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_KYOGRE",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "expectBattleWeather": "rain"
+    },
+    {
+      "comment": "action menu: FIGHT BAG / POKéMON RUN; RUN is bottom right"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "KYOGRE is gone."
+    },
+    {
+      "expectNoText": "restless energy"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_PRIMAL_KYOGRE": true,
+        "FLAG_CAUGHT_PRIMAL_KYOGRE": false,
+        "FLAG_DEFEATED_KYOGRE": true,
+        "FLAG_SEAFLOOR_CAVERN_INVESTIGATED": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SEAFLOOR_CAVERN_KYOGRE",
+        "absent": true
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

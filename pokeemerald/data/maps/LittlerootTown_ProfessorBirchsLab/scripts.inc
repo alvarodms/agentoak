@@ -2073,17 +2073,11 @@ BirchLab_Text_AllSignsDirective:
 BirchLab_EventScript_PrimalDebrief::
 	lock
 	faceplayer
-	playse SE_PIN
-	waitse
-	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_ExclamationMark
-	waitmovement 0
+	@ C426: a quiet admission, no fanfare (no SE_PIN, no quake): the sky turn waits for the next talk
 	msgbox BirchLab_Text_PrimalDebrief1, MSGBOX_DEFAULT
+	closemessage
 	delay 30
-	playse SE_M_EARTHQUAKE
-	waitse
-	special ShakeCamera
 	msgbox BirchLab_Text_PrimalDebrief2, MSGBOX_DEFAULT
-	msgbox BirchLab_Text_PrimalDebrief3, MSGBOX_DEFAULT
 	setflag FLAG_PRIMAL_CRISIS_RESOLVED
 	release
 	end
@@ -2099,42 +2093,15 @@ BirchLab_EventScript_PrimalResolved::
 	end
 
 BirchLab_Text_PrimalDebrief1:
-	.string "PROF. BIRCH: {PLAYER}! The readings\n"
-	.string "have stabilized completely!\p"
-	.string "Both GROUDON and KYOGRE have\n"
-	.string "returned to dormancy. The primal\l"
-	.string "energies are fading back to\l"
-	.string "baseline.$"
+	.string "PROF. BIRCH: {PLAYER}.\n"
+	.string "The sea's gone quiet.\p"
+	.string "My notes said it would rise\n"
+	.string "and keep rising.\l"
+	.string "It didn't, did it?$"
 
 BirchLab_Text_PrimalDebrief2:
-	.string "PROF. BIRCH: I have to be honest\n"
-	.string "with you.\p"
-	.string "When those readings spiked, I\n"
-	.string "feared the worst. HO-OH's capture\l"
-	.string "awakened something ancient.\p"
-	.string "Something that was never meant\n"
-	.string "to stir again.\p"
-	.string "But you confronted it head-on.\n"
-	.string "You restored the balance.$"
-
-BirchLab_Text_PrimalDebrief3:
-	.string "PROF. BIRCH: Though... there is\n"
-	.string "one thing that puzzles me.\p"
-	.string "The seismic and tidal readings\n"
-	.string "have normalized, yes. But my\l"
-	.string "atmospheric sensors are picking\l"
-	.string "up something new.\p"
-	.string "A disturbance high above us.\n"
-	.string "In the ozone layer itself.\p"
-	.string "The legends speak of a guardian\n"
-	.string "of the sky -- one that mediates\l"
-	.string "between land and sea.\p"
-	.string "If GROUDON and KYOGRE have\n"
-	.string "stirred... perhaps their ancient\l"
-	.string "arbiter has taken notice as well.\p"
-	.string "Keep your eyes skyward, {PLAYER}.\n"
-	.string "I have a feeling this story\l"
-	.string "is not over yet.$"
+	.string "PROF. BIRCH: …No.\n"
+	.string "I won't write this one up.$"
 
 BirchLab_Text_PrimalResolved:
 	.string "PROF. BIRCH: The primal readings\n"

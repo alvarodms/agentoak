@@ -1,0 +1,85 @@
+{
+  "name": "primal-saga-weather-institute-vanilla-after-hartley",
+  "checks": "C426 (tech-debt 425b): a postgame player outside the saga who finished Hartley's field report gets the vanilla abnormal-weather tracking back (lost since C192, when Hartley's branches started ending every postgame talk). Having beaten the vanilla KYOGRE, the scientist rolls a TERRA CAVE site and names its drought",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_QUEST_HARTLEY_STARTED",
+      "FLAG_QUEST_HARTLEY_COMPLETE",
+      "FLAG_DEFEATED_KYOGRE"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST",
+        "x": 2,
+        "y": 2
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 0
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "a drought has been recorded"
+    },
+    {
+      "expectNoText": "field report is published"
+    },
+    {
+      "expectNoText": "heavy rainfall"
+    },
+    {
+      "comment": "the site is a random Terra roll (1-8); the drought line only prints for one"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 0
+      }
+    }
+  ]
+}

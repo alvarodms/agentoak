@@ -1,0 +1,89 @@
+{
+  "name": "primal-saga-weather-institute-no-marine-before-primal-kyogre",
+  "checks": "C426: after Hartley's report, while the PRIMAL STIRRING still waits on KYOGRE (Primal Groudon settled, Primal Kyogre not), the scientist opens no MARINE CAVE (that would be a second KYOGRE): the field-report line, VAR_ABNORMAL_WEATHER_LOCATION stays 0",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_QUEST_HARTLEY_STARTED",
+      "FLAG_QUEST_HARTLEY_COMPLETE",
+      "FLAG_CAUGHT_PRIMAL_GROUDON",
+      "FLAG_DEFEATED_GROUDON"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST",
+        "x": 2,
+        "y": 2
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 0
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The field report is published."
+    },
+    {
+      "expectNoText": "heavy rainfall"
+    },
+    {
+      "expectNoText": "drought"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 0
+      }
+    }
+  ]
+}
