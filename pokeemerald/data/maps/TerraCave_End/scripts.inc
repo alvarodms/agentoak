@@ -13,9 +13,13 @@ TerraCave_End_EventScript_TryRemoveGroudon::
 	removeobject LOCALID_TERRA_CAVE_GROUDON
 	return
 
+@ C425: once Birch sends the player here (FLAG_ALL_SIGNS_REPORTED), Primal Groudon replaces the vanilla one
 TerraCave_End_OnTransition:
+	setvar VAR_TEMP_1, 0
+	call_if_set FLAG_ALL_SIGNS_REPORTED, TerraCave_End_EventScript_TryShowPrimalGroudon
+	goto_if_eq VAR_TEMP_1, 2, TerraCave_End_OnTransitionEnd
 	call_if_unset FLAG_DEFEATED_GROUDON, TerraCave_End_EventScript_ShowGroudon
-	call_if_set FLAG_DEFEATED_GROUDON, TerraCave_End_EventScript_TryShowPrimalGroudon
+TerraCave_End_OnTransitionEnd:
 	end
 
 TerraCave_End_EventScript_ShowGroudon::
@@ -23,11 +27,10 @@ TerraCave_End_EventScript_ShowGroudon::
 	setvar VAR_TEMP_1, 1
 	return
 
+@ C425: Primal Groudon no longer needs the vanilla Groudon beaten first (beating it closed the cave for good) nor the researcher talk
 TerraCave_End_EventScript_TryShowPrimalGroudon::
 	goto_if_set FLAG_CAUGHT_PRIMAL_GROUDON, Common_EventScript_NopReturn
 	goto_if_set FLAG_DEFEATED_PRIMAL_GROUDON, Common_EventScript_NopReturn
-	goto_if_unset FLAG_ALL_SIGNS_REPORTED, Common_EventScript_NopReturn
-	goto_if_unset FLAG_TERRA_CAVE_INVESTIGATED, Common_EventScript_NopReturn
 	clearflag FLAG_HIDE_TERRA_CAVE_GROUDON
 	setvar VAR_TEMP_1, 2
 	return
@@ -146,15 +149,23 @@ TerraCave_End_EventScript_PrimalGroudon::
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, TerraCave_End_EventScript_PrimalGroudonFled
 	@ Caught
 	setflag FLAG_CAUGHT_PRIMAL_GROUDON
+	@ C425: every Primal outcome closes the cave like vanilla (Route 114 cleanup) and answers Birch's caves check
+	setflag FLAG_DEFEATED_GROUDON
+	setflag FLAG_TERRA_CAVE_INVESTIGATED
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
 	setweather WEATHER_NONE
 	doweather
 	msgbox TerraCave_End_Text_GroudonCaught, MSGBOX_DEFAULT
 	releaseall
 	end
 
+@ C425: removeobject (sets FLAG_HIDE_TERRA_CAVE_GROUDON); before, the sprite stayed until the map reloaded
 TerraCave_End_EventScript_PrimalGroudonDefeated::
 	setflag FLAG_DEFEATED_PRIMAL_GROUDON
-	setflag FLAG_HIDE_TERRA_CAVE_GROUDON
+	setflag FLAG_DEFEATED_GROUDON
+	setflag FLAG_TERRA_CAVE_INVESTIGATED
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	removeobject LOCALID_TERRA_CAVE_GROUDON
 	setweather WEATHER_NONE
 	doweather
 	msgbox TerraCave_End_Text_GroudonFled, MSGBOX_DEFAULT
@@ -163,7 +174,10 @@ TerraCave_End_EventScript_PrimalGroudonDefeated::
 
 TerraCave_End_EventScript_PrimalGroudonFled::
 	setflag FLAG_DEFEATED_PRIMAL_GROUDON
-	setflag FLAG_HIDE_TERRA_CAVE_GROUDON
+	setflag FLAG_DEFEATED_GROUDON
+	setflag FLAG_TERRA_CAVE_INVESTIGATED
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 1
+	removeobject LOCALID_TERRA_CAVE_GROUDON
 	setweather WEATHER_NONE
 	doweather
 	msgbox TerraCave_End_Text_GroudonFled, MSGBOX_DEFAULT

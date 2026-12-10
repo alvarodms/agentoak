@@ -1,0 +1,99 @@
+{
+  "name": "primal-saga-weather-institute-opens-terra",
+  "checks": "C425 saga walk step 1, worst case: the player beat both vanilla legendaries and finished Hartley's field report (a branch that used to end every postgame talk before the vanilla abnormal-weather check). After Birch's caves directive the 2F scientist still opens a TERRA CAVE: VAR_ABNORMAL_WEATHER_LOCATION becomes ABNORMAL_WEATHER_ROUTE_114_SOUTH (2) and the vanilla drought line names ROUTE 114. A second talk repeats it",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_DEFEATED_GROUDON",
+      "FLAG_DEFEATED_KYOGRE",
+      "FLAG_QUEST_HARTLEY_STARTED",
+      "FLAG_QUEST_HARTLEY_COMPLETE"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST",
+        "x": 2,
+        "y": 2
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 0
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "a drought has been recorded in ROUTE 114."
+    },
+    {
+      "expectNoText": "field report"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 2,
+        "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 0,
+        "VAR_SHOULD_END_ABNORMAL_WEATHER": 0
+      }
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "ROUTE 114"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 2
+      }
+    }
+  ]
+}

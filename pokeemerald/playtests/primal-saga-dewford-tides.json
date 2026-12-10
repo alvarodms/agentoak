@@ -1,0 +1,74 @@
+{
+  "name": "primal-saga-dewford-tides",
+  "checks": "C425 saga walk step 1: the DEWFORD tide watcher (14,11) gives the tide report during the Primal Stirring and sets FLAG_TIDES_INVESTIGATED; the player walks on afterwards",
+  "scenario": {
+    "map": "MAP_DEWFORD_TOWN",
+    "x": 13,
+    "y": 11,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectFlag": {
+        "FLAG_TIDES_INVESTIGATED": false
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectFlag": {
+        "FLAG_TIDES_INVESTIGATED": true
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_DEWFORD_TOWN",
+        "x": 12,
+        "y": 11
+      }
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

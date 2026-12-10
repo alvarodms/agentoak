@@ -37,6 +37,10 @@ Build failures and errors encountered, their causes, and how they were (or could
 **Symptom**: C421 put the scene-release manifest (a JSON array) in pokeemerald/playtests/; the runner gate `npx vitest run` parses every playtests/*.json as a playtest, failed, and discarded ALL src/emulator edits, so 19 playtests using the new `expectControl` step became invalid (suite 210/230).
 **Rule**: playtests/ holds playtests only (data goes in scripts/data/). Before finishing a harness change run `npx vitest run` and `npx tsc --noEmit` from the repo root AFTER the last playtests/ edit, not only after the code edit. Guarded since C422: the loader throws "not a playtest (top-level array)" and `make gate` runs both checks plus check_all.
 
+## Reusing a vanilla one-shot mechanic dead-ends on flags W1 can't see (C425)
+**Symptom**: Primal Groudon (C126) was never reachable although check_world_graph W1 says TerraCave_End is reached. It needed FLAG_DEFEATED_GROUDON, and beating that Groudon sets VAR_SHOULD_END_ABNORMAL_WEATHER, which closes the cave mouth for good. The only way to reopen it (the Weather Institute scientist) had been shadowed since C192 by Hartley's quest branch.
+**Rule**: hack scenes that reuse a vanilla one-shot mechanic (abnormal weather, roamers) can dead-end on flags even when W1 says the map is reachable. Trace the vanilla close-out before gating on vanilla flags. Also check that an NPC's dispatch still reaches the label you rely on: a hack branch added above it (`goto_if_set FLAG_SYS_GAME_CLEAR, …`) silently cuts off everything below it. Prove the step with a playtest that talks to the real NPC, not one that jumps to the label.
+
 ## Archived (C390)
 - Budget: absolute `/__w/agentoak/agentoak/` paths, no `cd`; start edits by action ~15-25; cap planning research ~60 actions (C110-308).
 - Read before Edit; paths start `/__w/agentoak/agentoak/`, never `/w/` (C256-307).
@@ -51,7 +55,6 @@ Build failures and errors encountered, their causes, and how they were (or could
 Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 
 ## Anticipated Pitfalls
-
 - **Species IDs**: Only valid SPECIES_* constants from `constants/species.h`.
 - **C89 only**: Default agbcc build. No `//` comments, no declarations after statements.
 - **Graphics**: PNG, 8x8 tile multiples. `gbagfx` errors on wrong dimensions/colors.
@@ -89,11 +92,7 @@ Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 - **Code-read rendering prediction vs screenshot (C394)**: the v3.11 spec predicted fog blends sprites ~75% toward RGB(28,31,28) (field_weather.c lightenedFogSpritePals); the steady-state summit screenshots showed only a light wash. Predictions about what the screen shows are hypotheses: take the playtest screenshot and Read it before designing around them.
 - **See-first screenshot hidden by the map-name popup (C406)**: right after boot/warp the popup covers the top rows (Sootopolis row 33) for ~4 s. Put `{"wait": 240}` before the screenshot, then view it.
 - **Designer decider guesses were wrong twice (C411)**: Wallace predictions named GYARADOS the full-run decider (it caused 0 faints) and a 2-faint coverage WIN (actual LOSS 6-4, ARCANINE_HOENN 4 faints, never KO'd). Same as C392: pick the dial from report.json faintCauses, never from the prediction. **Counter-case C412**: when the GD modelled turn by turn from a MEASURED log (the C411 coverage turns 1-4 replayed exactly) plus the AI switch rule (GetMostSuitableMonToSwitchInto), the prepared prediction was exact (win, 3 faints, causes and KO turns). Predict from a measured prefix, not from type charts alone.
-
 - **Scene-fight placement (C414)**: on boulder floors, a talk-only NPC within reach of a pushable boulder can wall a ladder (DAX at 22,20 would have stopped a boulder on 22,21). Over-approximate boulder reach (any tile a boulder can be pushed into) before choosing an object tile; prefer a tile no push can enter.
-
 - **NPCs on the sea went unchecked for 230 cycles (C416)**: check_object_tiles only reads object start tiles on maps with a literal script destination (setobjectxyperm etc.), so map.json NPCs on maps without one (Pacifidlog's C186 elders at 13,19 / 6,19 and sailor at 15,16, elevation 3 on MB_OCEAN_WATER e1) were never looked at; on-foot they were untalkable. `make check_object_reach` R2 now checks every object on every map (19 hits at C416: 8 vanilla allowlisted, 3 fixed, 7 KNOWN_ISSUES), and R1 walks a REQUIRED map from its landing (scripts/lib/map_reach.cjs). Add a REQUIRED row when placing NPCs on a map where walkability is not obvious (rafts, islands, ledges).
-
 - **A sound that never plays (C418)**: SE_THUNDER after ShakeCamera was silent in every playtest; the shake's SE_M_STRENGTH has higher priority and drops it. expectSound caught it on the first run; fix = `waitse` (codebase-facts/scripting.md). Any chained SE gets an expectSound.
-
 - **Move slot 1 can be PROTECT (C420)**: the habit runs used `battleTurns move 1`, and SALAMENCE's Lv60 default slot 1 is PROTECT (+3 priority), which blocked every EXPLOSION: 0 faints, a "pass" for the wrong reason. Before pinning faints, read the battleLog for each lead's "X used Y!" (Lv60 defaults: SWAMPERT slot 3 PROTECT, SCEPTILE slot 3 DETECT). Related harness gaps fixed in C420: back-to-back wild battles merged into one summary, and an omen played during `warp` was invisible to expectSound.

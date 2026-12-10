@@ -1,0 +1,161 @@
+{
+  "name": "primal-saga-terra-cave-vanilla-unchanged",
+  "checks": "C425 guard: without the saga (GAME_CLEAR only) TERRA CAVE's end keeps the vanilla Groudon: no Primal earthquake or message, a straight cry and battle on 17,26; the catch sets FLAG_DEFEATED_GROUDON and VAR_SHOULD_END_ABNORMAL_WEATHER as vanilla, and no Primal flag",
+  "scenario": {
+    "map": "MAP_TERRA_CAVE_END",
+    "x": 6,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET"
+    ],
+    "vars": {
+      "VAR_ABNORMAL_WEATHER_LOCATION": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_1",
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_2",
+      "TRAINER_MAGMA_ADMIN_TERRA_CAVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_TERRA_CAVE_GROUDON": false
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 4
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 17
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 26,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 16,
+        "y": 26
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 17,
+        "y": 26
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_EARTHQUAKE",
+        "frames": 120
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_GROUDON",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectNoText": "primal fury"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_GROUDON": true,
+        "FLAG_CAUGHT_PRIMAL_GROUDON": false,
+        "FLAG_DEFEATED_PRIMAL_GROUDON": false,
+        "FLAG_TERRA_CAVE_INVESTIGATED": false
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_SHOULD_END_ABNORMAL_WEATHER": 1
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

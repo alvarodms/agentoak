@@ -1,0 +1,186 @@
+{
+  "name": "primal-saga-terra-cave-fresh-player",
+  "checks": "C425: a player who never fought the vanilla Groudon (FLAG_DEFEATED_GROUDON clear) and has Birch's caves directive meets Primal Groudon at TERRA CAVE's end, not the vanilla one (the Primal scene's earthquake and message play first); the catch closes the cave and sets FLAG_DEFEATED_GROUDON",
+  "scenario": {
+    "map": "MAP_TERRA_CAVE_END",
+    "x": 6,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED"
+    ],
+    "vars": {
+      "VAR_ABNORMAL_WEATHER_LOCATION": 2,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_1",
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_2",
+      "TRAINER_MAGMA_ADMIN_TERRA_CAVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_TERRA_CAVE_GROUDON": false,
+        "FLAG_DEFEATED_GROUDON": false
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 4
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 17
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 26,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 16,
+        "y": 26
+      }
+    },
+    {
+      "comment": "17,26 is the VAR_TEMP_1 2 trigger: the Primal scene (earthquake, shake, message), then Groudon steps down and cries"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 17,
+        "y": 26
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_EARTHQUAKE",
+        "maxFrames": 300
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "The cavern shakes with terrible force!"
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_GROUDON",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "primal fury"
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_PRIMAL_GROUDON": true,
+        "FLAG_DEFEATED_PRIMAL_GROUDON": false,
+        "FLAG_DEFEATED_GROUDON": true,
+        "FLAG_TERRA_CAVE_INVESTIGATED": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_SHOULD_END_ABNORMAL_WEATHER": 1
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_TERRA_CAVE_GROUDON",
+        "absent": true
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

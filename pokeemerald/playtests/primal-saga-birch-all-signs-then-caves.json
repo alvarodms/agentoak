@@ -1,0 +1,93 @@
+{
+  "name": "primal-saga-birch-all-signs-then-caves",
+  "checks": "C425 saga walk step 1: with both reports in (tremors, tides), Birch reads all the signs (FLAG_ALL_SIGNS_REPORTED). On the next talk he sends the player to TERRA CAVE and the SEAFLOOR CAVERN and, new in C425, names the WEATHER INSTITUTE on ROUTE 119 as the way to find TERRA CAVE (no fixed door) and ROUTE 128 for the cavern",
+  "scenario": {
+    "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+    "x": 6,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_MIGRATION_TRACKER_STARTED",
+      "FLAG_MIGRATION_TRACKER_STAGE3",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ALL_SIGNS_REPORTED": true
+      }
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "TERRA CAVE has no fixed door."
+    },
+    {
+      "expectText": "The WEATHER INSTITUTE on ROUTE 119 tracks those storms. Ask them where."
+    },
+    {
+      "expectText": "ROUTE 128"
+    },
+    {
+      "expectFlag": {
+        "FLAG_TERRA_CAVE_INVESTIGATED": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "name": "primal-saga-weather-institute-overrides-marine",
+  "checks": "C425 saga walk step 1: an old Marine Cave reading (VAR_ABNORMAL_WEATHER_LOCATION 9, ROUTE 105 NORTH) is replaced by the Terra site once Birch has sent the player to TERRA CAVE, with neither vanilla legendary beaten",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2,
+      "VAR_ABNORMAL_WEATHER_LOCATION": 9,
+      "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 500
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "ROUTE 114"
+    },
+    {
+      "expectNoText": "heavy rainfall"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 2,
+        "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 0
+      }
+    }
+  ]
+}

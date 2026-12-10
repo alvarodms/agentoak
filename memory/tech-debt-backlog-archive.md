@@ -34,3 +34,7 @@ Rewritten C400 (row 399 seedSweep, previous wording):
 | 359 | check_playtest_coverage: report-only lint of Agent Oak NPC talk labels vs playtest talks (covered/uncovered %), with a selftest. | pending |
 | 360 | `expectTextColor` harness step: decode {COLOR}/{SHADOW} bytes from raw gStringVar4 so red ink / blue chalk get hard assertions instead of screenshots. | pending |
 | 363 | EventMacro_WitnessedBeat / _Place for in-person believer scenes (Route 104 skeptic, Petalburg forager) + a lint that the end tile equals the Place tile and is walkable. | pending |
+
+## C425 reflection (pruned: 50+ cycles pending, never acted on)
+| 365 | Generic `menu` path step generalising `pokenavCall` (START → POKENAV → MATCH_CALL → select), RAM-driven cursors, stage-named failures. | pending |
+| 376 | Party condition profile `"condition": "worn"` (50% HP, empty bag, no Repel) expanded by resolveScenario. Build with the second fairness playtest (v3.7 wi-shelly-worn-party is a candidate). | pending |

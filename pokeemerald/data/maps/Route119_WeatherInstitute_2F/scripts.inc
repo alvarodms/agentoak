@@ -172,6 +172,29 @@ Route119_WeatherInstitute_2F_EventScript_NoAbnormalWeather::
 	release
 	end
 
+@ C425 saga: once Birch sends the player to TERRA CAVE, always open a Terra site, whatever the vanilla
+@ Groudon/Kyogre state is. Falls back to the normal talk once Primal Groudon is caught or beaten.
+Route119_WeatherInstitute_2F_EventScript_TryPrimalTerraWeather::
+	goto_if_set FLAG_CAUGHT_PRIMAL_GROUDON, Common_EventScript_NopReturn
+	goto_if_set FLAG_DEFEATED_PRIMAL_GROUDON, Common_EventScript_NopReturn
+	goto Route119_WeatherInstitute_2F_EventScript_PrimalTerraWeather
+
+Route119_WeatherInstitute_2F_EventScript_PrimalTerraWeather::
+	goto_if_eq VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_NONE, Route119_WeatherInstitute_2F_EventScript_SetPrimalTerraSite
+	goto_if_ge VAR_ABNORMAL_WEATHER_LOCATION, MARINE_CAVE_LOCATIONS_START, Route119_WeatherInstitute_2F_EventScript_SetPrimalTerraSite
+	goto Route119_WeatherInstitute_2F_EventScript_PrimalTerraMessage
+
+@ ROUTE 114 SOUTH (mouth 6,46): reached on foot from FALLARBOR (77 steps, map_reach); 114 NORTH (7,4) is not
+Route119_WeatherInstitute_2F_EventScript_SetPrimalTerraSite::
+	setvar VAR_ABNORMAL_WEATHER_LOCATION, ABNORMAL_WEATHER_ROUTE_114_SOUTH
+	setvar VAR_ABNORMAL_WEATHER_STEP_COUNTER, 0
+	setvar VAR_SHOULD_END_ABNORMAL_WEATHER, 0
+Route119_WeatherInstitute_2F_EventScript_PrimalTerraMessage::
+	specialvar VAR_RESULT, GetAbnormalWeatherMapNameAndType
+	msgbox Route119_WeatherInstitute_2F_Text_GroudonWeather, MSGBOX_DEFAULT
+	release
+	end
+
 Route119_WeatherInstitute_2F_Movement_GruntApproachShelly:
 	walk_fast_left
 	walk_fast_left
@@ -210,7 +233,10 @@ Route119_WeatherInstitute_2F_Movement_ScientistApproachPlayer:
 Route119_WeatherInstitute_2F_EventScript_WeatherScientist::
 	lock
 	faceplayer
-	@ v1.8 Quest states (highest priority)
+	@ C425 saga: once Birch sends the player to TERRA CAVE, this scientist names its site (ahead of the quests,
+	@ which all end the script first, so the vanilla TryStartAbnormalWeather is never reached after the credits)
+	call_if_set FLAG_ALL_SIGNS_REPORTED, Route119_WeatherInstitute_2F_EventScript_TryPrimalTerraWeather
+	@ v1.8 Quest states (highest priority after the C425 saga gate)
 	goto_if_set FLAG_QUEST_HARTLEY_COMPLETE, Route119_WeatherInstitute_2F_EventScript_HartleyQuestDone
 	goto_if_set FLAG_QUEST_HARTLEY_STARTED, Route119_WeatherInstitute_2F_EventScript_HartleyQuestReminder
 	@ Existing saga checks

@@ -1,0 +1,281 @@
+{
+  "name": "primal-saga-terra-cave-walk-in",
+  "checks": "C425 saga walk step 1, the Primal Groudon door: the Weather Institute's Terra site, ROUTE 114 SOUTH, shows its cave mouth at 6,46 (ON_LOAD setmetatile, drought weather). A player who beat the vanilla Groudon long ago (FLAG_DEFEATED_GROUDON, which used to close TERRA CAVE for good) walks in, through TERRA CAVE's entrance to its end, and on 17,26 meets Primal Groudon. A Master Ball catch sets FLAG_CAUGHT_PRIMAL_GROUDON, FLAG_TERRA_CAVE_INVESTIGATED (Birch's caves check) and VAR_SHOULD_END_ABNORMAL_WEATHER, which closes the cave like vanilla; the player keeps control",
+  "scenario": {
+    "map": "MAP_ROUTE114",
+    "x": 6,
+    "y": 48,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_DEFEATED_GROUDON"
+    ],
+    "vars": {
+      "VAR_ABNORMAL_WEATHER_LOCATION": 2,
+      "VAR_ABNORMAL_WEATHER_STEP_COUNTER": 0,
+      "VAR_SHOULD_END_ABNORMAL_WEATHER": 0,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_1",
+      "TRAINER_MAGMA_GRUNT_TERRA_CAVE_2",
+      "TRAINER_MAGMA_ADMIN_TERRA_CAVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectFieldWeather": "WEATHER_DROUGHT"
+    },
+    {
+      "comment": "the brown cave mouth must show two tiles up, at 6,45-46"
+    },
+    {
+      "screenshot": "terra-mouth-visible"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE114",
+        "x": 6,
+        "y": 47
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_ENTRANCE",
+        "x": 8,
+        "y": 18
+      }
+    },
+    {
+      "comment": "Entrance: up to row 14, round the rocks by 10,13 and 11,10, along row 10 to column 15, up to the door at 14,1 (grunt 10,10 beaten)"
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 14,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 13
+      }
+    },
+    {
+      "walkTo": {
+        "x": 10,
+        "y": 12
+      }
+    },
+    {
+      "walkTo": {
+        "x": 11,
+        "y": 10
+      }
+    },
+    {
+      "walkTo": {
+        "x": 15,
+        "y": 2
+      }
+    },
+    {
+      "walkTo": {
+        "x": 14,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 5,
+        "y": 4
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_TERRA_CAVE_GROUDON": false
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 4
+      }
+    },
+    {
+      "walkTo": {
+        "x": 9,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 17
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 26,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 16,
+        "y": 26
+      }
+    },
+    {
+      "comment": "17,26 is the VAR_TEMP_1 2 trigger: the Primal scene (earthquake, shake, message), then Groudon steps down and cries"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 17,
+        "y": 26
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_EARTHQUAKE",
+        "maxFrames": 300
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "The cavern shakes with terrible force!"
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_GROUDON",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "primal fury"
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_PRIMAL_GROUDON": true,
+        "FLAG_DEFEATED_PRIMAL_GROUDON": false,
+        "FLAG_DEFEATED_GROUDON": true,
+        "FLAG_TERRA_CAVE_INVESTIGATED": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_SHOULD_END_ABNORMAL_WEATHER": 1
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_TERRA_CAVE_GROUDON",
+        "absent": true
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}
