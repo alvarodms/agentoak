@@ -37,6 +37,11 @@
 //       FLAG_MAUVILLE_BLACKOUT_ENDED (no clearflag, no FlagClear), and
 //       NewMauville_Inside_Text_SomeoneLaughed is shown by exactly one msgbox/message in the
 //       whole tree. A replayable blackout or a second laugh fails.
+//   I9  The sky wakes in silence (C427, saga walk step 3): SkyPillar_Top_EventScript_Rayquaza
+//       and its two outcome labels (EnhancedDefeatedRayquaza, EnhancedRanFromRayquaza) show no
+//       msgbox/message and have no ShakeCamera, LegendMacro_ScreenShake, SE_M_DETECT, playse,
+//       setweather or doweather; the encounter label still plays SPECIES_RAYQUAZA's cry. Land
+//       and sea had the quake; a storm, a shake or a narration box at the summit fails.
 //
 // Usage: node scripts/check_intent.cjs [--selftest]   (`make check_intent`, in check_all)
 
@@ -95,6 +100,11 @@ const I7_TABLES = { sRaftElderUnpicturedSpecies: 'SPECIES_GLIGAR_HOENN', sRaftEl
 const I8_FLAG = 'FLAG_MAUVILLE_BLACKOUT_ENDED';
 const I8_TEXT = 'NewMauville_Inside_Text_SomeoneLaughed';
 const I8_SCRIPTS = 'data/maps/NewMauville_Inside/scripts.inc';
+
+const I9_FILE = 'data/maps/SkyPillar_Top/scripts.inc';
+const I9_LABELS = ['SkyPillar_Top_EventScript_Rayquaza', 'SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza', 'SkyPillar_Top_EventScript_EnhancedRanFromRayquaza'];
+const I9_FORBID = /^(msgbox|message|setweather|doweather|playse|LegendMacro_ScreenShake)\b|\bShakeCamera\b|\bSE_M_DETECT\b/;
+const I9_CRY = 'playmoncry SPECIES_RAYQUAZA, CRY_MODE_ENCOUNTER';
 
 const ROM_DIRS = ['data', 'src', 'include'];
 const ROM_EXT = /\.(inc|s|c|h)$/;
@@ -297,6 +307,21 @@ function check(inputs) {
     if (fails.length === n) oks.push(`I8 OK: ${I8_FLAG} never cleared; ${I8_TEXT} shown once (${shows[0]})`);
   }
 
+  // I9
+  {
+    const n = fails.length;
+    for (const label of I9_LABELS) {
+      const block = files[I9_FILE] !== undefined ? labelBlock(files[I9_FILE], label) : null;
+      if (!block) {
+        fail('I9', `${label} not found in ${I9_FILE}`);
+        continue;
+      }
+      for (const l of block) if (I9_FORBID.test(code(l.text))) fail('I9', `${I9_FILE}:${l.line} "${code(l.text)}" in ${label}: the sky wakes in silence (no box, storm, shake or sparkle)`);
+      if (label === I9_LABELS[0] && !block.some((l) => code(l.text) === I9_CRY)) fail('I9', `${label} lost "${I9_CRY}" (the cry is the only voice the summit has)`);
+    }
+    if (fails.length === n) oks.push(`I9 OK: ${I9_LABELS[0]} and its outcomes are silent but for the cry`);
+  }
+
   return { fails, oks };
 }
 
@@ -338,6 +363,9 @@ function selftest() {
     { id: 'I8', name: 'the blackout re-arms after it ended', apply: edit(I8_SCRIPTS, '\tsetflag FLAG_MAUVILLE_BLACKOUT_ENDED\n', '\tsetflag FLAG_MAUVILLE_BLACKOUT_ENDED\n\tclearflag FLAG_MAUVILLE_BLACKOUT_ENDED\n') },
     { id: 'I8', name: 'the laugh is shown twice', apply: edit(I8_SCRIPTS, '\tclosemessage\n\tfadeinbgm 1\n', `\tclosemessage\n\tmsgbox ${I8_TEXT}, MSGBOX_DEFAULT\n\tfadeinbgm 1\n`) },
     { id: 'I7', name: 'the raft elder fallback reworded', apply: edit(I7_SCRIPTS, '"I can\'t picture that one.\\n"', '"I can\'t quite picture that one.\\n"') },
+    { id: 'I9', name: 'a storm returns to the summit', apply: edit(I9_FILE, '\tfadeoutbgm 1\n\tdelay 90\n', '\tfadeoutbgm 1\n\tsetweather WEATHER_RAIN_THUNDERSTORM\n\tdoweather\n\tdelay 90\n') },
+    { id: 'I9', name: 'a narration box after the defeat', apply: edit(I9_FILE, '\tfadescreenswapbuffers FADE_FROM_BLACK\n\treleaseall\n', '\tfadescreenswapbuffers FADE_FROM_BLACK\n\tmsgbox SkyPillar_Top_Text_RayquazaFlewOff, MSGBOX_DEFAULT\n\treleaseall\n') },
+    { id: 'I9', name: 'the cry is cut', apply: edit(I9_FILE, `\t${I9_CRY}\n\twaitmoncry\n\tdelay 30\n`, '\twaitmoncry\n\tdelay 30\n') },
   ];
   // A plant passes when it adds at least one failure and every added failure has its own id
   // (diffed against the real tree, so a real failure doesn't mask or break the selftest).
@@ -368,7 +396,7 @@ function selftest() {
     }
   }
   if (bad) process.exit(1);
-  console.log(`check_intent selftest OK (${plants.length} plants, I1-I8 each fail with their own id)`);
+  console.log(`check_intent selftest OK (${plants.length} plants, I1-I9 each fail with their own id)`);
 }
 
 function main() {
@@ -383,7 +411,7 @@ function main() {
     console.error(`check_intent: ${fails.length} intent invariant failure(s). These oddities are deliberate (memory/strategy-notes.md "Intent invariants"); change the prose there first if the intent changed.`);
     process.exit(1);
   }
-  console.log('I1-I8: 8 invariants OK');
+  console.log('I1-I9: 9 invariants OK');
 }
 
 if (require.main === module) main();

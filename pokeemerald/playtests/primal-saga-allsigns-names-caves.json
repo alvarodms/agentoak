@@ -1,0 +1,95 @@
+{
+  "name": "primal-saga-allsigns-names-caves",
+  "checks": "C427 dead pointer: the talk that sets FLAG_ALL_SIGNS_REPORTED used to end on \"one more anomaly ... the ancient REGI ruins\", an errand with nothing behind it. Now that same talk ends by naming the real next step: TERRA CAVE (via the WEATHER INSTITUTE) and the SEAFLOOR CAVERN on ROUTE 128, and REGI is never said",
+  "scenario": {
+    "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+    "x": 6,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_MIGRATION_TRACKER_STARTED",
+      "FLAG_MIGRATION_TRACKER_STAGE3",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 800
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ALL_SIGNS_REPORTED": true
+      }
+    },
+    {
+      "expectText": "And now it is with you."
+    },
+    {
+      "expectText": "TERRA CAVE has no fixed door."
+    },
+    {
+      "expectText": "ROUTE 128"
+    },
+    {
+      "expectNoText": "REGI"
+    },
+    {
+      "expectNoText": "one more anomaly"
+    },
+    {
+      "expectBoxCount": 4
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

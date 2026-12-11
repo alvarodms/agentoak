@@ -38,7 +38,7 @@
       "talk": true
     },
     {
-      "expectText": "The SKY GUARDIAN sleeps atop\nSKY PILLAR."
+      "expectText": "The SKY GUARDIAN sleeps atop\nSKY PILLAR, east of here."
     },
     {
       "expectNoText": "And the SKY GUARDIAN answered."

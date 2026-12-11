@@ -1,0 +1,280 @@
+{
+  "name": "sky-guardian-pacifidlog-to-pillar",
+  "checks": "C427 saga walk step 3, on foot: a postgame player (Wallace's Sky Pillar visit done: FLAG_WALLACE_GOES_TO_SKY_PILLAR, VAR_SKY_PILLAR_STATE 3) surfs out of PACIFIDLOG east across Route 131 (all its trainers beaten, Repel on) to the cave mouth at 36,6 (the sandbar exists only in LAYOUT_ROUTE131_SKY_PILLAR, which Route131_OnTransition sets; map.json's layout is open sea there), lands on the sand, walks through SKY PILLAR ENTRANCE to the OUTSIDE, and through the open door at 14,5 onto SKY PILLAR 1F with control",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_RICHARD",
+      "TRAINER_HERMAN",
+      "TRAINER_SUSIE",
+      "TRAINER_KARA",
+      "TRAINER_RELI_AND_IAN",
+      "TRAINER_KEVIN",
+      "TRAINER_TALIA"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LAPRAS",
+        "level": 90,
+        "moves": [
+          "MOVE_SURF"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "Pacifidlog's east raft 18,13: face the sea and answer YES to SURF (C426); the jump lands on 19,13"
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PACIFIDLOG_TOWN",
+        "x": 19,
+        "y": 13
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 6
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 0,
+        "y": 19
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 7
+    },
+    {
+      "walk": "right",
+      "tiles": 14
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 20
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "walk": "right",
+      "tiles": 6
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "left",
+      "tiles": 10
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 30,
+        "y": 13
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "right",
+      "tiles": 6
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 36,
+        "y": 9
+      }
+    },
+    {
+      "comment": "onto the sandbar (surfing ends by itself), then into the cave mouth"
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 36,
+        "y": 7
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_ENTRANCE"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 3
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "right",
+      "tiles": 4
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_ENTRANCE",
+        "x": 13,
+        "y": 4
+      }
+    },
+    {
+      "comment": "14,4 is an MB_SOUTH_ARROW_WARP: step on, then press DOWN"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 200
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_OUTSIDE",
+        "x": 17,
+        "y": 14
+      }
+    },
+    {
+      "walkTo": {
+        "x": 13,
+        "y": 14
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_OUTSIDE",
+        "x": 14,
+        "y": 6
+      }
+    },
+    {
+      "comment": "the door Wallace opened (OnLoad OpenDoor, FLAG_WALLACE_GOES_TO_SKY_PILLAR)"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F"
+      }
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "name": "sky-pillar-rayquaza-silent-catch",
+  "checks": "C427 saga walk step 3: at the summit (postgame, cracked layout) talking to the still RAYQUAZA plays only its cry and goes straight into the Lv70 battle: no storm, no shake, no box before it (the old StormBuilds / SkyClearance pages are gone). A Master Ball catch sets FLAG_CAUGHT_RAYQUAZA_GUARDIAN + FLAG_DEFEATED_RAYQUAZA, removes the object, shows no \"balance is restored\" box, and the player walks away",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_TOP",
+    "x": 14,
+    "y": 7,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER"
+    ],
+    "clearFlags": [
+      "FLAG_DEFEATED_RAYQUAZA"
+    ],
+    "vars": {
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "postgame (VAR_SKY_PILLAR_STATE 3, cracked layout): ON_TRANSITION shows the still RAYQUAZA (object 2) at 14,6, right above the player"
+    },
+    {
+      "expectObject": {
+        "id": 2,
+        "x": 14,
+        "y": 6
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "comment": "C427: the sky wakes in silence. The talk runs straight into the battle: no message box before it"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_RAYQUAZA",
+        "maxFrames": 600
+      }
+    },
+    {
+      "expectFieldWeather": "WEATHER_NONE"
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_RAYQUAZA",
+        "level": 70
+      }
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "comment": "no closing narration after the catch either"
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_RAYQUAZA_GUARDIAN": true,
+        "FLAG_DEFEATED_RAYQUAZA": true,
+        "FLAG_DEFEATED_RAYQUAZA_GUARDIAN": false
+      }
+    },
+    {
+      "expectObject": {
+        "id": 2,
+        "absent": true
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "name": "primal-saga-birch-after-groudon",
-  "checks": "C425 saga walk step 1 ends here: with both caves investigated and Primal Groudon caught, Birch gives the next-phase line (Kyogre still pending, saga step 2 is C426) and sets nothing new",
+  "checks": "C425 saga walk step 1 ends here: with both caves investigated and Primal Groudon caught, Birch repeats where the caves are (Kyogre still pending; C427 replaced the old next-phase line, which sent the player to REGI ruins that hold nothing) and sets nothing new",
   "scenario": {
     "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
     "x": 6,
@@ -71,10 +71,10 @@
       }
     },
     {
-      "expectText": "The data from the field confirms it."
+      "expectText": "The SEAFLOOR CAVERN lies beneath the sea on ROUTE 128."
     },
     {
-      "expectNoText": "TERRA CAVE has no fixed door."
+      "expectNoText": "REGI"
     },
     {
       "expectFlag": {

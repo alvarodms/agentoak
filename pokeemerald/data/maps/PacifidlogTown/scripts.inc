@@ -70,6 +70,13 @@ PacifidlogTown_Text_TownSign:
 PacifidlogTown_EventScript_TideElder::
 	lock
 	faceplayer
+	@ C427: Birch sends the player here for the sky legend; tell it once even if the elder quest has been touched
+	goto_if_unset FLAG_SKY_GUARDIAN_QUEST_ACTIVE, PacifidlogTown_EventScript_TideElderDispatch
+	goto_if_set FLAG_SPOKE_PACIFIDLOG_ELDER, PacifidlogTown_EventScript_TideElderDispatch
+	goto_if_set FLAG_CAUGHT_RAYQUAZA_GUARDIAN, PacifidlogTown_EventScript_TideElderDispatch
+	goto_if_set FLAG_DEFEATED_RAYQUAZA_GUARDIAN, PacifidlogTown_EventScript_TideElderDispatch
+	goto PacifidlogTown_EventScript_DraconidLegend
+PacifidlogTown_EventScript_TideElderDispatch::
 	@ v1.8 Quest states (highest priority)
 	goto_if_set FLAG_QUEST_ELDER_COMPLETE, PacifidlogTown_EventScript_ElderQuestDone
 	goto_if_set FLAG_QUEST_ELDER_INVESTIGATED, PacifidlogTown_EventScript_ElderQuestReturn
@@ -186,15 +193,14 @@ PacifidlogTown_Text_DraconidLegend:
 	.string "If BIRCH's instruments detect\n"
 	.string "something in the sky...\p"
 	.string "Then perhaps that day has come.\p"
-	.string "WALLACE of SOOTOPOLIS knows the\n"
-	.string "way to SKY PILLAR.\p"
-	.string "Seek him at its base, east of\n"
-	.string "here.$"
+	.string "The pillar stands east of here,\n"
+	.string "past the open water.\p"
+	.string "Its door has been open since\n"
+	.string "the day the sky came down.$"
 
 PacifidlogTown_Text_DraconidReminder:
 	.string "The SKY GUARDIAN sleeps atop\n"
-	.string "SKY PILLAR.\p"
-	.string "WALLACE can show you the way.\n"
+	.string "SKY PILLAR, east of here.\p"
 	.string "Be careful, young one.$"
 
 @ =============================================

@@ -1,0 +1,60 @@
+{
+  "name": "pacifidlog-elder-legend-after-elder-quest",
+  "checks": "C427 dead pointer: a player who finished the tide elder's fossil quest (FLAG_QUEST_ELDER_COMPLETE) used to get only the quest-done line forever, so Birch's \"hear the PACIFIDLOG elders\" led nowhere. With FLAG_SKY_GUARDIAN_QUEST_ACTIVE the legend now plays once ahead of the quest states (ends \"east of here\", sets FLAG_SPOKE_PACIFIDLOG_ELDER, no WALLACE who never appears); the next talk is the quest dispatch again (ElderQuestDone)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 15,
+    "y": 21,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_QUEST_ELDER_STARTED",
+      "FLAG_QUEST_ELDER_INVESTIGATED",
+      "FLAG_QUEST_ELDER_COMPLETE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_ZIGZAGOON",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "And the SKY GUARDIAN answered."
+    },
+    {
+      "expectText": "The pillar stands east of here,\npast the open water."
+    },
+    {
+      "expectText": "the day the sky came down."
+    },
+    {
+      "expectNoText": "WALLACE"
+    },
+    {
+      "expectFlag": {
+        "FLAG_SPOKE_PACIFIDLOG_ELDER": true
+      }
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "The sea gives back what it\ntakes... just in a different"
+    },
+    {
+      "expectNoText": "SKY GUARDIAN"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

@@ -240,9 +240,6 @@ Route119_WeatherInstitute_2F_EventScript_WeatherScientist::
 	goto_if_set FLAG_QUEST_HARTLEY_COMPLETE, Route119_WeatherInstitute_2F_EventScript_HartleyQuestDone
 	goto_if_set FLAG_QUEST_HARTLEY_STARTED, Route119_WeatherInstitute_2F_EventScript_HartleyQuestReminder
 	@ Existing saga checks
-	goto_if_set FLAG_CAUGHT_RAYQUAZA_GUARDIAN, WeatherInstitute_EventScript_ScientistSkyGuardianDone
-	goto_if_set FLAG_DEFEATED_RAYQUAZA_GUARDIAN, WeatherInstitute_EventScript_ScientistSkyGuardianDone
-	goto_if_set FLAG_SKY_GUARDIAN_QUEST_ACTIVE, Route119_WeatherInstitute_2F_EventScript_ScientistSkyAnomaly
 	goto_if_set FLAG_BIRCH_QUEST_WEATHER, Route119_WeatherInstitute_2F_EventScript_ScientistPostQuest
 	goto_if_set FLAG_BIRCH_QUEST_STARTED, Route119_WeatherInstitute_2F_EventScript_ScientistQuestActive
 	@ v1.8 Quest offer (post-E4)
@@ -416,45 +413,6 @@ Route119_WeatherInstitute_2F_Text_ScientistPostQuest:
 	.string "Whatever is generating them\n"
 	.string "has been at it for a very\l"
 	.string "long time.$"
-
-@ =============================================
-@ v7.0 Sky Guardian -- Atmospheric flavor
-@ =============================================
-
-Route119_WeatherInstitute_2F_EventScript_ScientistSkyAnomaly::
-	msgbox Route119_WeatherInstitute_2F_Text_SkyAnomaly, MSGBOX_DEFAULT
-	release
-	end
-
-Route119_WeatherInstitute_2F_Text_SkyAnomaly:
-	.string "Our weather satellites are\n"
-	.string "picking up anomalous readings\l"
-	.string "in the upper atmosphere.\p"
-	.string "The patterns do not match\n"
-	.string "anything in our database.\p"
-	.string "It is as if something massive\n"
-	.string "is generating its own weather\l"
-	.string "system...$"
-
-@ =============================================
-@ v7.0 Sky Guardian Act 3 -- Weather Institute
-@ =============================================
-
-WeatherInstitute_EventScript_ScientistSkyGuardianDone::
-	lock
-	faceplayer
-	msgbox WeatherInstitute_Text_ScientistSkyGuardianDone, MSGBOX_DEFAULT
-	release
-	end
-
-WeatherInstitute_Text_ScientistSkyGuardianDone:
-	.string "Our instruments are reading the\n"
-	.string "clearest data in years!\p"
-	.string "The pressure, wind patterns,\n"
-	.string "humidity... everything has\l"
-	.string "stabilized beautifully.\p"
-	.string "We owe you a debt of gratitude.\n"
-	.string "The skies of HOENN are at peace.$"
 
 @ =============================================
 @ v1.8 Quest 2: Hartley's Field Report (C192)

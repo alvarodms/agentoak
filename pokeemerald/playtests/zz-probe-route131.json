@@ -1,0 +1,70 @@
+{
+ "name": "zz-probe-route131",
+ "checks": "throwaway probe",
+ "scenario": {
+  "map": "MAP_SKY_PILLAR_ENTRANCE",
+  "x": 6,
+  "y": 15,
+  "flags": [
+   "FLAG_SYS_POKEMON_GET",
+   "FLAG_SYS_GAME_CLEAR",
+   "FLAG_BADGE05_GET",
+   "FLAG_BADGE07_GET",
+   "FLAG_BADGE08_GET"
+  ],
+  "vars": {
+   "VAR_REPEL_STEP_COUNT": 250
+  },
+  "party": [
+   {
+    "species": "SPECIES_LAPRAS",
+    "level": 90,
+    "moves": [
+     "MOVE_SURF",
+     "MOVE_DIVE",
+     "MOVE_WATERFALL"
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "waitFor": "overworld",
+   "maxFrames": 120
+  },
+  {
+   "walk": "down"
+  },
+  {
+   "press": "DOWN"
+  },
+  {
+   "wait": 300
+  },
+  {
+   "waitFor": "overworld",
+   "maxFrames": 300
+  },
+  {
+   "expectPlayer": {
+    "map": "MAP_ROUTE131",
+    "x": 36,
+    "y": 7
+   }
+  },
+  {
+   "walk": "down",
+   "tiles": 7
+  },
+  {
+   "expectPlayer": {
+    "map": "MAP_ROUTE131",
+    "x": 36,
+    "y": 14
+   }
+  },
+  {
+   "walk": "down"
+  }
+ ]
+}

@@ -1606,6 +1606,7 @@ BirchLab_EventScript_PrimalProgress::
 	delay 20
 	msgbox BirchLab_Text_AllSignsReveal, MSGBOX_DEFAULT
 	msgbox BirchLab_Text_AllSignsDirective, MSGBOX_DEFAULT
+	msgbox BirchLab_Text_PrimalInvestigateCaves, MSGBOX_DEFAULT
 	setflag FLAG_ALL_SIGNS_REPORTED
 	release
 	end
@@ -1627,19 +1628,15 @@ BirchLab_EventScript_PrimalNextPhase::
 	@ Check Groudon dealt with (caught OR defeated)
 	goto_if_set FLAG_CAUGHT_PRIMAL_GROUDON, BirchLab_EventScript_CheckKyogre
 	goto_if_set FLAG_DEFEATED_PRIMAL_GROUDON, BirchLab_EventScript_CheckKyogre
-	@ Groudon not dealt with yet -- show Regi directive
-	msgbox BirchLab_Text_PrimalNextPhase, MSGBOX_DEFAULT
-	release
-	end
+	@ Groudon not dealt with yet -- repeat where the caves are
+	goto BirchLab_EventScript_PrimalInvestigateCaves
 
 BirchLab_EventScript_CheckKyogre::
 	@ Check Kyogre dealt with (caught OR defeated)
 	goto_if_set FLAG_CAUGHT_PRIMAL_KYOGRE, BirchLab_EventScript_PrimalDebrief
 	goto_if_set FLAG_DEFEATED_PRIMAL_KYOGRE, BirchLab_EventScript_PrimalDebrief
-	@ Kyogre not dealt with yet -- show Regi directive
-	msgbox BirchLab_Text_PrimalNextPhase, MSGBOX_DEFAULT
-	release
-	end
+	@ Kyogre not dealt with yet -- repeat where the caves are
+	goto BirchLab_EventScript_PrimalInvestigateCaves
 
 BirchLab_EventScript_PrimalInvestigateCaves::
 	msgbox BirchLab_Text_PrimalInvestigateCaves, MSGBOX_DEFAULT
@@ -1950,16 +1947,13 @@ BirchLab_Text_PrimalStirring2:
 
 BirchLab_Text_PrimalStirring3:
 	.string "I am reading anomalies at\n"
-	.string "three sites across HOENN.\p"
+	.string "two sites across HOENN.\p"
 	.string "Seismic tremors near\n"
 	.string "LAVARIDGE TOWN.\l"
 	.string "Tidal disruptions around\l"
-	.string "DEWFORD.\l"
-	.string "And a strange resonance\l"
-	.string "from the ancient REGI\l"
-	.string "ruins.\p"
+	.string "DEWFORD.\p"
 	.string "{PLAYER}, I need you to\n"
-	.string "investigate all three.\l"
+	.string "investigate both.\l"
 	.string "Talk to the locals.\l"
 	.string "Report what you find.\p"
 	.string "If what I fear is true...\n"
@@ -1970,14 +1964,12 @@ BirchLab_Text_PrimalStirring3:
 BirchLab_Text_PrimalReminder:
 	.string "PROF. BIRCH: The readings\n"
 	.string "grow stronger by the hour.\p"
-	.string "Have you checked all three\n"
+	.string "Have you checked both\n"
 	.string "anomaly sites yet?\l"
 	.string "LAVARIDGE for the tremors.\l"
-	.string "DEWFORD for the tides.\l"
-	.string "The REGI ruins for that\l"
-	.string "strange resonance.\p"
+	.string "DEWFORD for the tides.\p"
 	.string "Report back once you have\n"
-	.string "seen them all, {PLAYER}.$"
+	.string "seen them both, {PLAYER}.$"
 
 BirchLab_Text_PrimalInvestigateCaves:
 	.string "PROF. BIRCH: The primal energy\n"
@@ -1995,17 +1987,6 @@ BirchLab_Text_PrimalInvestigateCaves:
 	.string "ROUTE 128.\p"
 	.string "Would you check both sites\n"
 	.string "for me, {PLAYER}?$"
-
-BirchLab_Text_PrimalNextPhase:
-	.string "PROF. BIRCH: The data from\n"
-	.string "the field confirms it.\p"
-	.string "GROUDON and KYOGRE stir\n"
-	.string "beneath us. But there may\l"
-	.string "yet be time.\p"
-	.string "The ancient REGI ruins hold\n"
-	.string "the key. Investigate them\l"
-	.string "when you are ready,\l"
-	.string "{PLAYER}.$"
 
 BirchLab_Text_RemindTidesOnly:
 	.string "PROF. BIRCH: You have\n"
@@ -2056,15 +2037,7 @@ BirchLab_Text_AllSignsDirective:
 	.string "stirring was already\l"
 	.string "happening.\p"
 	.string "HO-OH came to help.\n"
-	.string "And now it is with you.\p"
-	.string "There is one more anomaly\n"
-	.string "to investigate. The ancient\l"
-	.string "REGI ruins.\p"
-	.string "The golems were placed as\n"
-	.string "seals. If they are\l"
-	.string "weakening... we will know\l"
-	.string "how much time we have.\p"
-	.string "Be careful out there.$"
+	.string "And now it is with you.$"
 
 @ =============================================================
 @ v6.0 Resolution -- Primal Crisis Debrief
@@ -2104,13 +2077,10 @@ BirchLab_Text_PrimalDebrief2:
 	.string "I won't write this one up.$"
 
 BirchLab_Text_PrimalResolved:
-	.string "PROF. BIRCH: The primal readings\n"
-	.string "remain stable. GROUDON and KYOGRE\l"
-	.string "are at rest.\p"
-	.string "But those atmospheric anomalies\n"
-	.string "continue to intrigue me.\p"
-	.string "Something is stirring in the sky\n"
-	.string "above HOENN. I can feel it.$"
+	.string "PROF. BIRCH: The sky readings\n"
+	.string "haven't settled.\p"
+	.string "The PACIFIDLOG elders will\n"
+	.string "know where to look.$"
 
 @ =============================================================
 @ v7.0 Sky Guardian Arc -- Act 1: Birch triggers the quest
@@ -2125,28 +2095,15 @@ BirchLab_EventScript_SkyGuardianTrigger::
 	end
 
 BirchLab_Text_SkyGuardianAlert:
-	.string "PROF. BIRCH: {PLAYER}! Come quickly!\p"
-	.string "My atmospheric instruments are\n"
-	.string "going haywire again.\p"
-	.string "But this time, it is not the earth\n"
-	.string "or the sea.\l"
-	.string "The readings are coming from above.\p"
-	.string "The upper atmosphere itself is\n"
-	.string "destabilizing.\p"
-	.string "I have cross-referenced my data\n"
-	.string "with ancient DRACONID texts.\p"
-	.string "There are legends of a guardian\n"
-	.string "that dwells above the clouds...\p"
-	.string "A creature that descends only when\n"
-	.string "earth and sea clash beyond control.\p"
-	.string "The elders in PACIFIDLOG TOWN may\n"
-	.string "know more.\p"
-	.string "Their families have guarded these\n"
-	.string "stories for generations.\p"
-	.string "Please, {PLAYER}.\p"
-	.string "If the sky itself is stirring...\n"
-	.string "we may face something even greater\l"
-	.string "than GROUDON and KYOGRE.$"
+	.string "PROF. BIRCH: {PLAYER}.\n"
+	.string "The instruments again.\p"
+	.string "Not the ground this time.\n"
+	.string "Not the sea.\l"
+	.string "The readings come from above.\p"
+	.string "The elders in PACIFIDLOG TOWN\n"
+	.string "keep the old sky stories.\p"
+	.string "Go and hear them first.\n"
+	.string "I'd only get it wrong.$"
 
 @ =============================================================
 @ v7.0 Sky Guardian Arc -- Act 3: Post-catch world reaction
@@ -2160,23 +2117,8 @@ BirchLab_EventScript_SkyGuardianComplete::
 	end
 
 BirchLab_Text_SkyGuardianComplete:
-	.string "PROF. BIRCH: {PLAYER}! Look at\n"
-	.string "my instruments!\p"
-	.string "Every single reading has\n"
-	.string "normalized. The atmospheric\l"
-	.string "anomaly, the seismic activity,\l"
-	.string "the tidal fluctuations...\p"
-	.string "All stable. Every one of them.\p"
-	.string "You restored the balance between\n"
-	.string "earth, sea, and sky.\p"
-	.string "As a scientist, I should remain\n"
-	.string "objective. But as your mentor...\l"
-	.string "I could not be more proud.\p"
-	.string "The migration that started all\n"
-	.string "of this was not a crisis.\p"
-	.string "It was nature finding a new\n"
-	.string "equilibrium. And you helped\l"
-	.string "HOENN achieve it.$"
+	.string "PROF. BIRCH: …Even the sky,\n"
+	.string "then.$"
 
 @ =============================================================
 @ Difficulty Selection — Phase 3 (C181)

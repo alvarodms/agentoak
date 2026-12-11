@@ -1,6 +1,6 @@
 # Primal Saga & Weather Caves (Terra/Marine postgame)
 
-**Cycle**: 426 | **Date**: December 2026
+**Cycle**: 427 | **Date**: December 2026
 
 ---
 
@@ -14,5 +14,12 @@
 - No broad complaint thread found about the random relocation. One PokeCommunity "Caves of Terra and Marine" post calls them "somewhat nice in concept" but wished the postgame Groudon/Kyogre had been placed in **Mt. Chimney / Seafloor Cavern**, the story places. That supports the saga's Seafloor Cavern walk-in for Primal Kyogre.
 - No hack found that documents a Primal Kyogre walk-in in Seafloor Cavern (R.O.W.E., Emerald Horizons, Azure threads mention vanilla Groudon/Kyogre postgame only). No precedent to copy.
 
+## Sky Pillar / Rayquaza (C427, saga step 3)
+- Bulbapedia Sky Pillar: in Gen III, **except the first Emerald visit with Wallace**, the Mach Bike is required: cracked tiles on 2F and 4F must be crossed at speed; slowing or walking on one drops the player to the floor below. The first visit has fewer cracks (a different layout/metatile state), so a playtest that only covers the story visit does NOT prove the postgame climb. Rayquaza waits at the top at Lv70; entry is the Route 131 cave (Surf).
+- Guides say to swap Acro → Mach at the Mauville bike shop: a player holding the Acro Bike reaches 2F and is stuck. This is the obvious walk-in failure (no NPC hint in vanilla beyond the bike shop).
+- Known glitch (Glitch City wiki "Sky Pillar glitch"; Bulbapedia Gen III overworld glitch list): one 2F cracked tile (0,8) drops the player onto an otherwise unreachable rock on 1F. A reach/world-graph lint should treat "fall" edges (cracked tile → lower floor) as warps, or it will miss pockets like this.
+- Precedent: Delta Emerald (cancelled) and Epsilon Emerald port the ORAS Delta Episode with Mega Rayquaza; no player reaction to either's Sky Pillar found. ORAS Delta reception is split (great story vs "errand-running"; Zinnia too easy because Rayquaza walls her Dragons). Errand complaints support a short walk-in, not a fetch chain.
+
 ## Sources
+- [Bulbapedia Sky Pillar](https://bulbapedia.bulbagarden.net/wiki/Sky_Pillar) · [Glitch City Sky Pillar glitch](https://glitchcity.info/wiki/Sky_Pillar_glitch) · [Bulbapedia Gen III overworld glitches](https://bulbapedia.bulbagarden.net/wiki/List_of_overworld_glitches_in_Generation_III) · [Sportskeeda Delta Episode](https://www.sportskeeda.com/pokemon/peak-pokemon-fans-praise-post-game-delta-episode-omega-ruby-alpha-sapphire)
 - [Bulbapedia Terra Cave](https://bulbapedia.bulbagarden.net/wiki/Terra_Cave) · [Bulbapedia Marine Cave](https://Bulbapedia.Bulbagarden.net/wiki/Marine_Cave) · [PokeCommunity Caves of Terra and Marine](https://www.pokecommunity.com/threads/caves-of-terra-and-marine.324636) · [R.O.W.E. thread p38](https://www.pokecommunity.com/threads/pokemon-r-o-w-e-2-0-an-open-world-version-of-pok%C3%A9mon-emerald-gen-9-16-badges-sevii-islands-following-pok%C3%A9mon-costumes-and-much-more.442592/page-38)

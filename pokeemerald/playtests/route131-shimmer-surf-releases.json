@@ -1,0 +1,202 @@
+{
+  "name": "route131-shimmer-surf-releases",
+  "checks": "C427 scene row Route131 30,8 (VAR_TEMP_1 0, ShimmerSpotTrigger): with the Mossdeep Signal quest started, a player surfs out of PACIFIDLOG (talk answers SURF, C426) across Route 131 onto 30,8; the three-box shimmer plays (SE_SHINY), sets FLAG_QUEST_MOSSDEEP_INVESTIGATED and releases the player (expectControl). Surfing off and back on does not replay it (VAR_TEMP_1 1)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_QUEST_MOSSDEEP_STARTED"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_RICHARD",
+      "TRAINER_HERMAN",
+      "TRAINER_SUSIE",
+      "TRAINER_KARA",
+      "TRAINER_RELI_AND_IAN",
+      "TRAINER_KEVIN",
+      "TRAINER_TALIA"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LAPRAS",
+        "level": 90,
+        "moves": [
+          "MOVE_SURF"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "Pacifidlog's east raft 18,13: face the sea and answer YES to SURF (C426); the jump lands on 19,13"
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PACIFIDLOG_TOWN",
+        "x": 19,
+        "y": 13
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 6
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 0,
+        "y": 19
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 7
+    },
+    {
+      "walk": "right",
+      "tiles": 14
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 20
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "walk": "right",
+      "tiles": 6
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "left",
+      "tiles": 10
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 30,
+        "y": 13
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 30,
+        "y": 8
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The air above the water shifts..."
+    },
+    {
+      "expectText": "will want to hear about this."
+    },
+    {
+      "expectBoxCount": 3
+    },
+    {
+      "expectSound": {
+        "song": "SE_SHINY"
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_MOSSDEEP_INVESTIGATED": true
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "comment": "expectControl moved the player one tile; come back onto 30,8: no replay"
+    },
+    {
+      "walkTo": {
+        "x": 30,
+        "y": 8
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE131",
+        "x": 30,
+        "y": 8
+      }
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_SHINY",
+        "frames": 240
+      }
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}

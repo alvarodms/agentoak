@@ -1,6 +1,6 @@
 {
   "name": "primal-saga-birch-debrief-quiet",
-  "checks": "C426 saga walk step 2 ends here: with both Primal legends settled (Groudon caught C425, Kyogre caught C426, both caves investigated) Birch's debrief is a short, quiet admission: two boxes, 'The sea's gone quiet.' and 'I won't write this one up.', no exclamation SE, no earthquake, no sky foreshadowing (the old 'ozone' / 'skyward' page). It sets FLAG_PRIMAL_CRISIS_RESOLVED, and the next talk is the Sky Guardian alert ('Come quickly!')",
+  "checks": "C426 saga walk step 2 ends here: with both Primal legends settled (Groudon caught C425, Kyogre caught C426, both caves investigated) Birch's debrief is a short, quiet admission: two boxes, 'The sea's gone quiet.' and 'I won't write this one up.', no exclamation SE, no earthquake, no sky foreshadowing (the old 'ozone' / 'skyward' page). It sets FLAG_PRIMAL_CRISIS_RESOLVED, and the next talk is the Sky Guardian alert (C427: 'The instruments again.')",
   "scenario": {
     "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
     "x": 6,
@@ -114,7 +114,7 @@
       }
     },
     {
-      "expectText": "Come quickly!"
+      "expectText": "The instruments again."
     },
     {
       "expectFlag": {

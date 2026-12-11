@@ -1,0 +1,91 @@
+{
+  "name": "weather-institute-no-sky-branch-after-rayquaza",
+  "checks": "C427: the 2F weather scientist no longer has Sky Guardian branches; after Rayquaza is caught (the old \"clearest data in years\" thanks) is gone, and a postgame player who hasn't started Hartley's field report gets the Hartley offer as usual. The C425/C426 Primal gate is untouched (Primal Groudon caught here, so it passes through)",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_CAUGHT_HO_OH",
+      "FLAG_DEFEATED_GROUDON",
+      "FLAG_DEFEATED_KYOGRE",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_TERRA_CAVE_INVESTIGATED",
+      "FLAG_SEAFLOOR_CAVERN_INVESTIGATED",
+      "FLAG_CAUGHT_PRIMAL_GROUDON",
+      "FLAG_CAUGHT_PRIMAL_KYOGRE",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+      "FLAG_DEFEATED_RAYQUAZA"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "Oh! The Champion. Good."
+    },
+    {
+      "expectNoText": "upper atmosphere"
+    },
+    {
+      "expectNoText": "clearest data"
+    },
+    {
+      "expectNoText": "skies of HOENN"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_HARTLEY_STARTED": true
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

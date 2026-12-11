@@ -44,32 +44,13 @@ SkyPillar_Top_EventScript_Rayquaza::
 	lockall
 	applymovement LOCALID_PLAYER, Common_Movement_FaceUp
 	waitmovement 0
-	@ Storm builds around the summit
-	setweather WEATHER_RAIN_THUNDERSTORM
-	doweather
-	delay 60
-	msgbox SkyPillar_Top_Text_StormBuilds, MSGBOX_DEFAULT
-	@ Camera shake - the tower trembles
-	setvar VAR_0x8004, 1
-	setvar VAR_0x8005, 2
-	setvar VAR_0x8006, 8
-	setvar VAR_0x8007, 3
-	special ShakeCamera
-	waitstate
-	delay 20
-	@ Rayquaza's cry pierces the storm
+	@ C427: the sky wakes in silence -- no storm, no shake, no sparkle, no box (land and sea had the quake)
+	fadeoutbgm 1
+	delay 90
 	waitse
 	playmoncry SPECIES_RAYQUAZA, CRY_MODE_ENCOUNTER
-	delay 40
 	waitmoncry
-	@ Air Lock activates - the sky clears
-	setweather WEATHER_NONE
-	doweather
-	delay 40
-	msgbox SkyPillar_Top_Text_SkyClearance, MSGBOX_DEFAULT
-	closemessage
-	delay 20
-	@ Battle
+	delay 30
 	setwildbattle SPECIES_RAYQUAZA, 70
 	setflag FLAG_SYS_CTRL_OBJ_DELETE
 	special BattleSetup_StartLegendaryBattle
@@ -79,11 +60,9 @@ SkyPillar_Top_EventScript_Rayquaza::
 	goto_if_eq VAR_RESULT, B_OUTCOME_WON, SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza
 	goto_if_eq VAR_RESULT, B_OUTCOME_RAN, SkyPillar_Top_EventScript_EnhancedRanFromRayquaza
 	goto_if_eq VAR_RESULT, B_OUTCOME_PLAYER_TELEPORTED, SkyPillar_Top_EventScript_EnhancedRanFromRayquaza
-	@ Caught - the trilogy concludes
 	setflag FLAG_CAUGHT_RAYQUAZA_GUARDIAN
 	setflag FLAG_DEFEATED_RAYQUAZA
 	setvar VAR_TEMP_1, 0 @ C422: re-arm CosmicArrival (its guard muted it on this visit)
-	msgbox SkyPillar_Top_Text_RayquazaCaught, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -94,7 +73,6 @@ SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza::
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject VAR_LAST_TALKED
 	fadescreenswapbuffers FADE_FROM_BLACK
-	msgbox SkyPillar_Top_Text_RayquazaFled, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -105,7 +83,6 @@ SkyPillar_Top_EventScript_EnhancedRanFromRayquaza::
 	fadescreenswapbuffers FADE_TO_BLACK
 	removeobject VAR_LAST_TALKED
 	fadescreenswapbuffers FADE_FROM_BLACK
-	msgbox SkyPillar_Top_Text_RayquazaFled, MSGBOX_DEFAULT
 	releaseall
 	end
 
@@ -204,40 +181,6 @@ SkyPillar_Top_Movement_CameraPanDown:
 
 SkyPillar_Top_Text_RayquazaFlewOff:
 	.string "The awakened RAYQUAZA flew off...$"
-
-@ =============================================
-@ v7.0 Sky Guardian Act 3 -- Enhanced Encounter
-@ =============================================
-
-SkyPillar_Top_Text_StormBuilds:
-	.string "The summit trembles beneath your\n"
-	.string "feet! Storm clouds churn around\l"
-	.string "the tower as the ancient guardian\l"
-	.string "stirs...\p"
-	.string "Rain lashes the broken stones.\n"
-	.string "A terrible pressure fills the air!$"
-
-SkyPillar_Top_Text_SkyClearance:
-	.string "Suddenly, the storm breaks.\p"
-	.string "The sky opens to brilliant light\n"
-	.string "as RAYQUAZA's presence calms the\l"
-	.string "raging elements.\p"
-	.string "The Sky Guardian awaits.$"
-
-SkyPillar_Top_Text_RayquazaCaught:
-	.string "The sky above HOENN glows with\n"
-	.string "a radiant calm.\p"
-	.string "The guardian of the sky rests\n"
-	.string "within your POKe BALL.\p"
-	.string "Earth, sea, and sky...\n"
-	.string "The ancient balance is restored.$"
-
-SkyPillar_Top_Text_RayquazaFled:
-	.string "RAYQUAZA's cry echoes across\n"
-	.string "the sky as it soars beyond\l"
-	.string "the clouds.\p"
-	.string "The ancient guardian retreats\n"
-	.string "to the heavens... for now.$"
 
 @ =============================================
 @ Quest 7: The Answer -- Cosmic Form Encounter (C242)
