@@ -1,0 +1,415 @@
+{
+  "name": "sky-pillar-mach-climb-1f-to-top",
+  "checks": "C428 saga step 3, the climb: proves the postgame cracked layouts (VAR_SKY_PILLAR_STATE 3) can be climbed at Mach Bike speed. From SKY PILLAR 1F on foot to the 2F stairs; on 2F the Mach Bike (useKeyItem script:false) rides one held run (ride step: turns without letting go) over the 12,5-6 / 12,11-12 / 5-3,13 / 2,9-7 cracks to 2,2 and the 3F stairs; 3F at speed to 11,1; on 4F the ride crosses 11,5-7 and 3,11 / 3,9-7, turns onto the 4,4 crack and lets go so the bike slows onto 6,4 and falls to the walled-off part of 3F (the vanilla route: 4F's 3,1 stairs are only reachable from 3F 7,1); the fall dismounts; on foot 3F 7,1 → 4F 3,1 → 5F; remount (register:false) and ride 5F to 10,1 → SKY PILLAR TOP (no cycling there: on foot), without waking RAYQUAZA",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_1F",
+    "x": 7,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "bag": {
+      "ITEM_MACH_BIKE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ],
+    "clearFlags": [
+      "FLAG_DEFEATED_RAYQUAZA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "1F has no cracks: on foot from the entrance to the stairs at 10,1"
+    },
+    {
+      "walk": "left",
+      "tiles": 6
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 4
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 4
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F",
+        "x": 10,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_2F",
+        "x": 10,
+        "y": 2
+      }
+    },
+    {
+      "comment": "2F: mount the Mach Bike and ride the whole floor without letting go (two clear tiles before every crack; a crack only holds at top speed)"
+    },
+    {
+      "useKeyItem": {
+        "item": "ITEM_MACH_BIKE",
+        "script": false
+      }
+    },
+    {
+      "expectBike": "mach"
+    },
+    {
+      "ride": [
+        {
+          "right": 2
+        },
+        {
+          "down": 11
+        },
+        {
+          "left": 11
+        },
+        {
+          "up": 2
+        },
+        {
+          "right": 1
+        },
+        {
+          "up": 9
+        }
+      ]
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_2F",
+        "x": 2,
+        "y": 2
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "wait": 20
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_3F",
+        "x": 3,
+        "y": 2
+      }
+    },
+    {
+      "expectBike": "mach"
+    },
+    {
+      "comment": "3F has no cracks: ride round to the 11,1 stairs (the ride ends against the 10,2 wall)"
+    },
+    {
+      "ride": [
+        {
+          "down": 3
+        },
+        {
+          "left": 2
+        },
+        {
+          "down": 6
+        },
+        {
+          "right": 3
+        },
+        {
+          "down": 1
+        },
+        {
+          "right": 8
+        },
+        {
+          "up": 10
+        },
+        {
+          "left": 1
+        }
+      ]
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_3F",
+        "x": 11,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_4F",
+        "x": 11,
+        "y": 2
+      }
+    },
+    {
+      "comment": "4F: over the 11,5-7 cracks, along the bottom, up the 3,11 / 3,9-7 cracks, onto 4,4; letting go there slows the bike onto the 6,4 crack, the planned fall"
+    },
+    {
+      "ride": [
+        {
+          "down": 8
+        },
+        {
+          "right": 1
+        },
+        {
+          "down": 2
+        },
+        {
+          "left": 9
+        },
+        {
+          "up": 8
+        },
+        {
+          "right": 1
+        }
+      ],
+      "fallTo": "MAP_SKY_PILLAR_3F"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_3F",
+        "x": 6,
+        "y": 4
+      }
+    },
+    {
+      "expectBike": "none"
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_4F",
+        "x": 7,
+        "y": 2
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 4
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_5F",
+        "x": 3,
+        "y": 2
+      }
+    },
+    {
+      "comment": "5F has no cracks: back on the bike (still on SELECT) and round to the 10,1 stairs (the ride ends against the 9,2 wall)"
+    },
+    {
+      "useKeyItem": {
+        "item": "ITEM_MACH_BIKE",
+        "script": false,
+        "register": false
+      }
+    },
+    {
+      "expectBike": "mach"
+    },
+    {
+      "ride": [
+        {
+          "left": 2
+        },
+        {
+          "down": 3
+        },
+        {
+          "right": 1
+        },
+        {
+          "down": 3
+        },
+        {
+          "left": 1
+        },
+        {
+          "down": 4
+        },
+        {
+          "right": 7
+        },
+        {
+          "down": 1
+        },
+        {
+          "right": 5
+        },
+        {
+          "up": 6
+        },
+        {
+          "left": 1
+        },
+        {
+          "up": 5
+        },
+        {
+          "left": 2
+        }
+      ]
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_5F",
+        "x": 10,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_TOP"
+      }
+    },
+    {
+      "expectBike": "none"
+    },
+    {
+      "comment": "nothing fired on arrival: RAYQUAZA still sleeps at the summit"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_RAYQUAZA": false
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

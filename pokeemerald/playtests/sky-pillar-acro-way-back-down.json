@@ -1,0 +1,170 @@
+{
+  "name": "sky-pillar-acro-way-back-down",
+  "checks": "C428 wrong bike: on the postgame cracked 2F with only the ACRO BIKE, the Mach route ridden without letting go still breaks the first crack (12,5: the Acro Bike never reaches Mach top speed); the player falls to 1F on foot with control, not frozen, and can walk out of SKY PILLAR to fetch the Mach Bike",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_2F",
+    "x": 10,
+    "y": 2,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "bag": {
+      "ITEM_ACRO_BIKE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "useKeyItem": {
+        "item": "ITEM_ACRO_BIKE",
+        "script": false
+      }
+    },
+    {
+      "expectBike": "acro"
+    },
+    {
+      "ride": [
+        {
+          "right": 2
+        },
+        {
+          "down": 11
+        },
+        {
+          "left": 11
+        },
+        {
+          "up": 2
+        },
+        {
+          "right": 1
+        },
+        {
+          "up": 9
+        }
+      ],
+      "fallTo": "MAP_SKY_PILLAR_1F"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F",
+        "x": 12,
+        "y": 5
+      }
+    },
+    {
+      "expectBike": "none"
+    },
+    {
+      "expectControl": "up"
+    },
+    {
+      "comment": "expectControl stepped the player up to 12,4; out through the 1F entrance"
+    },
+    {
+      "walkTo": {
+        "x": 12,
+        "y": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "left",
+      "tiles": 7
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "left",
+      "tiles": 3
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "down",
+      "tiles": 4
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "walk": "right",
+      "tiles": 6
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F",
+        "x": 7,
+        "y": 12
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 200
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_OUTSIDE"
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

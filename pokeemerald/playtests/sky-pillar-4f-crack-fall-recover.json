@@ -1,0 +1,92 @@
+{
+  "name": "sky-pillar-4f-crack-fall-recover",
+  "checks": "C428 planted failure for a slow climb: on the postgame cracked 4F, on foot, the first crack below the 11,1 stairs (11,5) gives way: the player falls to 3F 11,5 with control, walks back up the 3F 11,1 stairs and is on 4F again (no softlock)",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_4F",
+    "x": 11,
+    "y": 2,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "bag": {},
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "ride": [
+        {
+          "down": 3
+        }
+      ],
+      "fallTo": "MAP_SKY_PILLAR_3F"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_3F",
+        "x": 11,
+        "y": 5
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 11,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_4F",
+        "x": 11,
+        "y": 2
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

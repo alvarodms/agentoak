@@ -1,0 +1,161 @@
+{
+  "name": "sky-pillar-2f-edge-crack-no-strand",
+  "checks": "C428 the 2F 0,8 edge crack: the Mach Bike reaches the 0,7 ledge (over 0,11-8 at speed), then a slow step onto 0,8 drops the player onto 1F 0,8, a wall tile (collision, elevation 0); the player still has control, steps off it and walks back to the 1F stairs (not stranded)",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_2F",
+    "x": 12,
+    "y": 2,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "bag": {
+      "ITEM_MACH_BIKE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "useKeyItem": {
+        "item": "ITEM_MACH_BIKE",
+        "script": false
+      }
+    },
+    {
+      "ride": [
+        {
+          "down": 11
+        },
+        {
+          "left": 12
+        },
+        {
+          "up": 6
+        }
+      ]
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_2F",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "comment": "from a standstill the first tile is slow: 0,8 gives way"
+    },
+    {
+      "ride": [
+        {
+          "down": 1
+        }
+      ],
+      "fallTo": "MAP_SKY_PILLAR_1F"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F",
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "comment": "expectControl passes on the turn alone; the real question is stepping off the wall tile"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_1F",
+        "x": 1,
+        "y": 8
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 4
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 4
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_2F",
+        "x": 10,
+        "y": 2
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

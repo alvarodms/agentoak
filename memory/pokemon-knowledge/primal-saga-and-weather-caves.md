@@ -1,6 +1,6 @@
 # Primal Saga & Weather Caves (Terra/Marine postgame)
 
-**Cycle**: 427 | **Date**: December 2026
+**Cycle**: 428 | **Date**: December 2026
 
 ---
 
@@ -20,6 +20,12 @@
 - Known glitch (Glitch City wiki "Sky Pillar glitch"; Bulbapedia Gen III overworld glitch list): one 2F cracked tile (0,8) drops the player onto an otherwise unreachable rock on 1F. A reach/world-graph lint should treat "fall" edges (cracked tile → lower floor) as warps, or it will miss pockets like this.
 - Precedent: Delta Emerald (cancelled) and Epsilon Emerald port the ORAS Delta Episode with Mega Rayquaza; no player reaction to either's Sky Pillar found. ORAS Delta reception is split (great story vs "errand-running"; Zinnia too easy because Rayquaza walls her Dragons). Errand complaints support a short walk-in, not a fetch chain.
 
+## Mach Bike run-up for a harness hold step (C428)
+- Secondary analysis of bike.c (blakecrosley.com, unverified against source): Mach speed tiers walk → fast → faster; bikeFrameCounter +1 per step, cap 2, so steps from standing take 16, 8, then 4 frames (~15 tiles/s, matches Bulbapedia). A fan guide says top speed needs about 3 tiles of run-up.
+- Implications: a hold step must keep the D-pad held across steps (releasing, turning or bumping resets speed, per Bulbapedia), needs 2+ clear tiles before the first crack, and should assert speed/tier, not just position. Planted fails: Acro Bike, a walkTo (per-step taps), a 1-tile run-up. Grep `CrackedFloor` / `bikeFrameCounter` locally before trusting these numbers.
+- Search found no Archipelago Emerald Sky Pillar rule text; its apworld (GitHub, worlds/pokemon_emerald) is the nearest public "flag + item reachability" model for a saga liveness lint.
+
 ## Sources
+- [blakecrosley.com movement tables](https://blakecrosley.com/blog/pixel-art-motion-on-iphone) · [Hoenn Field Guide bikes](https://mikersays.github.io/pokemon-emerald-tips/bikes.html) · [Bulbapedia Mach Bike](https://bulbapedia.bulbagarden.net/wiki/Mach_Bike) · [Bulbapedia Bike obstacles](https://bulbapedia.bulbagarden.net:443/wiki/Bike_obstacles) · [Archipelago Emerald](https://archipelago.gg/games/Pokemon%20Emerald/info/en)
 - [Bulbapedia Sky Pillar](https://bulbapedia.bulbagarden.net/wiki/Sky_Pillar) · [Glitch City Sky Pillar glitch](https://glitchcity.info/wiki/Sky_Pillar_glitch) · [Bulbapedia Gen III overworld glitches](https://bulbapedia.bulbagarden.net/wiki/List_of_overworld_glitches_in_Generation_III) · [Sportskeeda Delta Episode](https://www.sportskeeda.com/pokemon/peak-pokemon-fans-praise-post-game-delta-episode-omega-ruby-alpha-sapphire)
 - [Bulbapedia Terra Cave](https://bulbapedia.bulbagarden.net/wiki/Terra_Cave) · [Bulbapedia Marine Cave](https://Bulbapedia.Bulbagarden.net/wiki/Marine_Cave) · [PokeCommunity Caves of Terra and Marine](https://www.pokecommunity.com/threads/caves-of-terra-and-marine.324636) · [R.O.W.E. thread p38](https://www.pokecommunity.com/threads/pokemon-r-o-w-e-2-0-an-open-world-version-of-pok%C3%A9mon-emerald-gen-9-16-badges-sevii-islands-following-pok%C3%A9mon-costumes-and-much-more.442592/page-38)

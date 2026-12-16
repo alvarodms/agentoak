@@ -34,6 +34,9 @@ import {
   checkFoeNature,
   checkFieldWeather,
   checkFlashLevel,
+  checkBike,
+  ridePath,
+  PLAYER_AVATAR_FLAGS,
   encodeWarpData,
   judgeControl,
   loadPlaytestFiles,
@@ -351,6 +354,68 @@ describe("expectFlashLevel step", () => {
     const sb1 = fs.readFileSync(GLOBAL_H, "utf8").match(/struct SaveBlock1\s*\{([^}]*)\}/)?.[1] ?? "";
     const line = sb1.split("\n").find((l) => /\bu8 flashLevel;/.test(l));
     expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(SAVEBLOCK1_FLASH_LEVEL);
+  });
+});
+
+describe("ride step (C428)", () => {
+  it("parses a list of one-direction legs and rejects anything else", () => {
+    const step = { ride: [{ up: 2 }, { right: 1 }, { up: 9 }] };
+    expect(parsePlaytest({ ...MINIMAL, steps: [step] }).steps).toEqual([step]);
+    for (const bad of [[], [{ up: 0 }], [{ up: 2, right: 1 }], [{ north: 2 }], [{ up: 1.5 }], { dir: "up", tiles: 2 }]) {
+      expect(() => parsePlaytest({ ...MINIMAL, steps: [{ ride: bad }] })).toThrow();
+    }
+  });
+
+  it("accepts fallTo as a MAP_ name only", () => {
+    const step = { ride: [{ right: 1 }], fallTo: "MAP_SKY_PILLAR_3F" };
+    expect(parsePlaytest({ ...MINIMAL, steps: [step] }).steps).toEqual([step]);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ ride: [{ right: 1 }], fallTo: "SKY_PILLAR_3F" }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ fallTo: "MAP_SKY_PILLAR_3F" }] })).toThrow();
+  });
+
+  it("turns legs into the tile each one ends on", () => {
+    expect(ridePath(1, 13, [{ up: 2 }, { right: 1 }, { up: 9 }])).toEqual([
+      { dir: "up", x: 1, y: 11 },
+      { dir: "right", x: 2, y: 11 },
+      { dir: "up", x: 2, y: 2 },
+    ]);
+    expect(ridePath(12, 2, [{ down: 11 }, { left: 12 }])).toEqual([
+      { dir: "down", x: 12, y: 13 },
+      { dir: "left", x: 0, y: 13 },
+    ]);
+  });
+});
+
+describe("expectBike step and useKeyItem script: false (C428)", () => {
+  it("parses mach/acro/none and rejects anything else", () => {
+    const steps = [{ expectBike: "mach" }, { expectBike: "acro" }, { expectBike: "none" }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectBike: "MACH" }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectBike: true }] })).toThrow();
+  });
+
+  it("accepts useKeyItem script: false and rejects a non-boolean", () => {
+    const step = { useKeyItem: { item: "ITEM_MACH_BIKE", script: false } };
+    expect(parsePlaytest({ ...MINIMAL, steps: [step] }).steps).toEqual([step]);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ useKeyItem: { item: "ITEM_MACH_BIKE", script: "no" } }] })).toThrow();
+  });
+
+  it("reads the bike from gPlayerAvatar.flags (planted: acro ridden, mach expected)", () => {
+    expect(() => checkBike(0x22, "mach")).not.toThrow(); // MACH_BIKE | CONTROLLABLE
+    expect(() => checkBike(0x24, "acro")).not.toThrow();
+    expect(() => checkBike(0x21, "none")).not.toThrow(); // ON_FOOT | CONTROLLABLE
+    expect(() => checkBike(0x24, "mach")).toThrow(/bike is acro \(gPlayerAvatar.flags 0x24\), expected mach/);
+    expect(() => checkBike(0x22, "none")).toThrow(/bike is mach/);
+  });
+
+  const FIELDMAP_H = path.join(path.dirname(GLOBAL_H), "global.fieldmap.h");
+  it.skipIf(!fs.existsSync(FIELDMAP_H))("matches u8 flags' offset in struct PlayerAvatar and the bike bits", () => {
+    const h = fs.readFileSync(FIELDMAP_H, "utf8");
+    const body = h.match(/struct PlayerAvatar\s*\{([^}]*)\}/)?.[1] ?? "";
+    const line = body.split("\n").find((l) => /\bu8 flags;/.test(l));
+    expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(PLAYER_AVATAR_FLAGS);
+    expect(h).toMatch(/#define PLAYER_AVATAR_FLAG_MACH_BIKE\s+\(1 << 1\)/);
+    expect(h).toMatch(/#define PLAYER_AVATAR_FLAG_ACRO_BIKE\s+\(1 << 2\)/);
   });
 });
 

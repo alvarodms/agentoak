@@ -29,6 +29,14 @@ export { SAVEBLOCK1_REGISTERED_ITEM };
 
 const ButtonName = z.enum(Object.keys(BUTTONS) as [Button, ...Button[]]);
 const Direction = z.enum(["up", "down", "left", "right"]);
+const RideTiles = z.number().int().positive();
+/** One leg of a ride: a direction and how many tiles, e.g. {"up": 3}. */
+const RideLeg = z.union([
+  z.strictObject({ up: RideTiles }),
+  z.strictObject({ down: RideTiles }),
+  z.strictObject({ left: RideTiles }),
+  z.strictObject({ right: RideTiles }),
+]);
 const Strings = z.union([z.string(), z.array(z.string())]);
 const ItemName = z.string().regex(/^ITEM_[A-Z0-9_]+$/);
 const SpeciesName = z.string().regex(/^SPECIES_[A-Z0-9_]+$/);
@@ -115,6 +123,19 @@ const StepSchema = z.union([
   }),
   z.strictObject({
     /**
+     * Ride (C428): legs like [{"up": 2}, {"right": 1}, {"up": 9}], held without letting go, turning the
+     * moment the player reaches each leg's last tile, so a Mach Bike keeps its speed through turns.
+     * Releases after the last leg and waits for the bike to roll to a stop. Fails on a fall or other
+     * field script ("ride: fell through at x,y to MAP"), a stall ("ride: stopped at x,y"), or rolling past
+     * the end ("ride: rolled past"); end a fast ride against a wall, since the Mach Bike rolls on.
+     * fallTo: the ride must instead end by falling through a cracked floor to this map (letting go
+     * slows a Mach Bike one speed per tile, onto a crack); waits for the landing.
+     */
+    ride: z.array(RideLeg).min(1),
+    fallTo: z.string().regex(/^MAP_[A-Z0-9_]+$/).optional(),
+  }),
+  z.strictObject({
+    /**
      * Jump to a tile on another map mid-test, like walking there off-screen:
      * the map loads fresh, so its ON_TRANSITION and ON_LOAD scripts run.
      */
@@ -169,6 +190,8 @@ const StepSchema = z.union([
         maxPresses: z.number().int().positive().optional(),
         /** false: don't register it; fail unless the game already put it on SELECT. */
         register: z.boolean().optional(),
+        /** false: the item acts without a field script (a bike mounts or dismounts); fail if one starts. C428 */
+        script: z.boolean().optional(),
       }),
     ]),
   }),
@@ -324,6 +347,8 @@ const StepSchema = z.union([
   z.strictObject({ expectFieldWeather: z.union([z.string().regex(/^WEATHER_[A-Z0-9_]+$/), z.number().int().min(0).max(255)]) }),
   /** The saved flash level (gSaveBlock1Ptr->flashLevel, what setflashlevel writes): 0 full bright … 8 black. */
   z.strictObject({ expectFlashLevel: z.number().int().min(0).max(8) }),
+  /** Which bike the player is riding (gPlayerAvatar.flags): "mach", "acro" or "none" (on foot, surfing). C428 */
+  z.strictObject({ expectBike: z.enum(["mach", "acro", "none"]) }),
   z.strictObject({
     /**
      * Checks a battle's summary (battleSummaries in report.json): `battle` is its 0-based index (default: the last
@@ -560,6 +585,11 @@ async function runStep(
     return;
   }
 
+  if ("ride" in step) {
+    await ride(s, step.ride, step.fallTo);
+    return;
+  }
+
   if ("setVar" in step) {
     for (const [name, value] of Object.entries(step.setVar)) await s.setVar(name, value);
     return;
@@ -622,6 +652,14 @@ async function runStep(
     }
     await s.write(s.symbols.address("gStringVar4"), Uint8Array.of(0xff)); // forget the previous message
     await s.press("SELECT", { hold: 2, release: 6 });
+    if (opts.script === false) {
+      // A bike (un)mounts in the field code, no script: let it settle, and fail if a script ran.
+      for (let f = 0; f < 30; f += 2) {
+        await s.run(2);
+        if (!(await s.scriptIdle())) fail(`useKeyItem ${opts.item}: SELECT started a field script (script: false expects none)`);
+      }
+      return;
+    }
     let started = !(await s.scriptIdle());
     for (let f = 0; f < 120 && !started; f += 2) {
       await s.run(2);
@@ -671,6 +709,11 @@ async function runStep(
   if ("expectFieldWeather" in step) {
     const sb1 = await s.deref("gSaveBlock1Ptr");
     checkFieldWeather(await s.readU8(sb1 + SAVEBLOCK1_WEATHER), step.expectFieldWeather, (name) => s.constant(name));
+    return;
+  }
+
+  if ("expectBike" in step) {
+    checkBike(await s.readU8(s.symbols.address("gPlayerAvatar") + PLAYER_AVATAR_FLAGS), step.expectBike);
     return;
   }
 
@@ -1539,6 +1582,113 @@ async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, l
   if (!moved) fail(`${label}: blocked at ${before.x},${before.y} (${detail})`);
 }
 
+/** A ride's waypoints: the tile each leg ends on, starting from x,y, with the leg's direction. */
+export function ridePath(
+  x: number,
+  y: number,
+  legs: readonly Partial<Record<z.infer<typeof Direction>, number>>[],
+): { dir: z.infer<typeof Direction>; x: number; y: number }[] {
+  const out: { dir: z.infer<typeof Direction>; x: number; y: number }[] = [];
+  for (const leg of legs) {
+    const [dir, tiles] = Object.entries(leg)[0] as [z.infer<typeof Direction>, number];
+    const [dx, dy] = DELTA[dir];
+    x += dx * tiles;
+    y += dy * tiles;
+    out.push({ dir, x, y });
+  }
+  return out;
+}
+
+/**
+ * The ride step: holds each leg's direction without a release in between, switching on the frame the
+ * player's tile becomes the leg's end tile (the tile changes when a step starts, so the next step goes
+ * the new way at the same speed). Polls every frame.
+ */
+async function ride(
+  s: EmulatorSession,
+  legs: readonly Partial<Record<z.infer<typeof Direction>, number>>[],
+  fallTo?: string,
+): Promise<void> {
+  try {
+    await rideLegs(s, legs);
+  } catch (e) {
+    const fell = e instanceof Error ? e.message.match(/^ride: fell through at (-?\d+,-?\d+) to (MAP_\w+)/) : null;
+    if (!fallTo || !fell) throw e;
+    if (fell[2] !== fallTo) fail(`ride: fell through at ${fell[1]} to ${fell[2]}, expected a fall to ${fallTo}`);
+    // Landed: wait for the field to come back, then for the landing to finish (the player is
+    // locked a few dozen frames after the fade-in): idle on two checks 10 frames apart.
+    for (let f = 0; f < 600 && (await s.callbacks()).callback2 !== "CB2_Overworld"; f += 4) await s.run(4);
+    let idle = 0;
+    for (let f = 0; f < 600 && (f < 60 || idle < 2); f += 10) {
+      await s.run(10);
+      idle = (await s.scriptIdle()) ? idle + 1 : 0;
+    }
+    return;
+  }
+  if (fallTo) {
+    const now = await s.readState();
+    fail(`ride: expected a fall to ${fallTo}, but stopped at ${now.x},${now.y} on ${now.map}`);
+  }
+}
+
+async function rideLegs(s: EmulatorSession, legs: readonly Partial<Record<z.infer<typeof Direction>, number>>[]): Promise<void> {
+  const start = await s.readState();
+  const path = ridePath(start.x, start.y, legs);
+  let leg = 0;
+  let last = { x: start.x, y: start.y };
+  let still = 0;
+  // A field script mid-ride is a fall (CaveHole_CheckFallDownHole) or a trigger: report where it went.
+  const scriptStarted = async (x: number, y: number): Promise<never> => {
+    await s.hold([]);
+    for (let f = 0; f < 400; f += 4) {
+      const now = await s.readState();
+      if (now.map !== start.map) fail(`ride: fell through at ${x},${y} to ${now.map}`);
+      await s.run(4);
+    }
+    fail(`ride: a field script started at ${x},${y}`);
+  };
+  await s.hold(DIR_BUTTON[path[0].dir]);
+  for (let f = 0; leg < path.length; f++) {
+    if (f > 1200) fail(`ride: still going after 1200 frames at ${last.x},${last.y}`);
+    await s.run(1);
+    const now = await s.readState();
+    if (now.map !== start.map) {
+      await s.hold([]);
+      fail(`ride: fell through at ${last.x},${last.y} to ${now.map}`);
+    }
+    if (!(await s.scriptIdle())) await scriptStarted(now.x, now.y);
+    if (now.x !== last.x || now.y !== last.y) {
+      last = { x: now.x, y: now.y };
+      still = 0;
+    } else if (++still >= 30) {
+      await s.hold([]);
+      const want = path[leg];
+      fail(`ride: stopped at ${now.x},${now.y} (leg ${leg + 1}: ${want.dir} to ${want.x},${want.y})`);
+    }
+    while (leg < path.length && now.x === path[leg].x && now.y === path[leg].y) {
+      leg++;
+      if (leg < path.length) await s.hold(DIR_BUTTON[path[leg].dir]);
+    }
+  }
+  await s.hold([]);
+  still = 0;
+  // Let the bike finish its step and roll to a stop (a Mach Bike slows one speed per tile).
+  for (let f = 0; f < 300 && still < 20; f++) {
+    await s.run(1);
+    const now = await s.readState();
+    if (now.map !== start.map) fail(`ride: fell through at ${last.x},${last.y} to ${now.map}`);
+    if (!(await s.scriptIdle())) await scriptStarted(now.x, now.y);
+    if (now.x !== last.x || now.y !== last.y) {
+      last = { x: now.x, y: now.y };
+      still = 0;
+    } else still++;
+  }
+  const end = path[path.length - 1];
+  if (last.x !== end.x || last.y !== end.y) {
+    fail(`ride: rolled past ${end.x},${end.y} to ${last.x},${last.y} (end a fast ride against a wall)`);
+  }
+}
+
 export interface ControlSnapshot {
   x: number;
   y: number;
@@ -1924,6 +2074,16 @@ export const SAVEBLOCK1_FLASH_LEVEL = 0x30;
 /** expectFlashLevel: fails unless the saved flash level `got` is `want`. */
 export function checkFlashLevel(got: number, want: number): void {
   if (got !== want) fail(`flash level is ${got}, expected ${want}`);
+}
+/** Offset of u8 flags in struct PlayerAvatar (include/global.fieldmap.h marks it 0x00; a unit test checks). */
+export const PLAYER_AVATAR_FLAGS = 0x00;
+const PLAYER_AVATAR_FLAG_MACH_BIKE = 1 << 1;
+const PLAYER_AVATAR_FLAG_ACRO_BIKE = 1 << 2;
+
+/** expectBike: fails unless gPlayerAvatar.flags `flags` shows the bike `want` ("none": neither bike). */
+export function checkBike(flags: number, want: "mach" | "acro" | "none"): void {
+  const got = flags & PLAYER_AVATAR_FLAG_MACH_BIKE ? "mach" : flags & PLAYER_AVATAR_FLAG_ACRO_BIKE ? "acro" : "none";
+  if (got !== want) fail(`bike is ${got} (gPlayerAvatar.flags 0x${flags.toString(16)}), expected ${want}`);
 }
 /** Offset of gMain.state (include/main.h marks it 0x438; a unit test checks). */
 export const MAIN_STATE = 0x438;

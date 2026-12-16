@@ -1,0 +1,155 @@
+{
+  "name": "sky-pillar-top-cosmic-arrival-releases",
+  "checks": "C428 scene row SkyPillar_Top 14,9 (VAR_TEMP_1 0, CosmicArrival): postgame summit after RAYQUAZA (FLAG_DEFEATED_RAYQUAZA, both Rayquaza objects hidden) with the Cosmic quest started: stepping onto 14,9 plays the three-box arrival, sets FLAG_QUEST_COSMIC_APPEARED, starts the level-70 DEOXYS battle; running away plays the faded box (quest not complete) and releases the player (expectControl)",
+  "scenario": {
+    "map": "MAP_SKY_PILLAR_TOP",
+    "x": 14,
+    "y": 10,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_DEFEATED_RAYQUAZA",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN",
+      "FLAG_QUEST_COSMIC_STARTED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_COSMIC_APPEARED",
+      "FLAG_QUEST_COSMIC_COMPLETE"
+    ],
+    "vars": {
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SOOTOPOLIS_CITY_STATE": 6,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_ICE_BEAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "both Rayquaza objects are gone (defeated); the AwakenRayquaza trigger is spent (CRY_DONE 1)"
+    },
+    {
+      "expectObject": {
+        "id": 2,
+        "absent": true
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SKY_PILLAR_TOP",
+        "x": 14,
+        "y": 9
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "The summit is silent."
+    },
+    {
+      "expectText": "impossible color"
+    },
+    {
+      "expectText": "has come to HOENN."
+    },
+    {
+      "expectBoxCount": 3
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_COSMIC_APPEARED": true
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_DEOXYS_HOENN",
+        "level": 70
+      }
+    },
+    {
+      "comment": "action menu: RUN is bottom right"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 10
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The shimmer fades but doesn't"
+    },
+    {
+      "comment": "the resumed talk re-reads the last pre-battle box, then the faded box; never the caught one"
+    },
+    {
+      "expectNoText": "is yours"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_COSMIC_APPEARED": true,
+        "FLAG_QUEST_COSMIC_COMPLETE": false
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

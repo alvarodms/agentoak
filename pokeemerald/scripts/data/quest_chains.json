@@ -1,0 +1,325 @@
+[
+ {
+  "step": "ho-oh",
+  "gate": "FLAG_CAUGHT_HO_OH",
+  "entry": "CaveOfOrigin_UnusedRubySapphireMap3 CaveOfOrigin_Depths_EventScript_HoOh",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_LEGENDS_AWAKENED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_HO_OH",
+    "FLAG_DEFEATED_HO_OH"
+   ]
+  }
+ },
+ {
+  "step": "birch-primal-stirring",
+  "gate": "FLAG_PRIMAL_STIRRING_STARTED",
+  "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_BIRCH_QUEST_COMPLETE",
+    "FLAG_MIGRATION_TRACKER_STARTED",
+    "FLAG_MIGRATION_TRACKER_STAGE1",
+    "FLAG_MIGRATION_TRACKER_STAGE2",
+    "FLAG_MIGRATION_TRACKER_STAGE3",
+    "FLAG_LEGENDS_AWAKENED",
+    "FLAG_CAUGHT_HO_OH"
+   ],
+   "unset": [
+    "FLAG_PRIMAL_STIRRING_STARTED"
+   ]
+  },
+  "playerResolves": {
+   "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  }
+ },
+ {
+  "step": "lavaridge-tremors",
+  "gate": "FLAG_TREMORS_INVESTIGATED",
+  "entry": "LavaridgeTown LavaridgeTown_EventScript_TremorWatcher",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_PRIMAL_STIRRING_STARTED"
+   ],
+   "unset": [
+    "FLAG_PRIMAL_CRISIS_RESOLVED"
+   ]
+  }
+ },
+ {
+  "step": "dewford-tides",
+  "gate": "FLAG_TIDES_INVESTIGATED",
+  "entry": "DewfordTown DewfordTown_EventScript_TideWatcher",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_PRIMAL_STIRRING_STARTED"
+   ],
+   "unset": [
+    "FLAG_PRIMAL_CRISIS_RESOLVED"
+   ]
+  }
+ },
+ {
+  "step": "birch-all-signs",
+  "gate": "FLAG_ALL_SIGNS_REPORTED",
+  "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_BIRCH_QUEST_COMPLETE",
+    "FLAG_MIGRATION_TRACKER_STARTED",
+    "FLAG_MIGRATION_TRACKER_STAGE1",
+    "FLAG_MIGRATION_TRACKER_STAGE2",
+    "FLAG_MIGRATION_TRACKER_STAGE3",
+    "FLAG_LEGENDS_AWAKENED",
+    "FLAG_CAUGHT_HO_OH",
+    "FLAG_PRIMAL_STIRRING_STARTED",
+    "FLAG_TREMORS_INVESTIGATED",
+    "FLAG_TIDES_INVESTIGATED"
+   ],
+   "unset": [
+    "FLAG_ALL_SIGNS_REPORTED"
+   ]
+  },
+  "playerResolves": {
+   "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  }
+ },
+ {
+  "step": "weather-institute-terra-site",
+  "gate": {
+   "var": "VAR_ABNORMAL_WEATHER_LOCATION",
+   "value": "ABNORMAL_WEATHER_ROUTE_114_SOUTH"
+  },
+  "entry": "Route119_WeatherInstitute_2F Route119_WeatherInstitute_2F_EventScript_WeatherScientist",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_ALL_SIGNS_REPORTED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_PRIMAL_GROUDON",
+    "FLAG_DEFEATED_PRIMAL_GROUDON"
+   ],
+   "vars": {
+    "VAR_ABNORMAL_WEATHER_LOCATION": "ABNORMAL_WEATHER_NONE"
+   }
+  }
+ },
+ {
+  "step": "terra-cave-arms-primal-groudon",
+  "gate": {
+   "var": "VAR_TEMP_1",
+   "value": 2
+  },
+  "entry": "TerraCave_End TerraCave_End_OnTransition",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_ALL_SIGNS_REPORTED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_PRIMAL_GROUDON",
+    "FLAG_DEFEATED_PRIMAL_GROUDON"
+   ]
+  }
+ },
+ {
+  "step": "terra-cave-primal-groudon",
+  "gate": "FLAG_TERRA_CAVE_INVESTIGATED",
+  "entry": "TerraCave_End TerraCave_End_EventScript_PrimalGroudon",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_ALL_SIGNS_REPORTED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_PRIMAL_GROUDON",
+    "FLAG_DEFEATED_PRIMAL_GROUDON"
+   ],
+   "vars": {
+    "VAR_TEMP_1": 2
+   }
+  }
+ },
+ {
+  "step": "seafloor-arms-primal-kyogre",
+  "gate": {
+   "var": "VAR_TEMP_1",
+   "value": 0
+  },
+  "entry": "SeafloorCavern_Room9 SeafloorCavern_Room9_OnTransition",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_ALL_SIGNS_REPORTED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_PRIMAL_KYOGRE",
+    "FLAG_DEFEATED_PRIMAL_KYOGRE"
+   ]
+  }
+ },
+ {
+  "step": "seafloor-primal-kyogre",
+  "gate": "FLAG_SEAFLOOR_CAVERN_INVESTIGATED",
+  "entry": "SeafloorCavern_Room9 SeafloorCavern_Room9_EventScript_PrimalKyogre",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_ALL_SIGNS_REPORTED"
+   ],
+   "unset": [
+    "FLAG_CAUGHT_PRIMAL_KYOGRE",
+    "FLAG_DEFEATED_PRIMAL_KYOGRE"
+   ],
+   "vars": {
+    "VAR_TEMP_1": 0
+   }
+  }
+ },
+ {
+  "step": "birch-primal-debrief",
+  "gate": "FLAG_PRIMAL_CRISIS_RESOLVED",
+  "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_BIRCH_QUEST_COMPLETE",
+    "FLAG_MIGRATION_TRACKER_STARTED",
+    "FLAG_MIGRATION_TRACKER_STAGE1",
+    "FLAG_MIGRATION_TRACKER_STAGE2",
+    "FLAG_MIGRATION_TRACKER_STAGE3",
+    "FLAG_LEGENDS_AWAKENED",
+    "FLAG_CAUGHT_HO_OH",
+    "FLAG_PRIMAL_STIRRING_STARTED",
+    "FLAG_TREMORS_INVESTIGATED",
+    "FLAG_TIDES_INVESTIGATED",
+    "FLAG_ALL_SIGNS_REPORTED",
+    "FLAG_TERRA_CAVE_INVESTIGATED",
+    "FLAG_SEAFLOOR_CAVERN_INVESTIGATED"
+   ],
+   "unset": [
+    "FLAG_PRIMAL_CRISIS_RESOLVED"
+   ]
+  },
+  "cases": [
+   {
+    "set": [
+     "FLAG_CAUGHT_PRIMAL_GROUDON",
+     "FLAG_CAUGHT_PRIMAL_KYOGRE"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_DEFEATED_PRIMAL_GROUDON",
+     "FLAG_DEFEATED_PRIMAL_KYOGRE"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_PRIMAL_GROUDON",
+     "FLAG_CAUGHT_PRIMAL_KYOGRE"
+    ]
+   }
+  ],
+  "playerResolves": {
+   "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  }
+ },
+ {
+  "step": "birch-sky-guardian-call",
+  "gate": "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+  "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_BIRCH_QUEST_COMPLETE",
+    "FLAG_MIGRATION_TRACKER_STARTED",
+    "FLAG_MIGRATION_TRACKER_STAGE1",
+    "FLAG_MIGRATION_TRACKER_STAGE2",
+    "FLAG_MIGRATION_TRACKER_STAGE3",
+    "FLAG_LEGENDS_AWAKENED",
+    "FLAG_CAUGHT_HO_OH",
+    "FLAG_PRIMAL_STIRRING_STARTED",
+    "FLAG_TREMORS_INVESTIGATED",
+    "FLAG_TIDES_INVESTIGATED",
+    "FLAG_ALL_SIGNS_REPORTED",
+    "FLAG_TERRA_CAVE_INVESTIGATED",
+    "FLAG_SEAFLOOR_CAVERN_INVESTIGATED",
+    "FLAG_PRIMAL_CRISIS_RESOLVED"
+   ],
+   "unset": [
+    "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+    "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+    "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+   ]
+  },
+  "playerResolves": {
+   "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  }
+ },
+ {
+  "step": "pacifidlog-elder-sky-legend",
+  "gate": "FLAG_SPOKE_PACIFIDLOG_ELDER",
+  "entry": "PacifidlogTown PacifidlogTown_EventScript_TideElder",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_PRIMAL_STIRRING_STARTED",
+    "FLAG_PRIMAL_CRISIS_RESOLVED",
+    "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+   ],
+   "unset": [
+    "FLAG_SPOKE_PACIFIDLOG_ELDER",
+    "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+    "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+   ]
+  }
+ },
+ {
+  "step": "sky-pillar-top-shows-rayquaza",
+  "gate": {
+   "clear": "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA_STILL"
+  },
+  "entry": "SkyPillar_Top SkyPillar_Top_OnTransition",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+   ],
+   "unset": [
+    "FLAG_DEFEATED_RAYQUAZA"
+   ],
+   "vars": {
+    "VAR_SKY_PILLAR_STATE": 3
+   }
+  }
+ },
+ {
+  "step": "sky-pillar-rayquaza",
+  "gate": [
+   "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+   "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+  ],
+  "entry": "SkyPillar_Top SkyPillar_Top_EventScript_Rayquaza",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+   ],
+   "unset": [
+    "FLAG_DEFEATED_RAYQUAZA",
+    "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+    "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+   ],
+   "vars": {
+    "VAR_SKY_PILLAR_STATE": 3
+   }
+  }
+ }
+]
