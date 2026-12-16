@@ -447,6 +447,8 @@ MossdeepCity_EventScript_BeastSighting::
 	lock
 	faceplayer
 	goto_if_set FLAG_CAUGHT_HO_OH, MossdeepCity_EventScript_BeastSightingPostClimax
+	goto_if_set FLAG_DEFEATED_HO_OH, MossdeepCity_EventScript_BeastSightingPostClimax
+	goto_if_set FLAG_PRIMAL_STIRRING_STARTED, MossdeepCity_EventScript_BeastSightingPostClimax
 	special IsRoamerActive
 	goto_if_eq VAR_RESULT, TRUE, MossdeepCity_EventScript_BeastSighting_Active
 	goto_if_set FLAG_BEAST_RAIKOU_DONE, MossdeepCity_EventScript_BeastSighting_AllDone

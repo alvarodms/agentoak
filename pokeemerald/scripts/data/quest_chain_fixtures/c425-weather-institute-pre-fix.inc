@@ -1,0 +1,299 @@
+@ fixture: {"expect":"fail","mentions":"FLAG_QUEST_HARTLEY_COMPLETE","step":{"step":"weather-institute-terra-site","gate":{"var":"VAR_ABNORMAL_WEATHER_LOCATION","value":"ABNORMAL_WEATHER_ROUTE_114_SOUTH"},"entry":"Route119_WeatherInstitute_2F Route119_WeatherInstitute_2F_EventScript_WeatherScientist","state":{"set":["FLAG_SYS_GAME_CLEAR","FLAG_ALL_SIGNS_REPORTED"],"unset":["FLAG_CAUGHT_PRIMAL_GROUDON","FLAG_DEFEATED_PRIMAL_GROUDON"],"vars":{"VAR_ABNORMAL_WEATHER_LOCATION":"ABNORMAL_WEATHER_NONE"}}}}
+@ C425 finding: Route119_WeatherInstitute_2F before C425 (git 1596cf6, the C424 commit; 33e9853 is the fix).
+@ Since C192 the scientist's postgame talk ran Hartley's v1.8 quest states first, and every branch ended the script,
+@ so no Terra Cave site (VAR_ABNORMAL_WEATHER_LOCATION) was ever set after the credits. Must FAIL. Code labels only.
+@ Labels outside this file (Common_EventScript_*) are treated as ends.
+Route119_WeatherInstitute_2F_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route119_WeatherInstitute_2F_OnTransition
+	.byte 0
+
+Route119_WeatherInstitute_2F_OnTransition:
+	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 0, Route119_WeatherInstitute_2F_EventScript_StormMachinesOn
+	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 0, Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaHere
+	call_if_eq VAR_WEATHER_INSTITUTE_STATE, 1, Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaGone
+	call_if_set FLAG_SYS_GAME_CLEAR, Route119_WeatherInstitute_2F_EventScript_SetScientistPosGameClear
+	end
+
+@ v3.7 Rain indoors (C381): Aqua's storm machines rain on 2F until Shelly falls
+
+Route119_WeatherInstitute_2F_EventScript_StormMachinesOn::
+	setweather WEATHER_RAIN
+	return
+
+Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaHere::
+	setobjectxyperm LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, 1, 6
+	setobjectmovementtype LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, MOVEMENT_TYPE_FACE_RIGHT
+	return
+
+Route119_WeatherInstitute_2F_EventScript_SetScientistPosAquaGone::
+	setobjectxyperm LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, 4, 6
+	setobjectmovementtype LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, MOVEMENT_TYPE_FACE_RIGHT
+	return
+
+Route119_WeatherInstitute_2F_EventScript_SetScientistPosGameClear::
+	setobjectxyperm LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, 2, 2
+	setobjectmovementtype LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, MOVEMENT_TYPE_FACE_UP
+	return
+
+Route119_WeatherInstitute_2F_EventScript_Grunt5::
+	trainerbattle_single TRAINER_GRUNT_WEATHER_INST_5, Route119_WeatherInstitute_2F_Text_Grunt5Intro, Route119_WeatherInstitute_2F_Text_Grunt5Defeat
+	msgbox Route119_WeatherInstitute_2F_Text_Grunt5PostBattle, MSGBOX_AUTOCLOSE
+	end
+
+Route119_WeatherInstitute_2F_EventScript_Grunt2::
+	trainerbattle_single TRAINER_GRUNT_WEATHER_INST_2, Route119_WeatherInstitute_2F_Text_Grunt2Intro, Route119_WeatherInstitute_2F_Text_Grunt2Defeat
+	msgbox Route119_WeatherInstitute_2F_Text_Grunt2PostBattle, MSGBOX_AUTOCLOSE
+	end
+
+Route119_WeatherInstitute_2F_EventScript_Grunt3::
+	trainerbattle_single TRAINER_GRUNT_WEATHER_INST_3, Route119_WeatherInstitute_2F_Text_Grunt3Intro, Route119_WeatherInstitute_2F_Text_Grunt3Defeat
+	msgbox Route119_WeatherInstitute_2F_Text_Grunt3PostBattle, MSGBOX_AUTOCLOSE
+	end
+
+Route119_WeatherInstitute_2F_EventScript_Shelly::
+	trainerbattle_single TRAINER_SHELLY_WEATHER_INSTITUTE, Route119_WeatherInstitute_2F_Text_ShellyIntro, Route119_WeatherInstitute_2F_Text_ShellyDefeat, Route119_WeatherInstitute_2F_EventScript_ShellyDefeated
+	msgbox Route119_WeatherInstitute_2F_Text_ShellyPostBattle, MSGBOX_AUTOCLOSE
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ShellyDefeated::
+	playse SE_PC_OFF
+	waitse
+	setweather WEATHER_NONE
+	doweather
+	delay 90
+	msgbox Route119_WeatherInstitute_2F_Text_ShellyPostBattle, MSGBOX_DEFAULT
+	closemessage
+	addobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_3
+	applymovement LOCALID_WEATHER_INSTITUTE_2F_GRUNT_3, Route119_WeatherInstitute_2F_Movement_GruntApproachShelly
+	applymovement LOCALID_PLAYER, Route119_WeatherInstitute_2F_Movement_ShovePlayerOutOfWay
+	waitmovement 0
+	msgbox Route119_WeatherInstitute_2F_Text_TeamMagmaJustPassedBy, MSGBOX_DEFAULT
+	closemessage
+	playse SE_PIN
+	applymovement LOCALID_WEATHER_INSTITUTE_2F_SHELLY, Common_Movement_ExclamationMark
+	waitmovement 0
+	applymovement LOCALID_WEATHER_INSTITUTE_2F_SHELLY, Common_Movement_Delay48
+	waitmovement 0
+	msgbox Route119_WeatherInstitute_2F_Text_WeHaveToHurryToMtPyre, MSGBOX_DEFAULT
+	closemessage
+	setvar VAR_WEATHER_INSTITUTE_STATE, 1
+	clearflag FLAG_HIDE_WEATHER_INSTITUTE_2F_WORKERS
+	fadedefaultbgm
+	fadescreen FADE_TO_BLACK
+	setflag FLAG_HIDE_ROUTE_119_TEAM_AQUA
+	setflag FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_1
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_2
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_SHELLY
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_4
+	removeobject LOCALID_WEATHER_INSTITUTE_2F_GRUNT_3
+	applymovement LOCALID_PLAYER, Route119_WeatherInstitute_2F_Movement_PlayerReturnToPosition
+	waitmovement 0
+	fadescreen FADE_FROM_BLACK
+	applymovement LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST, Route119_WeatherInstitute_2F_Movement_ScientistApproachPlayer
+	waitmovement 0
+	copyobjectxytoperm LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST
+	goto Route119_WeatherInstitute_2F_EventScript_ReceiveCastform
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ReceiveCastform::
+	msgbox Route119_WeatherInstitute_2F_Text_ThanksPleaseTakePokemon, MSGBOX_DEFAULT
+	setvar VAR_TEMP_TRANSFERRED_SPECIES, SPECIES_CASTFORM
+	givemon SPECIES_CASTFORM, 25, ITEM_MYSTIC_WATER
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PARTY, Route119_WeatherInstitute_2F_EventScript_ReceiveCastformParty
+	goto_if_eq VAR_RESULT, MON_GIVEN_TO_PC, Route119_WeatherInstitute_2F_EventScript_ReceiveCastformPC
+	goto Common_EventScript_NoMoreRoomForPokemon
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ReceiveCastformParty::
+	call Route119_WeatherInstitute_2F_EventScript_ReceivedCastformFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route119_WeatherInstitute_2F_EventScript_ExplainCastform
+	call Common_EventScript_GetGiftMonPartySlot
+	call Common_EventScript_NameReceivedPartyMon
+	goto Route119_WeatherInstitute_2F_EventScript_ExplainCastform
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ReceiveCastformPC::
+	call Route119_WeatherInstitute_2F_EventScript_ReceivedCastformFanfare
+	msgbox gText_NicknameThisPokemon, MSGBOX_YESNO
+	goto_if_eq VAR_RESULT, NO, Route119_WeatherInstitute_2F_EventScript_SendCastformToPC
+	call Common_EventScript_NameReceivedBoxMon
+	goto Route119_WeatherInstitute_2F_EventScript_SendCastformToPC
+	end
+
+Route119_WeatherInstitute_2F_EventScript_SendCastformToPC::
+	call Common_EventScript_TransferredToPC
+	goto Route119_WeatherInstitute_2F_EventScript_ExplainCastform
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ReceivedCastformFanfare::
+	playfanfare MUS_OBTAIN_ITEM
+	message Route119_WeatherInstitute_2F_Text_PlayerReceivedCastform
+	waitmessage
+	waitfanfare
+	bufferspeciesname STR_VAR_1, SPECIES_CASTFORM
+	return
+
+Route119_WeatherInstitute_2F_EventScript_ExplainCastform::
+	msgbox Route119_WeatherInstitute_2F_Text_PokemonChangesWithWeather, MSGBOX_DEFAULT
+	setflag FLAG_RECEIVED_CASTFORM
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ScientistMentionWeather::
+	goto_if_set FLAG_SYS_GAME_CLEAR, Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather
+	msgbox Route119_WeatherInstitute_2F_Text_ChangingWeatherRidiculous, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_TryStartAbnormalWeather::
+	setvar VAR_0x8004, 0
+	call_if_set FLAG_DEFEATED_KYOGRE, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+	call_if_set FLAG_DEFEATED_GROUDON, Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated
+	goto_if_eq VAR_0x8004, 2, Route119_WeatherInstitute_2F_EventScript_NoAbnormalWeather  @ Both defeated
+	call_if_unset FLAG_TEMP_2, Route119_WeatherInstitute_2F_EventScript_CreateAbnormalWeather
+	specialvar VAR_RESULT, GetAbnormalWeatherMapNameAndType
+	goto_if_eq VAR_RESULT, 1, Route119_WeatherInstitute_2F_EventScript_KyogreWeather
+	msgbox Route119_WeatherInstitute_2F_Text_GroudonWeather, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_KyogreWeather::
+	msgbox Route119_WeatherInstitute_2F_Text_KyogreWeather, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_CreateAbnormalWeather::
+	special CreateAbnormalWeatherEvent
+	setflag FLAG_TEMP_2
+	return
+
+Route119_WeatherInstitute_2F_EventScript_LegendaryDefeated::
+	addvar VAR_0x8004, 1
+	return
+
+Route119_WeatherInstitute_2F_EventScript_NoAbnormalWeather::
+	msgbox Route119_WeatherInstitute_2F_Text_NoAbnormalWeather, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_Movement_GruntApproachShelly:
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	walk_fast_left
+	step_end
+
+Route119_WeatherInstitute_2F_Movement_ShovePlayerOutOfWay:
+	delay_16
+	delay_16
+	delay_16
+	delay_16
+	delay_16
+	ride_water_current_up
+	walk_in_place_faster_down
+	step_end
+
+Route119_WeatherInstitute_2F_Movement_PlayerReturnToPosition:
+	slide_down
+	walk_in_place_faster_left
+	step_end
+
+Route119_WeatherInstitute_2F_Movement_ScientistApproachPlayer:
+	walk_right
+	walk_right
+	walk_right
+	step_end
+
+Route119_WeatherInstitute_2F_EventScript_WeatherScientist::
+	lock
+	faceplayer
+	@ v1.8 Quest states (highest priority)
+	goto_if_set FLAG_QUEST_HARTLEY_COMPLETE, Route119_WeatherInstitute_2F_EventScript_HartleyQuestDone
+	goto_if_set FLAG_QUEST_HARTLEY_STARTED, Route119_WeatherInstitute_2F_EventScript_HartleyQuestReminder
+	@ Existing saga checks
+	goto_if_set FLAG_CAUGHT_RAYQUAZA_GUARDIAN, WeatherInstitute_EventScript_ScientistSkyGuardianDone
+	goto_if_set FLAG_DEFEATED_RAYQUAZA_GUARDIAN, WeatherInstitute_EventScript_ScientistSkyGuardianDone
+	goto_if_set FLAG_SKY_GUARDIAN_QUEST_ACTIVE, Route119_WeatherInstitute_2F_EventScript_ScientistSkyAnomaly
+	goto_if_set FLAG_BIRCH_QUEST_WEATHER, Route119_WeatherInstitute_2F_EventScript_ScientistPostQuest
+	goto_if_set FLAG_BIRCH_QUEST_STARTED, Route119_WeatherInstitute_2F_EventScript_ScientistQuestActive
+	@ v1.8 Quest offer (post-E4)
+	goto_if_set FLAG_SYS_GAME_CLEAR, Route119_WeatherInstitute_2F_EventScript_HartleyQuestOffer
+	goto_if_set FLAG_RECEIVED_CASTFORM, Route119_WeatherInstitute_2F_EventScript_ScientistMentionWeather
+	goto Route119_WeatherInstitute_2F_EventScript_ReceiveCastform
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ScientistQuestActive::
+	msgbox Route119_WeatherInstitute_2F_Text_ScientistQuestActive, MSGBOX_DEFAULT
+	giveitem ITEM_LEFTOVERS
+	setflag FLAG_BIRCH_QUEST_WEATHER
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ScientistPostQuest::
+	msgbox Route119_WeatherInstitute_2F_Text_ScientistPostQuest, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_ScientistSkyAnomaly::
+	msgbox Route119_WeatherInstitute_2F_Text_SkyAnomaly, MSGBOX_DEFAULT
+	release
+	end
+
+WeatherInstitute_EventScript_ScientistSkyGuardianDone::
+	lock
+	faceplayer
+	msgbox WeatherInstitute_Text_ScientistSkyGuardianDone, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_HartleyQuestOffer::
+	lock
+	faceplayer
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyQuestOffer, MSGBOX_DEFAULT
+	setflag FLAG_QUEST_HARTLEY_STARTED
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_HartleyQuestReminder::
+	lock
+	faceplayer
+	goto_if_unset FLAG_QUEST_HARTLEY_SITE1, Route119_WeatherInstitute_2F_EventScript_HartleyStillWorking
+	goto_if_unset FLAG_QUEST_HARTLEY_SITE2, Route119_WeatherInstitute_2F_EventScript_HartleyStillWorking
+	goto_if_unset FLAG_QUEST_HARTLEY_SITE3, Route119_WeatherInstitute_2F_EventScript_HartleyStillWorking
+	goto Route119_WeatherInstitute_2F_EventScript_HartleyReturn
+	end
+
+Route119_WeatherInstitute_2F_EventScript_HartleyStillWorking::
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyQuestReminder, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_HartleyReturn::
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyReturn, MSGBOX_DEFAULT
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyEncounterSetup, MSGBOX_DEFAULT
+	closemessage
+	playse SE_PIN
+	waitse
+	setwildbattle SPECIES_GROWLITHE_HOENN, 40, ITEM_NEVER_MELT_ICE
+	special BattleSetup_StartLegendaryBattle
+	waitstate
+	setflag FLAG_QUEST_HARTLEY_COMPLETE
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyReturnClose, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_EventScript_HartleyQuestDone::
+	lock
+	faceplayer
+	msgbox Route119_WeatherInstitute_2F_Text_HartleyQuestDone, MSGBOX_DEFAULT
+	release
+	end

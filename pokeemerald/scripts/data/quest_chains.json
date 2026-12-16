@@ -1,7 +1,10 @@
 [
  {
   "step": "ho-oh",
-  "gate": "FLAG_CAUGHT_HO_OH",
+  "gate": [
+   "FLAG_CAUGHT_HO_OH",
+   "FLAG_DEFEATED_HO_OH"
+  ],
   "entry": "CaveOfOrigin_UnusedRubySapphireMap3 CaveOfOrigin_Depths_EventScript_HoOh",
   "state": {
    "set": [
@@ -12,6 +15,9 @@
     "FLAG_CAUGHT_HO_OH",
     "FLAG_DEFEATED_HO_OH"
    ]
+  },
+  "retryOn": {
+   "CaveOfOrigin_Depths_EventScript_RanFromHoOh": "ran or teleported: no flag set; OnTransition TryShowHoOh shows HO-OH again on re-entry"
   }
  },
  {
@@ -26,13 +32,30 @@
     "FLAG_MIGRATION_TRACKER_STAGE1",
     "FLAG_MIGRATION_TRACKER_STAGE2",
     "FLAG_MIGRATION_TRACKER_STAGE3",
-    "FLAG_LEGENDS_AWAKENED",
-    "FLAG_CAUGHT_HO_OH"
+    "FLAG_LEGENDS_AWAKENED"
    ],
    "unset": [
     "FLAG_PRIMAL_STIRRING_STARTED"
    ]
   },
+  "cases": [
+   {
+    "set": [
+     "FLAG_CAUGHT_HO_OH"
+    ],
+    "unset": [
+     "FLAG_DEFEATED_HO_OH"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_DEFEATED_HO_OH"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_HO_OH"
+    ]
+   }
+  ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
   }
@@ -78,7 +101,6 @@
     "FLAG_MIGRATION_TRACKER_STAGE2",
     "FLAG_MIGRATION_TRACKER_STAGE3",
     "FLAG_LEGENDS_AWAKENED",
-    "FLAG_CAUGHT_HO_OH",
     "FLAG_PRIMAL_STIRRING_STARTED",
     "FLAG_TREMORS_INVESTIGATED",
     "FLAG_TIDES_INVESTIGATED"
@@ -87,6 +109,27 @@
     "FLAG_ALL_SIGNS_REPORTED"
    ]
   },
+  "cases": [
+   {
+    "set": [
+     "FLAG_CAUGHT_HO_OH"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_DEFEATED_HO_OH"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_HO_OH"
+    ]
+   },
+   {
+    "unset": [
+     "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH"
+    ]
+   }
+  ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
   }
@@ -197,7 +240,6 @@
     "FLAG_MIGRATION_TRACKER_STAGE2",
     "FLAG_MIGRATION_TRACKER_STAGE3",
     "FLAG_LEGENDS_AWAKENED",
-    "FLAG_CAUGHT_HO_OH",
     "FLAG_PRIMAL_STIRRING_STARTED",
     "FLAG_TREMORS_INVESTIGATED",
     "FLAG_TIDES_INVESTIGATED",
@@ -212,17 +254,31 @@
   "cases": [
    {
     "set": [
+     "FLAG_CAUGHT_HO_OH",
      "FLAG_CAUGHT_PRIMAL_GROUDON",
      "FLAG_CAUGHT_PRIMAL_KYOGRE"
     ]
    },
    {
     "set": [
+     "FLAG_DEFEATED_HO_OH",
      "FLAG_DEFEATED_PRIMAL_GROUDON",
      "FLAG_DEFEATED_PRIMAL_KYOGRE"
     ],
     "unset": [
+     "FLAG_CAUGHT_HO_OH",
      "FLAG_CAUGHT_PRIMAL_GROUDON",
+     "FLAG_CAUGHT_PRIMAL_KYOGRE"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_CAUGHT_PRIMAL_GROUDON",
+     "FLAG_DEFEATED_PRIMAL_KYOGRE"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH",
      "FLAG_CAUGHT_PRIMAL_KYOGRE"
     ]
    }
@@ -244,7 +300,6 @@
     "FLAG_MIGRATION_TRACKER_STAGE2",
     "FLAG_MIGRATION_TRACKER_STAGE3",
     "FLAG_LEGENDS_AWAKENED",
-    "FLAG_CAUGHT_HO_OH",
     "FLAG_PRIMAL_STIRRING_STARTED",
     "FLAG_TREMORS_INVESTIGATED",
     "FLAG_TIDES_INVESTIGATED",
@@ -259,6 +314,27 @@
     "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
    ]
   },
+  "cases": [
+   {
+    "set": [
+     "FLAG_CAUGHT_HO_OH"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_DEFEATED_HO_OH"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_HO_OH"
+    ]
+   },
+   {
+    "unset": [
+     "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH"
+    ]
+   }
+  ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
   }

@@ -1512,7 +1512,11 @@ BirchLab_EventScript_MigrationS3Complete::
 BirchLab_EventScript_MigrationComplete::
 	lock
 	faceplayer
+	@ C429: a beaten HO-OH counts too. Once the Primal saga has started Birch never falls back to the
+	@ HO-OH reminder (the Hall of Fame clears FLAG_DEFEATED_HO_OH so HO-OH can return)
+	goto_if_set FLAG_PRIMAL_STIRRING_STARTED, BirchLab_EventScript_PrimalProgress
 	goto_if_set FLAG_CAUGHT_HO_OH, BirchLab_EventScript_HoOhCaught
+	goto_if_set FLAG_DEFEATED_HO_OH, BirchLab_EventScript_HoOhDefeated
 	goto_if_set FLAG_LEGENDS_AWAKENED, BirchLab_EventScript_ClimaxReminder
 	goto_if_set FLAG_BEAST_SUICUNE_DONE, BirchLab_EventScript_AllBeastsDone
 	special IsRoamerActive
@@ -1577,6 +1581,13 @@ BirchLab_EventScript_HoOhCaught::
 	goto_if_set FLAG_PRIMAL_STIRRING_STARTED, BirchLab_EventScript_PrimalProgress
 	@ First visit after Ho-Oh caught — full reaction + primal trigger
 	msgbox BirchLab_Text_HoOhCaught, MSGBOX_DEFAULT
+	goto BirchLab_EventScript_PrimalStirring
+
+BirchLab_EventScript_HoOhDefeated::
+	msgbox BirchLab_Text_HoOhDefeated, MSGBOX_DEFAULT
+	goto BirchLab_EventScript_PrimalStirring
+
+BirchLab_EventScript_PrimalStirring::
 	@ Dramatic pause, then instruments spike
 	delay 30
 	setvar VAR_0x8004, 2
@@ -1916,6 +1927,36 @@ BirchLab_Text_HoOhCaught:
 	.string "{PLAYER}. I suspect it is\l"
 	.string "only deepening.$"
 
+BirchLab_Text_HoOhDefeated:
+	.string "PROF. BIRCH: {PLAYER}...\n"
+	.string "You faced it down.\p"
+	.string "HO-OH. The sacred guardian\n"
+	.string "that created the three beasts.\l"
+	.string "It flew off, but only after\l"
+	.string "a trainer from LITTLEROOT\l"
+	.string "stood up to it.\p"
+	.string "When I started studying this\n"
+	.string "migration, I thought we were\l"
+	.string "tracking a few displaced\l"
+	.string "species.\p"
+	.string "Instead, we uncovered\n"
+	.string "something that rewrites\l"
+	.string "everything we know about\l"
+	.string "POKeMON ecology.\p"
+	.string "The beasts came as harbingers.\n"
+	.string "Their master followed.\l"
+	.string "And you met them all.\p"
+	.string "...\p"
+	.string "Though I must confess,\n"
+	.string "the instruments have not\l"
+	.string "fully quieted.\p"
+	.string "There are new readings.\n"
+	.string "Faint. Different from the\l"
+	.string "beasts. Deeper.\p"
+	.string "The migration is not over,\n"
+	.string "{PLAYER}. I suspect it is\l"
+	.string "only deepening.$"
+
 @ =============================================================
 @ v6.0: The Primal Stirring - Birch Dialogue
 @ =============================================================
@@ -1932,7 +1973,7 @@ BirchLab_Text_PrimalStirring1:
 
 BirchLab_Text_PrimalStirring2:
 	.string "Sacred fire energy...\n"
-	.string "When you captured HO-OH,\l"
+	.string "When you faced HO-OH,\l"
 	.string "the energy it released\l"
 	.string "resonated downward.\p"
 	.string "Into chambers sealed since\n"
@@ -2032,12 +2073,12 @@ BirchLab_Text_AllSignsReveal:
 BirchLab_Text_AllSignsDirective:
 	.string "PROF. BIRCH: This changes\n"
 	.string "everything, {PLAYER}.\p"
-	.string "Capturing HO-OH did not\n"
+	.string "Facing HO-OH did not\n"
 	.string "cause the stirring. The\l"
 	.string "stirring was already\l"
 	.string "happening.\p"
 	.string "HO-OH came to help.\n"
-	.string "And now it is with you.$"
+	.string "And it found you.$"
 
 @ =============================================================
 @ v6.0 Resolution -- Primal Crisis Debrief

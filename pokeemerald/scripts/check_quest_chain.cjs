@@ -1,22 +1,33 @@
 #!/usr/bin/env node
 'use strict';
 
-// Quest-chain guard (C428, tech-debt 425 + 426-427): every saga gate has a setter its entry reaches.
+// Quest-chain guard (C428-C429, tech-debt 425 + 426-428): every saga gate has a setter its entry reaches,
+// whatever side quests the player did and whether they caught or beat each legend.
 //
 // C425-C427 each found a saga step that no player could pass, for the same reason: the script that
 // should set the next gate first checks side-quest flags (Hartley's quest at the Weather Institute,
 // the Pacifidlog elder's quest) or a gate only one NPC sets (the Room 9 researcher), so a player
 // with the "wrong" side-quest history never reaches the setter. Playtests only cover the histories
-// someone thought of; this lint walks the script for every history at once.
+// someone thought of; this lint walks the script for every history at once. C429 found the same
+// class one level up: Birch's saga read FLAG_CAUGHT_HO_OH alone, so a player who knocked HO-OH out
+// was sent back to an empty cave forever (Q1c now demands a "beaten" case for every caught flag).
 //
 // scripts/data/quest_chains.json lists the saga steps in order:
-//   {"step", "gate", "entry": "<MapDir> <label>", "state": {"set", "unset", "vars"}, "cases"?, "known"?}
+//   {"step", "gate", "entry": "<MapDir> <label>", "state": {"set", "unset", "vars"}, "cases"?, "known"?,
+//    "retryOn"?, "catchOnly"?, "playerResolves"?}
 //   gate: "FLAG_X" (setflag), ["FLAG_A", "FLAG_B"] (any one setflag), {"var": "VAR_Y", "value": n}
 //         (setvar to that value; n may be a constant name) or {"clear": "FLAG_X"} (clearflag).
 //   state: what is known true at that point of the saga. cases: extra states, each merged over
 //   `state` and checked on its own (a step that must work after a catch OR a defeat).
 //   known: a real failure that needs new dialogue; reported, not failing. A known step that
 //   passes fails ("stale known"), so the field is removed once the fix lands.
+//   retryOn: {"<label>": "<reason>"}: a path that arrives at one of these labels (jump, call or
+//   fall-through) passes. Use it for outcomes that leave the step re-enterable with the world
+//   unchanged (ran from a legend: no flag set, the map shows it again on re-entry).
+//   catchOnly: {"FLAG_CAUGHT_X": "<reason>"}: excuses that flag from Q1c. Only for a script that
+//   genuinely needs the catch (it hands the caught mon back, say); never to silence a saga NPC.
+//   playerResolves: {"VAR_or_FLAG": "<how>"}: a flag/var the player can change in place; its
+//   branches are existential like a player choice.
 //
 // Q1a  the entry label is an object/coord/bg event script of that map (map.json) or one of its
 //      map scripts (scripts.inc header: map_script / map_script_2 tables), and the map is reached
@@ -33,12 +44,19 @@
 //        - call inlines the callee (goto inside it keeps the call stack, return goes back);
 //        - setflag/clearflag/setvar on the path update what is known;
 //        - reaching end (or return with no caller) before the gate's setter fails that path.
-//      Failure: `Q1 <step>: <entry> does not reach <gate> when <flag> is <set/unset> (path: …)`.
+//      Failure: `Q1 <step> [case n: …]: <entry> does not reach <gate> when <flag> is <set/unset> (path: …)`.
+// Q1c  outcome symmetry. For every FLAG_CAUGHT_<X> in a step's state.set or any cases[].set whose
+//      FLAG_DEFEATED_<X> exists in include/constants/flags.h, some case (merged over state) must set
+//      FLAG_DEFEATED_<X> and unset FLAG_CAUGHT_<X>: a player who beat the legend instead must pass
+//      too. A gate of FLAG_CAUGHT_<X> without FLAG_DEFEATED_<X> fails the same way. Both are
+//      excused only by catchOnly with a reason; a catchOnly entry nothing needs fails as stale.
 //
 // Usage: node scripts/check_quest_chain.cjs [--selftest]   (make check_quest_chain, in check_all)
-// Selftest: scripts/data/quest_chain_fixtures/*.inc, each headed by `@ fixture: {json}`: the
-// pre-fix C425/C426/C427 dispatch scripts must fail Q1b, a copy of a current one must pass, and an
-// entry no event uses must fail Q1a. Fixture labels resolve inside the fixture file only.
+// Selftest: synthetic walker cases (incl. retryOn and Q1c), then scripts/data/quest_chain_fixtures/*.inc,
+// each headed by `@ fixture: {json}` ({"expect": "fail"|"pass", "mentions"?, "step"} or
+// {"rule": "Q1a", "step"}): the pre-fix C425/C426/C427/C429 dispatch scripts must fail, copies of
+// current ones must pass, and an entry no event uses must fail Q1a. Fixture labels resolve inside
+// the fixture file only.
 
 const fs = require('fs');
 const path = require('path');
@@ -189,6 +207,7 @@ const envKey = (e) => JSON.stringify([[...e.flags].sort(), [...e.vars].sort(), [
 function walk(scripts, entry, gate, state, opts = {}) {
   const g = gateSpec(gate);
   const resolves = new Set(opts.playerResolves || []);
+  const retry = new Set(opts.retry || []);
   const maxTalks = opts.talks ?? MAX_TALKS;
   const start = scripts.where.get(entry);
   if (!start) return { why: `label ${entry} not found`, path: [entry], assumed: [] };
@@ -213,6 +232,7 @@ function walk(scripts, entry, gate, state, opts = {}) {
       const key = `${pos.fi}:${pos.li}|${stack.map((p) => `${p.fi}:${p.li}`).join(',')}|${envKey(env)}`;
       if (st.label) {
         trail = trail.concat(st.label);
+        if (retry.has(st.label)) return null; // retryOn: the step stays re-enterable, world unchanged
         if (memo.has(key)) {
           const r = memo.get(key);
           return r && { ...r, path: trail.concat(r.path.slice(1)), assumed: env.assumed.concat(r.assumed) };
@@ -465,9 +485,71 @@ function describe(step, r, caseIdx) {
   const gate = gateSpec(step.gate).text;
   const assumed = [...new Set(r.assumed)];
   const when = assumed.length ? ` when ${assumed.join(', ')}` : '';
-  const c = caseIdx === undefined ? '' : ` [case ${caseIdx + 1}]`;
+  const cs = caseIdx === undefined ? null : step.cases[caseIdx];
+  const parts = cs ? [...(cs.set || []).map((f) => `${f} set`), ...(cs.unset || []).map((f) => `${f} unset`)] : [];
+  const c = caseIdx === undefined ? '' : ` [case ${caseIdx + 1}${parts.length ? `: ${parts.join(', ')}` : ''}]`;
   const p = r.path.length > 14 ? [...r.path.slice(0, 5), '…', ...r.path.slice(-8)] : r.path;
   return `Q1 ${step.step}${c}: ${step.entry} does not reach ${gate}${when} (${r.why}; path: ${p.join(' → ')})`;
+}
+
+// ---- Q1c: a beaten legend counts as well as a caught one ------------------------------------
+
+let flagNames = null;
+function definedFlags() {
+  if (flagNames) return flagNames;
+  flagNames = new Set();
+  for (const line of fs.readFileSync(path.join(ROOT, 'include', 'constants', 'flags.h'), 'utf8').split('\n')) {
+    const m = /^\s*#define\s+(FLAG_\w+)\s/.exec(line);
+    if (m) flagNames.add(m[1]);
+  }
+  return flagNames;
+}
+
+// Pure: one step + the set of defined flag names → list of Q1c failure strings.
+function q1c(step, defined) {
+  const out = [];
+  const catchOnly = step.catchOnly || {};
+  const states = step.cases ? step.cases.map((c) => mergeState(step.state, c)) : [mergeState(step.state, {})];
+  const assumed = new Set([...(step.state.set || []), ...(step.cases || []).flatMap((c) => c.set || [])]);
+  const gateFlags = gateSpec(step.gate).flags || [];
+  const needs = new Set();
+  for (const caught of assumed) {
+    const m = /^FLAG_CAUGHT_(\w+)$/.exec(caught);
+    if (!m || !defined.has(`FLAG_DEFEATED_${m[1]}`)) continue;
+    const beaten = `FLAG_DEFEATED_${m[1]}`;
+    needs.add(caught);
+    if (states.some((st) => st.set.includes(beaten) && st.unset.includes(caught))) continue;
+    if (typeof catchOnly[caught] === 'string' && catchOnly[caught].trim()) continue;
+    out.push(`Q1c ${step.step}: state assumes ${caught} but no case covers ${beaten} (a player who beat it instead); add a case or catchOnly with a reason`);
+  }
+  if (gateSpec(step.gate).kind === 'set') {
+    for (const caught of gateFlags) {
+      const m = /^FLAG_CAUGHT_(\w+)$/.exec(caught);
+      if (!m || !defined.has(`FLAG_DEFEATED_${m[1]}`)) continue;
+      const beaten = `FLAG_DEFEATED_${m[1]}`;
+      needs.add(caught);
+      if (gateFlags.includes(beaten)) continue;
+      if (typeof catchOnly[caught] === 'string' && catchOnly[caught].trim()) continue;
+      out.push(`Q1c ${step.step}: gate is ${caught} without ${beaten} (a player who beat it instead never passes); add it to the gate or catchOnly with a reason`);
+    }
+  }
+  for (const [flag, reason] of Object.entries(catchOnly)) {
+    if (typeof reason !== 'string' || !reason.trim()) out.push(`Q1c ${step.step}: catchOnly ${flag} needs a reason`);
+    else if (!needs.has(flag)) out.push(`Q1c ${step.step}: stale catchOnly ${flag}: the step neither assumes nor gates on it`);
+  }
+  return out;
+}
+
+// Q1b over every state of a step (fixtures pass their own script set).
+function walkStates(step, scripts) {
+  const label = step.entry.split(/\s+/)[1];
+  const states = step.cases ? step.cases.map((c) => mergeState(step.state, c)) : [step.state];
+  const out = [];
+  states.forEach((st, i) => {
+    const r = walk(scripts, label, step.gate, st, { playerResolves: Object.keys(step.playerResolves || {}), retry: Object.keys(step.retryOn || {}) });
+    if (r) out.push(describe(step, r, step.cases ? i : undefined));
+  });
+  return out;
 }
 
 // One step → list of failure strings.
@@ -475,12 +557,8 @@ function checkStep(step, scripts, reach) {
   const out = [];
   const a = q1a(step, reach);
   if (a) out.push(a);
-  const label = step.entry.split(/\s+/)[1];
-  const states = step.cases ? step.cases.map((c) => mergeState(step.state, c)) : [step.state];
-  states.forEach((st, i) => {
-    const r = walk(scripts, label, step.gate, st, { playerResolves: Object.keys(step.playerResolves || {}) });
-    if (r) out.push(describe(step, r, step.cases ? i : undefined));
-  });
+  out.push(...q1c(step, definedFlags()));
+  out.push(...walkStates(step, scripts));
   return out;
 }
 
@@ -509,7 +587,7 @@ function main() {
     console.error(`check_quest_chain: ${errors.length} failure(s)`);
     process.exit(1);
   }
-  console.log(`check_quest_chain OK: ${chains.length} saga steps, every gate reached from its entry under the saga state (Q1a event + W1 map, Q1b any side-quest history); ${known.length} known`);
+  console.log(`check_quest_chain OK: ${chains.length} saga steps, every gate reached from its entry under the saga state (Q1a event + W1 map, Q1b any side-quest history, Q1c caught or beaten); ${known.length} known`);
 }
 
 // ---- selftest --------------------------------------------------------------------------------
@@ -536,10 +614,30 @@ function selftest() {
     const r = walk(syn(text), 'E', 'FLAG_GATE', mergeState(S, state));
     expect(`synthetic: ${name}`, !!r === shouldFail, r ? describe({ step: 'syn', entry: 'X E', gate: 'FLAG_GATE' }, r) : 'passed');
   }
+  // retryOn: running from a legend sets nothing and the map shows it again, so that path passes.
+  const ran = `E::\n specialvar VAR_RESULT, GetBattleOutcome\n goto_if_eq VAR_RESULT, B_OUTCOME_RAN, R\n setflag FLAG_GATE\n end\nR::\n setvar VAR_0x8004, 1\n end\n`;
+  const ranRetry = walk(syn(ran), 'E', 'FLAG_GATE', S, { retry: ['R'] });
+  expect('synthetic: ran away, legend still there (retryOn passes)', !ranRetry, ranRetry ? describe({ step: 'syn', entry: 'X E', gate: 'FLAG_GATE' }, ranRetry) : 'passed');
+  const ranNoRetry = walk(syn(ran), 'E', 'FLAG_GATE', S);
+  expect('synthetic: ran away without retryOn fails', !!ranNoRetry, ranNoRetry ? 'failed as expected' : 'passed (should fail)');
+
+  // Q1c: a step that assumes the bird was caught must also cover a player who fainted it.
+  const bird = { step: 'syn-bird', gate: 'FLAG_GATE', entry: 'X E', state: { set: ['FLAG_CAUGHT_HO_OH'], unset: [] } };
+  const birdFails = q1c(bird, definedFlags());
+  const birdMsg = 'Q1c syn-bird: state assumes FLAG_CAUGHT_HO_OH but no case covers FLAG_DEFEATED_HO_OH (a player who beat it instead); add a case or catchOnly with a reason';
+  const birdBoth = { ...bird, state: { set: [], unset: [] }, cases: [{ set: ['FLAG_CAUGHT_HO_OH'] }, { set: ['FLAG_DEFEATED_HO_OH'], unset: ['FLAG_CAUGHT_HO_OH'] }] };
+  const birdBothFails = q1c(birdBoth, definedFlags());
+  expect('synthetic: fainted the bird, saga still opens', birdFails.length === 1 && birdFails[0] === birdMsg && birdBothFails.length === 0,
+    `caught only: ${birdFails.join(' | ') || 'passed'}; with a defeated case: ${birdBothFails.join(' | ') || 'passed'}`);
+  const birdGate = q1c({ ...birdBoth, gate: 'FLAG_CAUGHT_HO_OH' }, definedFlags());
+  const birdExcused = q1c({ ...bird, catchOnly: { FLAG_CAUGHT_HO_OH: 'synthetic' } }, definedFlags());
+  expect('synthetic: catch-only gate fails, catchOnly with a reason excuses', birdGate.length === 1 && birdGate[0].startsWith('Q1c') && birdExcused.length === 0,
+    `gate: ${birdGate.join(' | ') || 'passed'}; excused: ${birdExcused.join(' | ') || 'passed'}`);
+
   const varGate = walk(syn(`E::\n goto_if_eq VAR_W, 0, S\n end\nS::\n setvar VAR_W, ABNORMAL_WEATHER_ROUTE_114_SOUTH\n end\n`), 'E', { var: 'VAR_W', value: 'ABNORMAL_WEATHER_ROUTE_114_SOUTH' }, { vars: { VAR_W: 0 } });
   expect('synthetic: var gate with a constant', !varGate, varGate && varGate.why);
 
-  // Fixtures: real scripts before and after the C425-C427 fixes.
+  // Fixtures: real scripts before and after the C425-C427 and C429 fixes.
   const files = fs.readdirSync(FIXTURES).filter((f) => f.endsWith('.inc')).sort();
   let q1bFail = 0, q1bPass = 0, q1aFail = 0;
   for (const f of files) {
@@ -562,7 +660,7 @@ function selftest() {
     const ok = meta.expect === 'fail' ? fails.length > 0 && (!meta.mentions || fails.some((x) => x.includes(meta.mentions))) : fails.length === 0;
     if (ok && meta.expect === 'fail') q1bFail++;
     if (ok && meta.expect === 'pass') q1bPass++;
-    expect(`fixture ${f} (${meta.expect}s Q1b)`, ok, fails.join(' | ') || 'passed');
+    expect(`fixture ${f} (${meta.expect === 'pass' ? 'passes' : 'fails'} Q1)`, ok, fails.join(' | ') || 'passed');
   }
   if (q1bFail < 3) expect('at least 3 pre-fix fixtures fail Q1b', false, `${q1bFail}`);
   if (q1bPass < 1) expect('at least 1 current fixture passes Q1b', false, `${q1bPass}`);
@@ -578,16 +676,9 @@ function selftest() {
   console.log(`check_quest_chain selftest OK (${results.length} cases: ${q1bFail} pre-fix fixtures fail Q1b, ${q1bPass} current pass, ${q1aFail} Q1a plant)`);
 }
 
-// Q1b only, over a given script set (fixtures resolve labels inside their own file).
+// Q1c + Q1b, over a given script set (fixtures resolve labels inside their own file).
 function checkStepScripts(step, scripts) {
-  const label = step.entry.split(/\s+/)[1];
-  const states = step.cases ? step.cases.map((c) => mergeState(step.state, c)) : [step.state];
-  const out = [];
-  states.forEach((st, i) => {
-    const r = walk(scripts, label, step.gate, st, { playerResolves: Object.keys(step.playerResolves || {}) });
-    if (r) out.push(describe(step, r, step.cases ? i : undefined));
-  });
-  return out;
+  return [...q1c(step, definedFlags()), ...walkStates(step, scripts)];
 }
 
 if (require.main === module) {
@@ -595,4 +686,4 @@ if (require.main === module) {
   else main();
 }
 
-module.exports = { walk, parseScripts, scriptSet, globalScripts, gateSpec, q1a, checkStep, mergeState };
+module.exports = { walk, parseScripts, scriptSet, globalScripts, gateSpec, q1a, q1c, checkStep, mergeState };

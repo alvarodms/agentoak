@@ -1,0 +1,267 @@
+{
+  "name": "saga-continuity-1-hooh-to-all-signs",
+  "checks": "C429 whole-saga continuity, segment 1 of 3 (state carried by warps, no flag set by hand mid-run): HO-OH is BEATEN, not caught, at the Cave of Origin depths; Birch reacts to the beaten bird and opens the Primal Stirring; Lavaridge tremors and Dewford tides are investigated; Birch reports all signs. Segment 2 (saga-continuity-2-primal-pair) boots on exactly this end state",
+  "scenario": {
+    "map": "MAP_CAVE_OF_ORIGIN_UNUSED_RUBY_SAPPHIRE_MAP3",
+    "x": 8,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_MIGRATION_TRACKER_STARTED",
+      "FLAG_MIGRATION_TRACKER_STAGE3",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4,
+      "VAR_WEATHER_INSTITUTE_STATE": 2,
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "clearFlags": [
+      "FLAG_DEFEATED_RAYQUAZA"
+    ],
+    "bag": {},
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_THUNDERBOLT"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "leg 1, HO-OH (cave-of-origin-hooh-trigger-releases): 9,5 is the trigger under HO-OH; this time it is knocked out"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": 1,
+        "x": 9,
+        "y": 3,
+        "visible": true
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "x": 9,
+        "y": 5
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_HO_OH",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_HO_OH",
+        "level": 70
+      }
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "HO-OH fainted"
+        ],
+        "maxTurns": 8
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "flew away"
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_HO_OH": true,
+        "FLAG_CAUGHT_HO_OH": false
+      }
+    },
+    {
+      "comment": "leg 2, Birch (birch-hooh-defeated-opens-primal)"
+    },
+    {
+      "warp": {
+        "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "You faced it down."
+    },
+    {
+      "expectNoText": "awaits in the deepest"
+    },
+    {
+      "expectBoxCount": 4
+    },
+    {
+      "expectFlag": {
+        "FLAG_PRIMAL_STIRRING_STARTED": true
+      }
+    },
+    {
+      "comment": "leg 3, Lavaridge tremors (primal-saga-lavaridge-tremors)"
+    },
+    {
+      "warp": {
+        "map": "MAP_LAVARIDGE_TOWN",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectFlag": {
+        "FLAG_TREMORS_INVESTIGATED": true
+      }
+    },
+    {
+      "comment": "leg 4, Dewford tides (primal-saga-dewford-tides)"
+    },
+    {
+      "warp": {
+        "map": "MAP_DEWFORD_TOWN",
+        "x": 13,
+        "y": 11
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectFlag": {
+        "FLAG_TIDES_INVESTIGATED": true
+      }
+    },
+    {
+      "comment": "leg 5, Birch hears both signs (primal-saga-birch-all-signs-then-caves)"
+    },
+    {
+      "warp": {
+        "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "TERRA CAVE has no fixed door."
+    },
+    {
+      "comment": "C429: the directive no longer says HO-OH was captured"
+    },
+    {
+      "expectText": "Facing HO-OH did not cause the stirring."
+    },
+    {
+      "expectText": "And it found you."
+    },
+    {
+      "expectNoText": "Capturing"
+    },
+    {
+      "expectBoxCount": 4
+    },
+    {
+      "expectFlag": {
+        "FLAG_ALL_SIGNS_REPORTED": true,
+        "FLAG_DEFEATED_HO_OH": true,
+        "FLAG_CAUGHT_HO_OH": false,
+        "FLAG_PRIMAL_STIRRING_STARTED": true,
+        "FLAG_TREMORS_INVESTIGATED": true,
+        "FLAG_TIDES_INVESTIGATED": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

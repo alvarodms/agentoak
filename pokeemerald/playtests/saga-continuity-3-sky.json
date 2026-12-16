@@ -1,0 +1,208 @@
+{
+  "name": "saga-continuity-3-sky",
+  "checks": "C429 whole-saga continuity, segment 3 of 3: boots on segment 2's asserted end state (HO-OH beaten, Groudon caught, Kyogre beaten, sky quest raised). The Pacifidlog elder tells the sky legend; RAYQUAZA wakes in silence atop Sky Pillar (the climb is sky-pillar-mach-climb-1f-to-top) and is caught; Birch closes the saga in one box, \"…Even the sky, then.\", naming no place",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 15,
+    "y": 21,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_MIGRATION_TRACKER_STARTED",
+      "FLAG_MIGRATION_TRACKER_STAGE3",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA",
+      "FLAG_DEFEATED_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_CAUGHT_PRIMAL_GROUDON",
+      "FLAG_DEFEATED_GROUDON",
+      "FLAG_TERRA_CAVE_INVESTIGATED",
+      "FLAG_DEFEATED_PRIMAL_KYOGRE",
+      "FLAG_DEFEATED_KYOGRE",
+      "FLAG_SEAFLOOR_CAVERN_INVESTIGATED",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4,
+      "VAR_WEATHER_INSTITUTE_STATE": 2,
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "clearFlags": [
+      "FLAG_DEFEATED_RAYQUAZA",
+      "FLAG_CAUGHT_HO_OH"
+    ],
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_THUNDERBOLT"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "leg 10, the Pacifidlog elder (pacifidlog-tide-elder-draconid)"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "And the SKY GUARDIAN answered."
+    },
+    {
+      "expectFlag": {
+        "FLAG_SPOKE_PACIFIDLOG_ELDER": true
+      }
+    },
+    {
+      "comment": "leg 11, RAYQUAZA (sky-pillar-rayquaza-silent-catch)"
+    },
+    {
+      "warp": {
+        "map": "MAP_SKY_PILLAR_TOP",
+        "x": 14,
+        "y": 7
+      }
+    },
+    {
+      "expectObject": {
+        "id": 2,
+        "x": 14,
+        "y": 6
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_RAYQUAZA",
+        "maxFrames": 600
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_RAYQUAZA_GUARDIAN": true,
+        "FLAG_DEFEATED_RAYQUAZA_GUARDIAN": false
+      }
+    },
+    {
+      "comment": "leg 12, Birch's last word (sky-guardian-birch-even-the-sky-caught)"
+    },
+    {
+      "warp": {
+        "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "…Even the sky,"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectNoText": "PACIFIDLOG"
+    },
+    {
+      "expectNoText": "SKY PILLAR"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

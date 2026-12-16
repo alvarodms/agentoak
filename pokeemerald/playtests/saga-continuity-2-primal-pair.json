@@ -1,0 +1,296 @@
+{
+  "name": "saga-continuity-2-primal-pair",
+  "checks": "C429 whole-saga continuity, segment 2 of 3: boots on segment 1's asserted end state (HO-OH beaten, all signs reported). The Weather Institute names Route 114 South; Primal Groudon is CAUGHT in Terra Cave; Primal Kyogre is BEATEN in Seafloor Room 9; Birch gives the quiet debrief (2 boxes) and on the next talk turns to the sky. Segment 3 boots on this end state",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_MIGRATION_TRACKER_STARTED",
+      "FLAG_MIGRATION_TRACKER_STAGE3",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_KYOGRE_ESCAPED_SEAFLOOR_CAVERN",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_KYOGRE_ASLEEP",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_ARCHIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAXIE",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_ROOM_9_MAGMA_GRUNTS",
+      "FLAG_HIDE_SEAFLOOR_CAVERN_AQUA_GRUNTS",
+      "FLAG_WALLACE_GOES_TO_SKY_PILLAR",
+      "FLAG_HIDE_SKY_PILLAR_WALLACE",
+      "FLAG_HIDE_SKY_PILLAR_TOP_RAYQUAZA",
+      "FLAG_DEFEATED_HO_OH",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_TREMORS_INVESTIGATED",
+      "FLAG_TIDES_INVESTIGATED",
+      "FLAG_ALL_SIGNS_REPORTED"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4,
+      "VAR_WEATHER_INSTITUTE_STATE": 2,
+      "VAR_SEAFLOOR_CAVERN_STATE": 1,
+      "VAR_SKY_PILLAR_STATE": 3,
+      "VAR_SKY_PILLAR_RAYQUAZA_CRY_DONE": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "clearFlags": [
+      "FLAG_DEFEATED_RAYQUAZA",
+      "FLAG_CAUGHT_HO_OH"
+    ],
+    "bag": {
+      "ITEM_MASTER_BALL": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_MEWTWO",
+        "level": 100,
+        "moves": [
+          "MOVE_THUNDERBOLT"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "leg 6, Weather Institute (primal-saga-weather-institute-opens-terra), a player who never touched Hartley's quest"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_WEATHER_INSTITUTE_2F_SCIENTIST",
+        "x": 2,
+        "y": 2
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "a drought has been recorded in ROUTE 114."
+    },
+    {
+      "comment": "2 = ABNORMAL_WEATHER_ROUTE_114_SOUTH"
+    },
+    {
+      "expectVar": {
+        "VAR_ABNORMAL_WEATHER_LOCATION": 2
+      }
+    },
+    {
+      "comment": "leg 7, Primal Groudon (primal-saga-terra-cave-fresh-player): 17,26 is the VAR_TEMP_1 2 trigger"
+    },
+    {
+      "warp": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 16,
+        "y": 26
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_TERRA_CAVE_END",
+        "x": 17,
+        "y": 26
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_EARTHQUAKE",
+        "maxFrames": 300
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_GROUDON",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_CAUGHT_PRIMAL_GROUDON": true,
+        "FLAG_DEFEATED_PRIMAL_GROUDON": false,
+        "FLAG_TERRA_CAVE_INVESTIGATED": true
+      }
+    },
+    {
+      "comment": "leg 8, Primal Kyogre (primal-saga-seafloor-kyogre-defeated): 17,42 is the VAR_TEMP_1 0 trigger; this time no ball is left, it is knocked out"
+    },
+    {
+      "warp": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+        "x": 16,
+        "y": 42
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_SEAFLOOR_CAVERN_ROOM9",
+        "x": 17,
+        "y": 42
+      }
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_DETECT",
+        "maxFrames": 600
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_KYOGRE",
+        "maxFrames": 900
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "KYOGRE fainted"
+        ],
+        "maxTurns": 8
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "KYOGRE is gone."
+    },
+    {
+      "expectFlag": {
+        "FLAG_DEFEATED_PRIMAL_KYOGRE": true,
+        "FLAG_CAUGHT_PRIMAL_KYOGRE": false,
+        "FLAG_SEAFLOOR_CAVERN_INVESTIGATED": true
+      }
+    },
+    {
+      "comment": "leg 9, Birch's debrief (primal-saga-birch-debrief-quiet): HO-OH beaten, Groudon caught, Kyogre beaten"
+    },
+    {
+      "warp": {
+        "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The sea's gone quiet."
+    },
+    {
+      "expectText": "I won't write this one up."
+    },
+    {
+      "expectBoxCount": 2
+    },
+    {
+      "expectFlag": {
+        "FLAG_PRIMAL_CRISIS_RESOLVED": true,
+        "FLAG_SKY_GUARDIAN_QUEST_ACTIVE": false
+      }
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The readings come from above."
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectFlag": {
+        "FLAG_SKY_GUARDIAN_QUEST_ACTIVE": true,
+        "FLAG_DEFEATED_HO_OH": true,
+        "FLAG_CAUGHT_PRIMAL_GROUDON": true,
+        "FLAG_DEFEATED_GROUDON": true,
+        "FLAG_DEFEATED_PRIMAL_KYOGRE": true,
+        "FLAG_DEFEATED_KYOGRE": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

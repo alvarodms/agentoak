@@ -1,0 +1,74 @@
+{
+  "name": "mauville-sighting-after-hooh-defeated",
+  "checks": "C429: the Mauville beast-sighting watcher (34,10) gives the post-HO-OH line to a player who beat HO-OH instead of catching it (FLAG_DEFEATED_HO_OH only); before C429 only FLAG_CAUGHT_HO_OH reached it",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 33,
+    "y": 10,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_BEAST_RAIKOU_DONE",
+      "FLAG_BEAST_ENTEI_DONE",
+      "FLAG_BEAST_SUICUNE_DONE",
+      "FLAG_DEFEATED_HO_OH"
+    ],
+    "clearFlags": [
+      "FLAG_CAUGHT_HO_OH"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "moves": [
+          "MOVE_DRAGON_CLAW"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": 13,
+        "x": 34,
+        "y": 10
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Ever since that golden light"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}
