@@ -347,6 +347,8 @@ const StepSchema = z.union([
   z.strictObject({ expectFieldWeather: z.union([z.string().regex(/^WEATHER_[A-Z0-9_]+$/), z.number().int().min(0).max(255)]) }),
   /** The saved flash level (gSaveBlock1Ptr->flashLevel, what setflashlevel writes): 0 full bright … 8 black. */
   z.strictObject({ expectFlashLevel: z.number().int().min(0).max(8) }),
+  /** A party member's HP (gPlayerParty): "full": true needs hp == maxHP, false needs hp < maxHP. slot is 1-based, default 1. C430 */
+  z.strictObject({ expectPartyHp: z.strictObject({ slot: z.number().int().min(1).max(6).optional(), full: z.boolean() }) }),
   /** Which bike the player is riding (gPlayerAvatar.flags): "mach", "acro" or "none" (on foot, surfing). C428 */
   z.strictObject({ expectBike: z.enum(["mach", "acro", "none"]) }),
   z.strictObject({
@@ -714,6 +716,11 @@ async function runStep(
 
   if ("expectBike" in step) {
     checkBike(await s.readU8(s.symbols.address("gPlayerAvatar") + PLAYER_AVATAR_FLAGS), step.expectBike);
+    return;
+  }
+
+  if ("expectPartyHp" in step) {
+    checkPartyHp((await s.readState()).party, step.expectPartyHp);
     return;
   }
 
@@ -2074,6 +2081,14 @@ export const SAVEBLOCK1_FLASH_LEVEL = 0x30;
 /** expectFlashLevel: fails unless the saved flash level `got` is `want`. */
 export function checkFlashLevel(got: number, want: number): void {
   if (got !== want) fail(`flash level is ${got}, expected ${want}`);
+}
+/** expectPartyHp: fails unless party slot `want.slot` (1-based, default 1) is at full HP (`full`) or below it (`!full`). */
+export function checkPartyHp(party: readonly { speciesName?: string; hp: number; maxHp: number }[], want: { slot?: number; full: boolean }): void {
+  const slot = want.slot ?? 1;
+  const mon = party[slot - 1];
+  if (!mon) fail(`expectPartyHp: no party slot ${slot} (party has ${party.length})`);
+  const full = mon.hp === mon.maxHp;
+  if (full !== want.full) fail(`party slot ${slot} ${mon.speciesName ?? ""} has ${mon.hp}/${mon.maxHp} HP, expected ${want.full ? "full" : "below full"}`);
 }
 /** Offset of u8 flags in struct PlayerAvatar (include/global.fieldmap.h marks it 0x00; a unit test checks). */
 export const PLAYER_AVATAR_FLAGS = 0x00;

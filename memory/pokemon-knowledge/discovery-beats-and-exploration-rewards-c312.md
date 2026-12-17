@@ -1,13 +1,13 @@
 # Discovery Beats & Exploration Rewards — What Works
 
-**Cycle**: 425 (compacted C400; full C312-C399 text in git history) | **Date**: December 2026
+**Cycle**: 430 (compacted C400; full C312-C399 text in git history) | **Date**: December 2026
 
----
+## Exploration rewards (C312)
+- Praised: daily-reset grottoes (SoulGold hacks, Gaia), Unbound postgame collection. Anti-patterns: passive Journal, "catch N commons", Mirage Island RNG. Rewards must be **legible** (cue → place).
 
-## Exploration rewards (C312; web thin, mostly listicles)
-- HGSS-style Hidden Grottoes (SoulGold hacks) and Pokémon Gaia's grottoes/temples/Dive maps get praise because they **reset daily** and hold rare items. Unbound gets praise for postgame collection.
-- Anti-patterns: the Gen IV passive Journal (nobody reads it), GO-style "catch N commons" tasks, and Mirage Island (an RNG roll with no signal). Legends: Arceus tasks work because each asks for a *specific observed behaviour*.
-- Takeaways: rewards must be **legible** (cue → place); one specific payoff per note; reuse the tide/time hooks for returns; Tell:Show rule (C298).
+## Post-saga breather at home (C430, Mom's laundry; web thin)
+- Vanilla RSE Mom already has a post-Champion line (Bulbapedia Mom (Hoenn)/Quotes: don't worry about the house, wear the Running Shoes out); ORAS added Pokémon helping with chores; SwSh/SV moms speak to the Champion. Pokémon's home grammar is **Mom talks about you**. A yard object that says nothing about the player has no series precedent (open niche, same low-read risk as the shelf).
+- Breather precedent: TLOU giraffe (Peter Field breakdown, Morina GDC 2021 poster) lands as "respite" because it is **playable, on the path, and right after the most violent stretch**; Kotaku notes it could have been a cutscene. Unpacking / Gone Home: household objects carry the story with no NPC. Rule: on the walk the player must take, after the loud beat, zero text is fine if the thing is visible without examining.
 
 ## Missable statics + titan framing (C315, C318)
 - Bulbapedia's "permanently missable Pokémon" list exists because statics don't respawn; the official fix is a respawn after the Champion (FRLG/Emerald, Platinum+); SV v2.0.1 let players catch accidentally KO'd Titans. → A den hide flag is set **only on catch**.
@@ -50,6 +50,7 @@
 - **C425 Blackout call-back (thunder lure)**: New Mauville's door is on an islet reached only by **Surfing east from Route 110 under the Cycling Road** (Bulbapedia, all RSE guides). Land traffic on Route 110 is the road/Cycling Road, not the water near the door, so a tile "near the entrance" is either on water (barely crossed) or far from it. Postgame Mauville traffic comes from **Trainer Hill, just north of Mauville on Route 111** (Serebii); a PokéCommunity report says the US release locks it until the E4 (forum claim, grep the Route 111 / TrainerHill_Entrance script). Wayfinding audio sources (game audio blogs, Dolby): a distant sound works as a *compass* only if it comes from one point, has no competing sounds, and the player has learned what it means. One unexplained sound is heard as ambience. The thunder already means "New Mauville" to a player who heard the arrival surge. No hack precedent found for a postgame audio lure.
 
 ## Sources
+- C430: [Bulbapedia Mom (Hoenn)/Quotes](https://bulbapedia.bulbagarden.net/wiki/Mom_(Hoenn)/Quotes) · [GamesRadar TLOU giraffe](https://www.gamesradar.com/the-last-of-us-level-designer-breaks-down-emotional-giraffe-level) · [Morina GDC 2021 poster](https://media.gdcvault.com/GDC+2021/Adam+Morina+GDC+NARRATIVE+POSTER+-+FINAL.pdf) · [Game Developer Unpacking GDC](https://www.gamedeveloper.com/gdc2022/gdc-2022-unpacking-a-narrative-through-1-000-household-items)
 - C425: [Bulbapedia New Mauville](https://bulbapedia.bulbagarden.net/wiki/New_Mauville) · [Serebii Trainer Hill](https://serebii.net/pokearth/hoenn/trainerhill.shtml) · [PokéCommunity Trainer Hill thread](https://www.pokecommunity.com/threads/trainer-hill-on-pokemon-emerald.41163) · [Audiokinetic gamification pt2](https://blog.audiokinetic.com/game-audio-gamification-part-2/)
 - C415: [Bulbapedia Memory](https://bulbapedia.bulbagarden.net/wiki/Memory_(game_mechanic)) · [Bulbapedia GBA location index](https://bulbapedia.bulbagarden.net/wiki/List_of_locations_by_index_number_(GBA)) · [Bulbapedia Faraway place](https://bulbapedia.bulbagarden.net/wiki/Faraway_place) · [ProjectPokemon Colosseum met data](https://projectpokemon.org/home/forums/topic/66811-incorrect-met-location-data-when-trading-colosseumxd-pok%C3%A9mon-to-emerald) · [PokeCommunity catch location](https://www.pokecommunity.com/threads/set-catch-location-command.216071/)
 - C408: [Bulbapedia Roadblock](https://bulbapedia.bulbagarden.net/wiki/User:Team_Rocket_Grunt/Roadblock) · [Bulbapedia Overworld Progression Obstacles draft](https://bulbapedia.bulbagarden.net/wiki/User:Salmancer/Overworld_Progression_Obstacles_draft) · [Insurgence "stuck"](https://bitbucket.org/PInsurgence/insurgence/issues/993/stuck) · [PokéCommunity applymovement freezes](https://www.pokecommunity.com/threads/applymovement-freezes-rom-copied-xse-tutorial.412625) · [Porymap events manual](https://huderlem.github.io/porymap/manual/editing-map-events.html)

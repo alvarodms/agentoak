@@ -9,7 +9,7 @@ Build failures and errors encountered, their causes, and how they were (or could
 **Resolution**: Before `make`, run: `grep -nP '\\\\[^nlp$"\\]' <modified .inc files>` to catch invalid escapes. Em-dashes NOT in charmap — use `--`.
 
 ## Boot Test Says a Visible NPC Is Absent (C367)
-`expectObject` reported Mauville's Wally "not on the map (hidden by its flag?)" though no flag hid him: the start tile 18,17 was 10 tiles from him, and objects outside the camera window (~x±7, y-4..y+5) are never spawned. Before blaming a hide flag, check the distance. Fix: keep the boot tile for the "no scene fired" checks, then `warp` next to the NPC (12,10 for Wally at 8,6) and assert there.
+`expectObject` reported Mauville's Wally "not on the map (hidden by its flag?)" though no flag hid him: the start tile 18,17 was 10 tiles from him, and objects outside the camera window (~x±7, y-4..y+5) are never spawned. Before blaming a hide flag, check the distance. Fix: keep the boot tile for the "no scene fired" checks, then `warp` next to the NPC (12,10 for Wally at 8,6) and assert there. **Mirror case (C430)**: `"absent": true` from far away passes for the wrong reason; walk next to the tile first (littleroot-laundry-not-before-sky checks from 4,10).
 
 ## Crashed-cycle memory claims (C374)
 

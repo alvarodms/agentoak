@@ -46,6 +46,7 @@ LittlerootTown_OnTransition:
 	call_if_eq VAR_LITTLEROOT_RIVAL_STATE, 3, LittlerootTown_EventScript_SetRivalLeftForRoute103
 	call_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 1, LittlerootTown_EventScript_HideMapNamePopup
 	call_if_eq VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 2, LittlerootTown_EventScript_LeftLabAfterDexUpgrade
+	call LittlerootTown_EventScript_TrySetupLaundry
 	goto_if_set FLAG_SYS_GAME_CLEAR, LittlerootTown_EventScript_ShowPostgameRival
 	setflag FLAG_HIDE_LITTLEROOT_POSTGAME_RIVAL
 	end
@@ -53,6 +54,34 @@ LittlerootTown_OnTransition:
 LittlerootTown_EventScript_ShowPostgameRival:
 	clearflag FLAG_HIDE_LITTLEROOT_POSTGAME_RIVAL
 	end
+
+@ v3.20 "Fold this sheet" (C430): once the sky is settled (Rayquaza caught OR beaten) and the
+@ Lati TV / S.S. Ticket home event is over, Mom is out in the yard by the washing. Re-applied on
+@ every transition (no new flag); the indoor Mom is hidden while she is outside.
+LittlerootTown_EventScript_TrySetupLaundry::
+	goto_if_lt VAR_LITTLEROOT_HOUSES_STATE_BRENDAN, 5, LittlerootTown_EventScript_LaundryNotYet
+	goto_if_set FLAG_CAUGHT_RAYQUAZA_GUARDIAN, LittlerootTown_EventScript_SetupLaundry
+	goto_if_set FLAG_DEFEATED_RAYQUAZA_GUARDIAN, LittlerootTown_EventScript_SetupLaundry
+LittlerootTown_EventScript_LaundryNotYet::
+	return
+
+LittlerootTown_EventScript_SetupLaundry::
+	clearflag FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_MOM
+	setflag FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM
+	setobjectmovementtype LOCALID_LITTLEROOT_MOM, MOVEMENT_TYPE_FACE_DOWN_AND_LEFT
+	checkplayergender
+	call_if_eq VAR_RESULT, MALE, LittlerootTown_EventScript_SetLaundryPosMale
+	call_if_eq VAR_RESULT, FEMALE, LittlerootTown_EventScript_SetLaundryPosFemale
+	return
+
+LittlerootTown_EventScript_SetLaundryPosMale::
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 3, 10
+	return
+
+LittlerootTown_EventScript_SetLaundryPosFemale::
+	setobjectxyperm LOCALID_LITTLEROOT_MOM, 12, 10
+	return
 
 LittlerootTown_EventScript_LeftLabAfterDexUpgrade::
 	setvar VAR_DEX_UPGRADE_JOHTO_STARTER_STATE, 3
@@ -882,6 +911,7 @@ LittlerootTown_Movement_MomExitThroughDoor:
 	step_end
 
 LittlerootTown_EventScript_Mom::
+	goto_if_ge VAR_LITTLEROOT_TOWN_STATE, 4, LittlerootTown_EventScript_MomLaundry
 	lock
 	faceplayer
 	checkplayergender
@@ -899,6 +929,25 @@ LittlerootTown_EventScript_Mom::
 	waitdooranim
 	goto LittlerootTown_EventScript_SetReceivedRunningShoes
 	end
+
+@ v3.20: one box, then the sheet, then the silent home heal. No jingle, no fade, no saga.
+LittlerootTown_EventScript_MomLaundry::
+	lock
+	faceplayer
+	msgbox LittlerootTown_Text_MomFoldThisSheet, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_LITTLEROOT_MOM, LittlerootTown_Movement_MomFoldSheet
+	waitmovement 0
+	special HealPlayerParty
+	incrementgamestat GAME_STAT_RESTED_AT_HOME
+	release
+	end
+
+LittlerootTown_Movement_MomFoldSheet:
+	walk_in_place_faster_left
+	walk_in_place_faster_right
+	walk_in_place_faster_left
+	step_end
 
 LittlerootTown_EventScript_SetReceivedRunningShoes::
 	removeobject LOCALID_LITTLEROOT_MOM
@@ -1208,3 +1257,7 @@ LittlerootTown_Text_PostgameRivalRematchPost:
 	.string "something new.\p"
 	.string "Come back anytime, {PLAYER}!$"
 
+
+LittlerootTown_Text_MomFoldThisSheet:
+	.string "MOM: Oh, good timing!\n"
+	.string "Help me fold this sheet?$"

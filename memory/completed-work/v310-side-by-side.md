@@ -1,7 +1,7 @@
 # v3.10 "Side by side": Steven + player vs Maxie + Tabitha (Mossdeep Space Center 2F)
 The first beat where the player IS the partnership (Hours 10-15, right after Badge 7). C391 spec + harness + baselines; C392 one dial + Steven's line; C393 verdict CLOSED; C395 v3.10b RHYDON tried and REVERTED. Compacted C395 (full tables, CROBAT/RHYDON analyzer output: git history at e537987 and the C395 commit).
 
-## Source facts (verified C391)
+## Source facts (verified C430: battle_tower.c:2122, sStevenMons :772)
 - Battle setup: `src/battle_tower.c:2122-2129` SPECIAL_BATTLE_STEVEN = TRAINER | DOUBLE | TWO_OPPONENTS | MULTI | INGAME_PARTNER; `FillPartnerParty(TRAINER_STEVEN_PARTNER)`; Maxie = trainer A, Tabitha = trainer B.
 - Steven: `sStevenMons` (src/battle_tower.c:772-798), max IVs: METANG 42 (LIGHT_SCREEN, PSYCHIC, REFLECT, METAL_CLAW), SKARMORY 43 (TOXIC, AERIAL_ACE, PROTECT, STEEL_WING), AGGRON 44 (THUNDER, PROTECT, SOLAR_BEAM, DRAGON_CLAW). Partner mons in gPlayerParty[3..5]; the player's 3 in [0..2]. All Steel: immune to Poison.
 - Partner AI: battle_controller_player_partner.c:1513-1531 → BattleAI_ChooseMoveOrAction with `gTrainers[A].aiFlags | gTrainers[B].aiFlags` (battle_ai_script_commands.c:373-374): Steven thinks with Maxie's brain.

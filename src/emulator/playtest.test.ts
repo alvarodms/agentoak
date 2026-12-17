@@ -34,6 +34,7 @@ import {
   checkFoeNature,
   checkFieldWeather,
   checkFlashLevel,
+  checkPartyHp,
   checkBike,
   ridePath,
   PLAYER_AVATAR_FLAGS,
@@ -334,6 +335,25 @@ describe("expectFieldWeather step", () => {
     const sb1 = fs.readFileSync(GLOBAL_H, "utf8").match(/struct SaveBlock1\s*\{([^}]*)\}/)?.[1] ?? "";
     const line = sb1.split("\n").find((l) => /\bu8 weather;/.test(l));
     expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(SAVEBLOCK1_WEATHER);
+  });
+});
+
+describe("expectPartyHp step", () => {
+  it("parses slot 1-6 (optional) and full, and rejects anything else", () => {
+    const steps = [{ expectPartyHp: { full: true } }, { expectPartyHp: { slot: 2, full: false } }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectPartyHp: { slot: 7, full: true } }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectPartyHp: { slot: 1 } }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectPartyHp: { full: true, percent: 50 } }] })).toThrow();
+  });
+
+  it("passes on a match and fails on a mismatch (planted: a tired lead expected full, a healed one expected tired)", () => {
+    const party = [{ speciesName: "SALAMENCE", hp: 80, maxHp: 160 }, { speciesName: "BAGON", hp: 20, maxHp: 20 }];
+    expect(() => checkPartyHp(party, { full: false })).not.toThrow();
+    expect(() => checkPartyHp(party, { slot: 2, full: true })).not.toThrow();
+    expect(() => checkPartyHp(party, { full: true })).toThrow(/party slot 1 SALAMENCE has 80\/160 HP, expected full/);
+    expect(() => checkPartyHp(party, { slot: 2, full: false })).toThrow(/expected below full/);
+    expect(() => checkPartyHp(party, { slot: 3, full: true })).toThrow(/no party slot 3/);
   });
 });
 

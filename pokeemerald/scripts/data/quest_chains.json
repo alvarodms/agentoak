@@ -397,5 +397,42 @@
     "VAR_SKY_PILLAR_STATE": 3
    }
   }
+ },
+ {
+  "step": "littleroot-laundry",
+  "gate": {
+   "clear": "FLAG_HIDE_LITTLEROOT_TOWN_MOM_OUTSIDE"
+  },
+  "entry": "LittlerootTown LittlerootTown_OnTransition",
+  "state": {
+   "set": [
+    "FLAG_SYS_GAME_CLEAR",
+    "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+   ],
+   "unset": [],
+   "vars": {
+    "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN": 5,
+    "VAR_LITTLEROOT_HOUSES_STATE_MAY": 5,
+    "VAR_LITTLEROOT_TOWN_STATE": 4
+   }
+  },
+  "cases": [
+   {
+    "set": [
+     "FLAG_CAUGHT_RAYQUAZA_GUARDIAN"
+    ],
+    "unset": [
+     "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ]
+   },
+   {
+    "set": [
+     "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "unset": [
+     "FLAG_CAUGHT_RAYQUAZA_GUARDIAN"
+    ]
+   }
+  ]
  }
 ]

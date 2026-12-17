@@ -41,6 +41,9 @@
 //        - every other flag/var is universal: BOTH branches must reach the setter, so a side-quest
 //          flag the state does not mention can never shadow the gate. A branch taken records the
 //          assumption, so the same flag later on that path agrees with it;
+//        - checkplayergender (C430) sets VAR_RESULT to MALE or FEMALE, nothing else: the save's
+//          gender is fixed, so both genders are universal (each must reach the setter) and a later
+//          check on the same path agrees. A state may pin it with "vars": {"PLAYER_GENDER": "MALE"};
 //        - call inlines the callee (goto inside it keeps the call stack, return goes back);
 //        - setflag/clearflag/setvar on the path update what is known;
 //        - reaching end (or return with no caller) before the gate's setter fails that path.
@@ -163,9 +166,10 @@ function scriptSet(parsed) {
 
 const CHOICE_CMDS = new Set(['yesnobox', 'multichoice', 'multichoicedefault', 'multichoicegrid', 'dynmultichoice', 'dynmultipush']);
 const RESULT_CMDS = new Set(['checkitem', 'checkitemspace', 'checkitemtype', 'checkpcitem', 'checkdecor', 'checkdecorspace',
-  'checkpartymove', 'checkmoney', 'checkcoins', 'getpartysize', 'checkplayergender', 'givemon', 'giveegg', 'giveitem',
+  'checkpartymove', 'checkmoney', 'checkcoins', 'getpartysize', 'givemon', 'giveegg', 'giveitem',
   'giveitem_msg', 'givedecoration', 'adddecoration', 'additem', 'removeitem', 'checkmonmodernfatefulencounter', 'random',
   'getpricereduction', 'checkfieldmove', 'checkobjectat', 'getplayerxy', 'specialvar', 'checktrainerflag']);
+const GENDER = 'PLAYER_GENDER'; // pseudo-var: the save's gender (MALE 0 / FEMALE 1), set by checkplayergender
 const BRANCH_RE = /^(goto|call)_if_(set|unset|eq|ne|lt|ge|le|gt|defeated|not_defeated)$/;
 const CMP = { eq: (a, b) => a === b, ne: (a, b) => a !== b, lt: (a, b) => a < b, ge: (a, b) => a >= b, le: (a, b) => a <= b, gt: (a, b) => a > b };
 const NEG = { eq: 'ne', ne: 'eq', lt: 'ge', ge: 'lt', le: 'gt', gt: 'le' };
@@ -301,6 +305,8 @@ function walk(scripts, entry, gate, state, opts = {}) {
           env.vars.delete('VAR_RESULT'); env.choice.delete('VAR_RESULT'); break;
         case 'switch':
           return doSwitch(args[0], next, stack, env, trail);
+        case 'checkplayergender':
+          return doGender(next, stack, env, trail);
         default:
           if (CHOICE_CMDS.has(cmd)) { env.vars.delete('VAR_RESULT'); env.choice.add('VAR_RESULT'); break; }
           if (RESULT_CMDS.has(cmd)) {
@@ -378,6 +384,20 @@ function walk(scripts, entry, gate, state, opts = {}) {
       return e;
     };
     return fork(choice ? 'any' : 'all', [{ take: () => taken(assume(test)) }, { take: () => notTaken(assume(NEG[test])) }]);
+  }
+
+  // The save's gender is MALE or FEMALE (never neither), fixed for the whole walk: both universal.
+  function doGender(next, stack, env, trail) {
+    const as = (g, assume) => {
+      const e = cloneEnv(env);
+      e.vars.set(GENDER, g);
+      e.vars.set('VAR_RESULT', g);
+      e.choice.delete('VAR_RESULT');
+      if (assume) e.assumed.push(`the player is ${g === num('FEMALE') ? 'FEMALE' : 'MALE'}`);
+      return e;
+    };
+    if (env.vars.has(GENDER)) return run(next, stack, as(env.vars.get(GENDER), false), trail);
+    return fork('all', [{ take: () => run(next, stack, as(num('MALE'), true), trail) }, { take: () => run(next, stack, as(num('FEMALE'), true), trail) }]);
   }
 
   function doSwitch(v, next, stack, env, trail) {
@@ -609,6 +629,10 @@ function selftest() {
     ['falls through labels', `E::\n setvar VAR_X, 2\nF::\n setflag FLAG_GATE\n end\n`, S, false],
     ['an assumption holds along the path', `E::\n goto_if_set FLAG_SIDE, A\n end\nA::\n goto_if_unset FLAG_SIDE, B\n setflag FLAG_GATE\n end\nB::\n end\n`, { set: ['FLAG_SIDE'] }, false],
     ['both branches reach it', `E::\n goto_if_set FLAG_SIDE, A\n setflag FLAG_GATE\n end\nA::\n setflag FLAG_GATE\n end\n`, S, false],
+    ['gender is MALE or FEMALE, never neither', `E::\n checkplayergender\n goto_if_eq VAR_RESULT, MALE, A\n goto_if_eq VAR_RESULT, FEMALE, A\n end\nA::\n setflag FLAG_GATE\n end\n`, S, false],
+    ['gender is universal: one gender skips the setter', `E::\n checkplayergender\n goto_if_eq VAR_RESULT, FEMALE, F\n setflag FLAG_GATE\n end\nF::\n end\n`, S, true],
+    ['a pinned gender decides it', `E::\n checkplayergender\n goto_if_eq VAR_RESULT, FEMALE, F\n setflag FLAG_GATE\n end\nF::\n end\n`, { vars: { PLAYER_GENDER: 'MALE' } }, false],
+    ['gender stays fixed along the path', `E::\n checkplayergender\n goto_if_ne VAR_RESULT, MALE, X\n checkplayergender\n goto_if_eq VAR_RESULT, FEMALE, F\nX::\n setflag FLAG_GATE\n end\nF::\n end\n`, S, false],
   ];
   for (const [name, text, state, shouldFail] of cases) {
     const r = walk(syn(text), 'E', 'FLAG_GATE', mergeState(S, state));

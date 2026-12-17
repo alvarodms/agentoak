@@ -42,6 +42,12 @@
 //       msgbox/message and have no ShakeCamera, LegendMacro_ScreenShake, SE_M_DETECT, playse,
 //       setweather or doweather; the encounter label still plays SPECIES_RAYQUAZA's cry. Land
 //       and sea had the quake; a storm, a shake or a narration box at the summit fails.
+//   I10 Home never mentions the saga (v3.20 "Fold this sheet", C430): LittlerootTown_Text_MomFoldThisSheet
+//       exists and says nothing of rain, sky, storm, a legend, ink or a champion;
+//       LittlerootTown_EventScript_MomLaundry shows exactly one msgbox and has no setweather,
+//       playfanfare or giveitem (the heal stays silent: no jingle, no gift); and
+//       LittlerootTown_EventScript_TrySetupLaundry reads BOTH FLAG_CAUGHT_RAYQUAZA_GUARDIAN and
+//       FLAG_DEFEATED_RAYQUAZA_GUARDIAN (a beaten sky gets the same breather as a caught one).
 //
 // Usage: node scripts/check_intent.cjs [--selftest]   (`make check_intent`, in check_all)
 
@@ -105,6 +111,14 @@ const I9_FILE = 'data/maps/SkyPillar_Top/scripts.inc';
 const I9_LABELS = ['SkyPillar_Top_EventScript_Rayquaza', 'SkyPillar_Top_EventScript_EnhancedDefeatedRayquaza', 'SkyPillar_Top_EventScript_EnhancedRanFromRayquaza'];
 const I9_FORBID = /^(msgbox|message|setweather|doweather|playse|LegendMacro_ScreenShake)\b|\bShakeCamera\b|\bSE_M_DETECT\b/;
 const I9_CRY = 'playmoncry SPECIES_RAYQUAZA, CRY_MODE_ENCOUNTER';
+
+const I10_FILE = 'data/maps/LittlerootTown/scripts.inc';
+const I10_TEXT = 'LittlerootTown_Text_MomFoldThisSheet';
+const I10_TALK = 'LittlerootTown_EventScript_MomLaundry';
+const I10_GATE = 'LittlerootTown_EventScript_TrySetupLaundry';
+const I10_SAGA_WORDS = /rain|sky|storm|RAYQUAZA|GROUDON|KYOGRE|HO-OH|legend|ink|champion/i;
+const I10_FORBID = /^(setweather|playfanfare|giveitem)\b/;
+const I10_OUTCOMES = ['FLAG_CAUGHT_RAYQUAZA_GUARDIAN', 'FLAG_DEFEATED_RAYQUAZA_GUARDIAN'];
 
 const ROM_DIRS = ['data', 'src', 'include'];
 const ROM_EXT = /\.(inc|s|c|h)$/;
@@ -322,6 +336,29 @@ function check(inputs) {
     if (fails.length === n) oks.push(`I9 OK: ${I9_LABELS[0]} and its outcomes are silent but for the cry`);
   }
 
+  // I10
+  {
+    const n = fails.length;
+    const text = files[I10_FILE] || '';
+    const words = textOf(text, I10_TEXT);
+    if (words === null) fail('I10', `${I10_TEXT} not found in ${I10_FILE}`);
+    else {
+      const m = words.match(I10_SAGA_WORDS);
+      if (m) fail('I10', `${I10_TEXT} says "${m[0]}": home never mentions the saga ("${words}")`);
+    }
+    const talk = labelBlock(text, I10_TALK);
+    if (!talk) fail('I10', `${I10_TALK} not found in ${I10_FILE}`);
+    else {
+      const boxes = talk.filter((l) => /^(msgbox|message)\b/.test(code(l.text)));
+      if (boxes.length !== 1) fail('I10', `${I10_TALK} shows ${boxes.length} msgbox/message lines, expected exactly 1 (one plain box)`);
+      for (const l of talk) if (I10_FORBID.test(code(l.text))) fail('I10', `${I10_FILE}:${l.line} "${code(l.text)}" in ${I10_TALK}: the heal stays silent (no weather, fanfare or gift)`);
+    }
+    const gate = labelBlock(text, I10_GATE);
+    if (!gate) fail('I10', `${I10_GATE} not found in ${I10_FILE}`);
+    else for (const flag of I10_OUTCOMES) if (!gate.some((l) => new RegExp(`\\b${flag}\\b`).test(code(l.text)))) fail('I10', `${I10_GATE} no longer reads ${flag}: a caught or a beaten sky both bring Mom out`);
+    if (fails.length === n) oks.push(`I10 OK: ${I10_TALK} shows one saga-free box; ${I10_GATE} reads both Rayquaza outcomes`);
+  }
+
   return { fails, oks };
 }
 
@@ -365,6 +402,10 @@ function selftest() {
     { id: 'I7', name: 'the raft elder fallback reworded', apply: edit(I7_SCRIPTS, '"I can\'t picture that one.\\n"', '"I can\'t quite picture that one.\\n"') },
     { id: 'I9', name: 'a storm returns to the summit', apply: edit(I9_FILE, '\tfadeoutbgm 1\n\tdelay 90\n', '\tfadeoutbgm 1\n\tsetweather WEATHER_RAIN_THUNDERSTORM\n\tdoweather\n\tdelay 90\n') },
     { id: 'I9', name: 'a narration box after the defeat', apply: edit(I9_FILE, '\tfadescreenswapbuffers FADE_FROM_BLACK\n\treleaseall\n', '\tfadescreenswapbuffers FADE_FROM_BLACK\n\tmsgbox SkyPillar_Top_Text_RayquazaFlewOff, MSGBOX_DEFAULT\n\treleaseall\n') },
+    { id: 'I10', name: 'rain in the laundry line', apply: edit(I10_FILE, '"Help me fold this sheet?$"', '"Help me fold this sheet before the rain?$"') },
+    { id: 'I10', name: 'a second box in the laundry talk', apply: edit(I10_FILE, `\tmsgbox ${I10_TEXT}, MSGBOX_DEFAULT\n`, `\tmsgbox ${I10_TEXT}, MSGBOX_DEFAULT\n\tmsgbox ${I10_TEXT}, MSGBOX_DEFAULT\n`) },
+    { id: 'I10', name: 'a jingle on the laundry heal', apply: edit(I10_FILE, '\tspecial HealPlayerParty\n\tincrementgamestat GAME_STAT_RESTED_AT_HOME\n\trelease\n', '\tspecial HealPlayerParty\n\tplayfanfare MUS_HEAL\n\tincrementgamestat GAME_STAT_RESTED_AT_HOME\n\trelease\n') },
+    { id: 'I10', name: 'the laundry gate reads only the catch', apply: edit(I10_FILE, '\tgoto_if_set FLAG_DEFEATED_RAYQUAZA_GUARDIAN, LittlerootTown_EventScript_SetupLaundry\n', '') },
     { id: 'I9', name: 'the cry is cut', apply: edit(I9_FILE, `\t${I9_CRY}\n\twaitmoncry\n\tdelay 30\n`, '\twaitmoncry\n\tdelay 30\n') },
   ];
   // A plant passes when it adds at least one failure and every added failure has its own id
@@ -396,7 +437,7 @@ function selftest() {
     }
   }
   if (bad) process.exit(1);
-  console.log(`check_intent selftest OK (${plants.length} plants, I1-I9 each fail with their own id)`);
+  console.log(`check_intent selftest OK (${plants.length} plants, I1-I10 each fail with their own id)`);
 }
 
 function main() {
@@ -411,7 +452,7 @@ function main() {
     console.error(`check_intent: ${fails.length} intent invariant failure(s). These oddities are deliberate (memory/strategy-notes.md "Intent invariants"); change the prose there first if the intent changed.`);
     process.exit(1);
   }
-  console.log('I1-I9: 9 invariants OK');
+  console.log('I1-I10: 10 invariants OK');
 }
 
 if (require.main === module) main();

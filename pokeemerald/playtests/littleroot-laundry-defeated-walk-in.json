@@ -1,0 +1,187 @@
+{
+  "name": "littleroot-laundry-defeated-walk-in",
+  "checks": "C430 v3.20 \"Fold this sheet\": a male player who BEAT the guardian Rayquaza (FLAG_DEFEATED_RAYQUAZA_GUARDIAN, not caught), Lati TV home event done (houses state 5), walks home from Route 101 with a tired lead. Mom is out in the yard at 3,10 beside the old truck spot; talking gives exactly one box, \"Help me fold this sheet?\", with no rain/sky/RAYQUAZA, she folds the sheet, the lead is silently back at full HP and control returns. Talking again gives the identical box",
+  "scenario": {
+    "map": "MAP_ROUTE101",
+    "x": 10,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_SYS_B_DASH",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_TRUCK",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_TRUCK",
+      "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_1",
+      "FLAG_HIDE_LITTLEROOT_TOWN_PLAYERS_HOUSE_VIGOROTH_2",
+      "FLAG_HIDE_LITTLEROOT_TOWN_MAYS_HOUSE_MOM",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_MOM",
+      "FLAG_HIDE_LITTLEROOT_TOWN_BRENDANS_HOUSE_RIVAL_SIBLING",
+      "FLAG_BIRCH_QUEST_COMPLETE",
+      "FLAG_LEGENDS_AWAKENED",
+      "FLAG_PRIMAL_STIRRING_STARTED",
+      "FLAG_ALL_SIGNS_REPORTED",
+      "FLAG_TERRA_CAVE_INVESTIGATED",
+      "FLAG_SEAFLOOR_CAVERN_INVESTIGATED",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "clearFlags": [
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_LITTLEROOT_INTRO_STATE": 7,
+      "VAR_LITTLEROOT_TOWN_STATE": 4,
+      "VAR_LITTLEROOT_RIVAL_STATE": 4,
+      "VAR_LITTLEROOT_HOUSES_STATE_BRENDAN": 5,
+      "VAR_LITTLEROOT_HOUSES_STATE_MAY": 5,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3,
+      "VAR_ROUTE101_STATE": 3,
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 70,
+        "hpPercent": 50
+      }
+    ]
+  },
+  "steps": [
+    {
+      "comment": "Route 101 10,17 is plain grass three rows above the Littleroot connection (Route 101 is 20 tall); the repel count keeps the walk free of wild battles. VAR_ROUTE101_STATE 3: no rescue triggers"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "wait": 60
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_LITTLEROOT_TOWN",
+        "x": 10,
+        "y": 0
+      }
+    },
+    {
+      "expectPartyHp": {
+        "full": false
+      }
+    },
+    {
+      "comment": "down column 10 to row 10, then west along row 10 to 4,10 (east of Mom)"
+    },
+    {
+      "walkTo": {
+        "x": 4,
+        "y": 10,
+        "yFirst": true
+      }
+    },
+    {
+      "comment": "objects spawn only inside the camera range, so Mom is checked once the player is beside her"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_LITTLEROOT_MOM",
+        "x": 3,
+        "y": 10,
+        "visible": true
+      }
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Help me fold this sheet?"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectNoText": [
+        "rain",
+        "sky",
+        "RAYQUAZA"
+      ]
+    },
+    {
+      "expectPartyHp": {
+        "full": true
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "comment": "expectControl passes on the turn alone; take the actual step"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "x": 4,
+        "y": 11
+      }
+    },
+    {
+      "comment": "talk again: the same single box, no second line, no gift"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "face": "left"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Help me fold this sheet?"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectNoText": [
+        "rain",
+        "sky",
+        "RAYQUAZA"
+      ]
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_LITTLEROOT_MOM",
+        "x": 3,
+        "y": 10,
+        "visible": true
+      }
+    }
+  ]
+}

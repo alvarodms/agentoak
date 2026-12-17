@@ -1059,5 +1059,57 @@
     ],
     "speaker": "stranger",
     "seeFirst": "Inside New Mauville the lights are down to a small circle around the player, and an item ball two steps away rolls one tile closer."
+  },
+  {
+    "id": "v320-fold-this-sheet",
+    "arc": "v3.20 Fold this sheet: the post-saga breather (C430). Once the guardian Rayquaza is caught OR beaten and the Lati TV / S.S. Ticket home event is over (houses state 5), Mom is out in the Littleroot yard beside the old truck spot (3,10 male, 12,10 female), two tiles from the fly landing; one plain box, a silent home heal, never a word about the saga (ON_TRANSITION TrySetupLaundry re-applied every visit, no new flag; the indoor Mom is hidden while she is outside; intent I10, quest step littleroot-laundry)",
+    "register": "place",
+    "map": "LittlerootTown",
+    "object": "LOCALID_LITTLEROOT_MOM",
+    "gate": {
+      "anyFlag": [
+        "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+        "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+      ]
+    },
+    "tiles": [
+      [
+        4,
+        10,
+        "left"
+      ],
+      [
+        3,
+        9,
+        "down"
+      ],
+      [
+        3,
+        11,
+        "up"
+      ],
+      [
+        12,
+        9,
+        "down"
+      ],
+      [
+        12,
+        11,
+        "up"
+      ]
+    ],
+    "labels": [
+      "LittlerootTown_EventScript_TrySetupLaundry",
+      "LittlerootTown_EventScript_MomLaundry"
+    ],
+    "playtests": [
+      "littleroot-laundry-defeated-walk-in",
+      "littleroot-laundry-caught-fly-landing",
+      "littleroot-laundry-not-before-sky",
+      "littleroot-laundry-waits-for-home-event"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "Coming home, Mom is standing out in the front yard beside the house, two tiles from the fly landing, glancing down the path."
   }
 ]

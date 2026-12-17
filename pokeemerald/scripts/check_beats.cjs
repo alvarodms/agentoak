@@ -17,7 +17,7 @@
 //   B0. the manifest has fewer than MIN_ROWS rows, a row lacks id/arc/map/labels/
 //       playtests/speaker, an id repeats, or speaker is not stranger|believer|none;
 //   B1. a `playtests` name has no playtests/<name>.json;
-//   B2. a gate flag or hideFlag is not #defined in include/constants/flags.h, a
+//   B2. a gate flag (gate.flag, or any of gate.anyFlag) or hideFlag is not #defined in include/constants/flags.h, a
 //       hideFlag is not FLAG_TEMP_*, or a trainer (row or gate) is not in
 //       include/constants/opponents.h;
 //   B3. a row sits on a D1-excluded map (GraniteCave_*, Route106, LilycoveCity*,
@@ -36,7 +36,8 @@
 //   B5a. a row has no playtests (legacy rows may carry b5Exempt {"*": reason});
 //   B5b. a named playtest has no playtests/<name>.json, or neither boots on the
 //       row's map (scenario.map, or scenario.checkpoint resolved through
-//       src/emulator/checkpoints.ts) nor has a `warp` step to it, unless the
+//       src/emulator/checkpoints.ts) nor has a `warp` step to it nor (C430, a
+//       walk-in) an `expectPlayer` step asserting arrival on it, unless the
 //       row's b5Exempt names it (legacy rows only, each with a reason);
 //   B5c. checkpoints.ts does not parse: a CHECKPOINT_NAMES entry has no
 //       `const <NAME>: Checkpoint = {` block with a map, or fewer than 3 resolve
@@ -217,6 +218,8 @@ function check(rows, env) {
     // B2
     const gate = r.gate || {};
     if (gate.flag && !env.flags.has(gate.flag)) errors.push(`B2 ${id}: gate flag ${gate.flag} is not in flags.h`);
+    // anyFlag (C430): any one of these flags opens the beat (a caught OR a beaten legend).
+    for (const fl of gate.anyFlag || []) if (!env.flags.has(fl)) errors.push(`B2 ${id}: gate anyFlag ${fl} is not in flags.h`);
     if (r.hideFlag) {
       if (!env.flags.has(r.hideFlag)) errors.push(`B2 ${id}: hideFlag ${r.hideFlag} is not in flags.h`);
       if (!/^FLAG_TEMP_/.test(r.hideFlag)) errors.push(`B2 ${id}: hideFlag ${r.hideFlag} must be a FLAG_TEMP_* (new beats spend no flag)`);
@@ -302,8 +305,9 @@ function crossCheck(rows, env) {
       }
       const boot = bootMap(pt);
       const warps = (pt.steps || []).some((st) => st && st.warp && st.warp.map === target);
-      if (target && (boot === target || warps)) stats.reached++;
-      else add(errors, 'B5b', r.id, `playtest ${name} boots on ${boot || '(no map)'} and has no warp step to ${target || `${r.map} (no map.json id)`}`);
+      const walksIn = (pt.steps || []).some((st) => st && st.expectPlayer && st.expectPlayer.map === target);
+      if (target && (boot === target || warps || walksIn)) stats.reached++;
+      else add(errors, 'B5b', r.id, `playtest ${name} boots on ${boot || '(no map)'} and has no warp step to (or expectPlayer arrival on) ${target || `${r.map} (no map.json id)`}`);
     }
   }
 
@@ -517,6 +521,8 @@ function selftest() {
     'legacy-on-map': { scenario: { map: 'MAP_ROUTE104' }, steps: [] },
     'boots-elsewhere': { scenario: { map: 'MAP_DEWFORD_TOWN' }, steps: [{ walk: 'up' }, { warp: { map: 'MAP_ROUTE106', x: 1, y: 1 } }] },
     'fortree-orphan': { scenario: { checkpoint: 'fortree_arrival' }, steps: [] },
+    // C430: boots next door and walks in; the expectPlayer arrival counts for B5b.
+    'walks-in': { scenario: { map: 'MAP_DEWFORD_TOWN' }, steps: [{ walk: 'up' }, { expectPlayer: { map: 'MAP_ROUTE104', x: 1, y: 1 } }] },
   };
   for (const name of new Set([...STORM_CHARMS.playtests, ...CHARM_KEEPER.playtests]))
     FIXTURE_PLAYTESTS[name] = { scenario: { checkpoint: 'fortree_arrival' }, steps: [] };
@@ -526,7 +532,7 @@ function selftest() {
     checkpointsTs: opts.checkpointsTs || CHECKPOINTS_FIXTURE,
     mapId: (folder) => FIXTURE_MAPS[folder] || null,
     playtest: (name) => FIXTURE_PLAYTESTS[name] || null,
-    playtestNames: () => ['legacy-on-map', 'boots-elsewhere', ...STORM_CHARMS.playtests, ...CHARM_KEEPER.playtests, ...(opts.extraPlaytests || [])],
+    playtestNames: () => ['legacy-on-map', 'boots-elsewhere', 'walks-in', ...STORM_CHARMS.playtests, ...CHARM_KEEPER.playtests, ...(opts.extraPlaytests || [])],
   });
   const runNew = (fixtureRows, opts) => {
     const cross = crossCheck(fixtureRows, fixtureEnv(opts));
@@ -540,6 +546,9 @@ function selftest() {
   expectClean('the v3.5 draft rows', runNew([STORM_CHARMS, CHARM_KEEPER]));
   const base = () => JSON.parse(JSON.stringify([LEGACY, STORM_CHARMS, CHARM_KEEPER]));
   expectClean('the base fixture (legacy + v3.5 rows)', runNew(base()));
+  const walkIn = base();
+  walkIn[0].playtests.push('walks-in');
+  expectClean('a walk-in playtest (expectPlayer arrival on the row map, C430)', runNew(walkIn));
   // Alone, the keeper row leaves the storm-charms playtests orphaned (W-ORPHAN): only errors count here.
   const keeperOnly = runNew([CHARM_KEEPER]);
   if (keeperOnly.errors.length) fail(`one v3.5 row alone should pass as RM pending: ${show(keeperOnly.errors)}`);
