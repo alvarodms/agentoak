@@ -1,0 +1,96 @@
+{
+  "name": "pacifidlog-elder-corsola-turn-in",
+  "checks": "C431: the Elder's Current turn-in finishes. With the Route 132 dive spot investigated (FLAG_QUEST_ELDER_INVESTIGATED, route132-elder-current-set-down), the tide elder's ElderQuestReturn plays, the fossil coral stirs and a Lv45 Hoenn CORSOLA appears; running from it, the elder's reaction follows, MYSTIC WATER is given, FLAG_QUEST_ELDER_COMPLETE is set and the player keeps control. Until C431 a waitstate after dowildbattle (which already stops the script until the battle returns) never resumed: the player froze after the battle and the quest could not complete",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 15,
+    "y": 21,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_QUEST_ELDER_STARTED",
+      "FLAG_QUEST_ELDER_INVESTIGATED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_ELDER_COMPLETE",
+      "FLAG_SKY_GUARDIAN_QUEST_ACTIVE"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 300
+      }
+    },
+    {
+      "expectText": "You found it, then."
+    },
+    {
+      "expectText": "Something stirs within!"
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_CORSOLA_HOENN",
+        "level": 45
+      }
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "comment": "RUN: a Lv70 SHARPEDO outspeeds a Lv45 CORSOLA, so it always works"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 300
+      }
+    },
+    {
+      "expectText": "... Incredible."
+    },
+    {
+      "expectText": "MYSTIC WATER"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_ELDER_COMPLETE": true
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

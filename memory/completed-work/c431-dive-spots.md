@@ -1,0 +1,32 @@
+# C431: Dive-spot scene rows closed (R7 deadline) + dowildbattle soft lock
+
+Hard deadline from C429 (6 deferrals). Both rows in `scripts/data/scene_releases.json` now point at playtests; 0 pending rows remain. No coord trigger moved, nothing retired.
+
+## Engine facts used
+- `overworld.c` GetAdjustedInitialTransitionFlags (~line 918): a warp onto `MetatileBehavior_IsSurfableWaterOrUnderwater` lands the player with PLAYER_AVATAR_FLAG_SURFING; onto an underwater map, UNDERWATER. The harness `warp` step therefore starts a surf scene in the water with no extra step. **No startSurfing step was added.**
+- `field_control_avatar.c` FieldGetPlayerInput: tookStep is only set off forced-movement tiles; `field_player_avatar.c` DoForcedMovement sets runningState = MOVING, so a current that ends on a calm tile counts as a step there and runs that tile's coord event.
+- Emerge (underwater → surface) needs FLAG_BADGE07_GET and a tile that is not MB_NO_SURFACING / MB_SEAWEED_NO_SURFACING; B underwater, then YES.
+
+## Harness (src/emulator/)
+- `expectSurfing: boolean` step, pure `checkSurfing(flags, want)` (PLAYER_AVATAR_FLAG_SURFING = 1 << 3, checked against include/global.fieldmap.h in the unit test). Failure message "surfing is no (gPlayerAvatar.flags 0x21), expected yes". README row added.
+
+## Route 132 17,5 (The Elder's Current)
+- Row 5 x=18..43 is MB_WESTWARD_CURRENT and stops on calm 17,5 (16,5 also calm). The run does not cross into ROUTE133 (ROUTE133 is west, downstream).
+- Carry from 40,9: 40,9 → 37,9 → 36,8 → 35,7 → 33,6 → 31,5 → west along row 5 → 17,5. Player route (carry-aware BFS over Route132): Pacifidlog → Route132 79,15 → currents → calm pool 37-50 × 10-18 → 40,10.
+- playtests/route132-elder-current-set-down.json: warp 40,10 (surfing), walk up once, wait; 3 boxes, FLAG_QUEST_ELDER_INVESTIGATED, on 17,5 still surfing, control; off to 16,5 and back: quiet.
+
+## Route 126 10,38 (The Fog Beneath)
+- The water body around 10,38 (407 tiles, includes the warm swimmer at 8,30) touches no map edge and no other surface water. It is reached by DIVE: Route126 20,25 (open sea, deep water) → Underwater_Route126 up column 20 → 20,19 (MB_NORMAL) → emerge onto Route126 20,19 inside the fog body → 15,19 → 14,20 → 12,22 → column 12 down → 10,38. The swimmer's "The opening is just south. Under the fog." stays true.
+- playtests/route126-fog-beneath-dive-spot.json walks that whole chain; the scene plays Beat1, Beat2, LAPRAS cry, Beat3, then a Lv50 LAPRAS (run), FLAG_QUEST_FOG_INVESTIGATED, control, quiet re-entry.
+- playtests/route126-fog-beneath-after-sky.json: FLAG_CAUGHT_RAYQUAZA_GUARDIAN set (thin fog, WEATHER_FOG_DIAGONAL); warp 13,38 in the fog body; the scene still plays. Intent: a quest started before the sky still ends.
+
+## Unplanned: soft lock after two wild battles
+- `dowildbattle` + `waitstate` in Route126_EventScript_DiveSequence (C200) and PacifidlogTown_EventScript_ElderQuestReturn (C192) froze the player forever after the battle (the Elder's Current could never complete: no MYSTIC WATER, no FLAG_QUEST_ELDER_COMPLETE). Both `waitstate` lines removed.
+- playtests/pacifidlog-elder-corsola-turn-in.json: elder return → Lv45 Hoenn CORSOLA (run) → reaction, MYSTIC WATER, FLAG_QUEST_ELDER_COMPLETE, control.
+- `scripts/check_scene_trainers.cjs` rule (10): waitstate as the next command after dowildbattle fails; selftest 18 planted cases (one fail plant, one clean). Verified the rule fails on the pre-fix Route126 script.
+
+## v3.20 miss signal
+Written into strategy-notes.md under the "Home never mentions the saga" invariant (human-only).
+
+## Index row
+C431 | src/emulator/playtest.ts + playtest.test.ts (expectSurfing), pokeemerald/playtests/README.md, data/maps/Route126/scripts.inc + data/maps/PacifidlogTown/scripts.inc (waitstate removed), scripts/check_scene_trainers.cjs (rule 10), scripts/data/scene_releases.json (2 rows covered), playtests route132-elder-current-set-down / route126-fog-beneath-dive-spot / route126-fog-beneath-after-sky / pacifidlog-elder-corsola-turn-in (new), memory strategy-notes (row 431-433, v3.20 miss signal), failure-patterns

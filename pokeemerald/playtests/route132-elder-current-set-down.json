@@ -1,0 +1,134 @@
+{
+  "name": "route132-elder-current-set-down",
+  "checks": "C431 (scene release, R7): the Route 132 Elder's Current dive spot (17,5) fires on a surfer the westward current sets down. A warp onto surfable water spawns the player surfing (overworld.c GetAdjustedInitialTransitionFlags); from the calm pool tile 40,10 one step north onto 40,9 (MB_WESTWARD_CURRENT) and no more input: the current carries 40,9 → 37,9 → 36,8 → 35,7 → 33,6 → 31,5 and west along row 5 onto the calm tile 17,5. Arrival by the westward current from 40,9; the land-to-water leg is the vanilla Pacifidlog crossing (world_graph edge MAP_PACIFIDLOG_TOWN -> MAP_ROUTE132 connection left, data/maps/PacifidlogTown/map.json), surfing in at 79,15 and riding the row-15/row-12 currents into the 37-50 pool (map_reach carry BFS, C431). Three boxes, FLAG_QUEST_ELDER_INVESTIGATED, the player still surfing on 17,5 with control. Stepping off west to 16,5 and back onto 17,5 is quiet: no box, control",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER",
+      "FLAG_QUEST_ELDER_STARTED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_ELDER_INVESTIGATED"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_GILBERT",
+      "TRAINER_DANA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "the calm pool a surfer reaches from Pacifidlog on the row-12 current; a warp onto water lands surfing"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE132",
+        "x": 40,
+        "y": 10
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "comment": "one step north onto the westward current, then hands off: the current steers"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The water here feels strange..."
+    },
+    {
+      "expectText": "The coral below has gone pale."
+    },
+    {
+      "expectText": "it's circling something that's still alive."
+    },
+    {
+      "expectBoxCount": 3
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_ELDER_INVESTIGATED": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE132",
+        "x": 17,
+        "y": 5
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE132",
+        "x": 16,
+        "y": 5
+      }
+    },
+    {
+      "comment": "back east onto 17,5 (a calm-to-calm step, not against a current): done, so the trigger only arms VAR_TEMP_1"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE132",
+        "x": 17,
+        "y": 5
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

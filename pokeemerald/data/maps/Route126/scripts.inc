@@ -277,7 +277,6 @@ Route126_EventScript_DiveSequence::
 	setflag FLAG_QUEST_FOG_INVESTIGATED
 	setwildbattle SPECIES_LAPRAS, 50, ITEM_SHELL_BELL
 	dowildbattle
-	waitstate
 	setvar VAR_TEMP_1, 1
 	release
 	end

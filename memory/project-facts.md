@@ -57,3 +57,4 @@ Available via MCP server (Pokédex tools). All default to Gen 3.
 - Playtest ROMs are not runner-built: the runner's "Build: SUCCESS" covers only retail `make` (detail: codebase-facts/harness.md).
 - `npm test` flake (C404): src/repo/game-tree.test.ts failed once in a full run, passed alone and on a full rerun (543/543); rerun before investigating, not a ROM signal.
 - **CI checkout is shallow (C410)**: `git log` reaches only recent cycles. To date a stamp ("churn since C3xx") run `timeout 120 git fetch --deepen=1500 origin main` first; then `git log --oneline | grep "cycle 0357"` finds the commit.
+- **Flaky runner test (C431)**: `src/repo/game-tree.test.ts` failed once inside `make gate` and passed alone and on re-run (with and without harness changes). Not ours to edit; re-run gate once before blaming the harness.

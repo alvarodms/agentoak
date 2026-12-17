@@ -31,6 +31,10 @@
 //      Class reads (.trainerClass) are out of scope: no row overrides the class. Only direct
 //      gTrainers[...] reads are matched; the two pointer reads (pokenav_match_call_list.c,
 //      pokenav_match_call_data.c) are Match Call paths never handed TRAINER_SCENE.
+//  10. (C431) a waitstate is the next command after dowildbattle. ScrCmd_dowildbattle (src/scrcmd.c)
+//      already calls ScriptContext_Stop and the return to the field re-enables the script once;
+//      a waitstate after it stops the script again with nothing to wake it, so the player
+//      freezes after the battle (Route126 Fog Beneath LAPRAS, Pacifidlog elder CORSOLA, C431).
 //
 // Usage: node scripts/check_scene_trainers.cjs [--selftest]
 //        (run by `make check_scene_trainers`, part of `make check_all`)
@@ -178,6 +182,9 @@ function check(inputs) {
         }
         if (DEFEAT_CHECKS.has(c.cmd) && c.args.includes(SCENE_ID)) {
           errors.push(`(4) ${c.cmd} ${SCENE_ID}: the shared flag never means beaten; use the scene's own event flag: ${where(c)}`);
+        }
+        if (c.cmd === 'dowildbattle' && cmds[i + 1] && cmds[i + 1].cmd === 'waitstate') {
+          errors.push(`(10) waitstate right after dowildbattle: dowildbattle already stops the script until the battle returns, and the waitstate then waits forever (frozen player): ${label} (${file}:${cmds[i + 1].line})`);
         }
         if (!battlesScene(c)) continue;
         sceneLabels.add(label);
@@ -333,7 +340,9 @@ function selftest() {
   const idAllowed = base();
   idAllowed.sources.push({ file: 'src/battle_main.c', text: 'static u8 CreateNPCTrainerParty(struct Pokemon *party, u16 trainerNum, bool8 firstTrainer)\n{\n    nameHash += gTrainers[trainerNum].trainerName[j];\n}\n' });
   if (check(idAllowed).length) fail('IDENTITY_ALLOWLIST entry still fails');
-  console.log('check_scene_trainers: selftest ok (16 planted cases)');
+  expectFail('waitstate after dowildbattle', setScripts(goodScripts + 'Map_EventScript_Wild::\n\tsetwildbattle SPECIES_LAPRAS, 50\n\tdowildbattle\n\twaitstate\n\trelease\n\tend\n'), 10);
+  if (check({ ...base(), scripts: [{ file: 'data/maps/Map/scripts.inc', text: goodScripts + 'Map_EventScript_Wild::\n\tsetwildbattle SPECIES_LAPRAS, 50\n\tdowildbattle\n\trelease\n\tend\n' }] }).length) fail('dowildbattle without waitstate still fails');
+  console.log('check_scene_trainers: selftest ok (18 planted cases)');
 }
 
 function main() {

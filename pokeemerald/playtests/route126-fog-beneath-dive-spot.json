@@ -1,0 +1,271 @@
+{
+  "name": "route126-fog-beneath-dive-spot",
+  "checks": "C431 (scene release, R7): the Route 126 Fog Beneath dive spot (10,38) fires on a surfer who came the way a player can. Reachability (map_reach water BFS, C431): the 407-tile water body around 10,38 (and the warm swimmer at 8,30) touches no map edge and no other surface water, so it is not reached by surfing; it is reached by DIVE. Path: the open sea (the body that touches the ROUTE127 connection at x=79, world_graph MAP_ROUTE127 -> MAP_ROUTE126 connection left) → DIVE on the deep-water tile 20,25 (Route126 dive connection) → Underwater Route 126 north up column 20 to 20,19 (MB_NORMAL, surfacing allowed) → emerge (Underwater_Route126 emerge connection) onto 20,19, inside the fog body → surf 15,19 → 14,20 → 12,22 → down column 12 → 10,38. The scene: Beat1, Beat2, a LAPRAS cry, Beat3, then a Lv50 wild LAPRAS (run from it), FLAG_QUEST_FOG_INVESTIGATED, control. Back onto 10,38 afterwards: no box, control. C431 found the scene soft-locked here: dowildbattle already stops the script until the battle returns, and the extra waitstate after it never resumed, so the player stayed frozen after the LAPRAS battle (removed)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET",
+      "FLAG_QUEST_FOG_STARTED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_FOG_INVESTIGATED",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_BRENDA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "the open sea's deep-water patch at 20,25 (outside the fog body); a warp onto water lands surfing"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 20,
+        "y": 25
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ],
+        "maxPresses": 300
+      }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_UNDERWATER_ROUTE126",
+        "x": 20,
+        "y": 25
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 6
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_UNDERWATER_ROUTE126",
+        "x": 20,
+        "y": 19
+      }
+    },
+    {
+      "comment": "B underwater: 'Light is filtering down from above', YES surfaces inside the fog body"
+    },
+    {
+      "wait": 30
+    },
+    {
+      "press": "B"
+    },
+    {
+      "talk": {
+        "start": false,
+        "answers": [
+          "yes"
+        ],
+        "maxPresses": 300
+      }
+    },
+    {
+      "wait": 60
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 20,
+        "y": 19
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "down",
+      "tiles": 16
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 12,
+        "y": 38
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The fog closes in. The water"
+    },
+    {
+      "expectText": "Through the mist, a shadow"
+    },
+    {
+      "expectText": "This one chose to stay."
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_LAPRAS"
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_LAPRAS",
+        "level": 50
+      }
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "comment": "RUN: a Lv70 SHARPEDO outspeeds a Lv50 LAPRAS, so it always works"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 200
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_INVESTIGATED": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 11,
+        "y": 38
+      }
+    },
+    {
+      "comment": "back onto 10,38: investigated, so the trigger only arms VAR_TEMP_1 (no box, control)"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

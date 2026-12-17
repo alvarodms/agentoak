@@ -351,6 +351,8 @@ const StepSchema = z.union([
   z.strictObject({ expectPartyHp: z.strictObject({ slot: z.number().int().min(1).max(6).optional(), full: z.boolean() }) }),
   /** Which bike the player is riding (gPlayerAvatar.flags): "mach", "acro" or "none" (on foot, surfing). C428 */
   z.strictObject({ expectBike: z.enum(["mach", "acro", "none"]) }),
+  /** Whether the player is surfing (gPlayerAvatar.flags). A warp onto surfable water spawns them surfing (overworld.c). C431 */
+  z.strictObject({ expectSurfing: z.boolean() }),
   z.strictObject({
     /**
      * Checks a battle's summary (battleSummaries in report.json): `battle` is its 0-based index (default: the last
@@ -716,6 +718,11 @@ async function runStep(
 
   if ("expectBike" in step) {
     checkBike(await s.readU8(s.symbols.address("gPlayerAvatar") + PLAYER_AVATAR_FLAGS), step.expectBike);
+    return;
+  }
+
+  if ("expectSurfing" in step) {
+    checkSurfing(await s.readU8(s.symbols.address("gPlayerAvatar") + PLAYER_AVATAR_FLAGS), step.expectSurfing);
     return;
   }
 
@@ -2094,6 +2101,14 @@ export function checkPartyHp(party: readonly { speciesName?: string; hp: number;
 export const PLAYER_AVATAR_FLAGS = 0x00;
 const PLAYER_AVATAR_FLAG_MACH_BIKE = 1 << 1;
 const PLAYER_AVATAR_FLAG_ACRO_BIKE = 1 << 2;
+const PLAYER_AVATAR_FLAG_SURFING = 1 << 3;
+
+/** expectSurfing: fails unless gPlayerAvatar.flags `flags` has the surfing bit as `want`. */
+export function checkSurfing(flags: number, want: boolean): void {
+  const got = (flags & PLAYER_AVATAR_FLAG_SURFING) !== 0;
+  const yn = (b: boolean) => (b ? "yes" : "no");
+  if (got !== want) fail(`surfing is ${yn(got)} (gPlayerAvatar.flags 0x${flags.toString(16)}), expected ${yn(want)}`);
+}
 
 /** expectBike: fails unless gPlayerAvatar.flags `flags` shows the bike `want` ("none": neither bike). */
 export function checkBike(flags: number, want: "mach" | "acro" | "none"): void {

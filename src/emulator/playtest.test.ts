@@ -36,6 +36,7 @@ import {
   checkFlashLevel,
   checkPartyHp,
   checkBike,
+  checkSurfing,
   ridePath,
   PLAYER_AVATAR_FLAGS,
   encodeWarpData,
@@ -428,6 +429,16 @@ describe("expectBike step and useKeyItem script: false (C428)", () => {
     expect(() => checkBike(0x22, "none")).toThrow(/bike is mach/);
   });
 
+  it("reads surfing from gPlayerAvatar.flags (planted: on foot, surfing expected)", () => {
+    expect(() => checkSurfing(0x08, true)).not.toThrow(); // SURFING
+    expect(() => checkSurfing(0x21, false)).not.toThrow(); // ON_FOOT | CONTROLLABLE
+    expect(() => checkSurfing(0x21, true)).toThrow(/surfing is no \(gPlayerAvatar.flags 0x21\), expected yes/);
+    expect(() => checkSurfing(0x08, false)).toThrow(/surfing is yes/);
+    const step = { expectSurfing: true };
+    expect(parsePlaytest({ ...MINIMAL, steps: [step] }).steps).toEqual([step]);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ expectSurfing: "yes" }] })).toThrow();
+  });
+
   const FIELDMAP_H = path.join(path.dirname(GLOBAL_H), "global.fieldmap.h");
   it.skipIf(!fs.existsSync(FIELDMAP_H))("matches u8 flags' offset in struct PlayerAvatar and the bike bits", () => {
     const h = fs.readFileSync(FIELDMAP_H, "utf8");
@@ -436,6 +447,7 @@ describe("expectBike step and useKeyItem script: false (C428)", () => {
     expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(PLAYER_AVATAR_FLAGS);
     expect(h).toMatch(/#define PLAYER_AVATAR_FLAG_MACH_BIKE\s+\(1 << 1\)/);
     expect(h).toMatch(/#define PLAYER_AVATAR_FLAG_ACRO_BIKE\s+\(1 << 2\)/);
+    expect(h).toMatch(/#define PLAYER_AVATAR_FLAG_SURFING\s+\(1 << 3\)/);
   });
 });
 

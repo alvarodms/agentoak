@@ -1,0 +1,177 @@
+{
+  "name": "route126-fog-beneath-after-sky",
+  "checks": "Intent: a quest started before the sky still ends; Lapras chose to stay (C431). Same fog dive spot (10,38) with the saga done (FLAG_CAUGHT_RAYQUAZA_GUARDIAN: the warm swimmer says \"I think it's over\" and the fog thins to WEATHER_FOG_DIAGONAL): the trigger has no Rayquaza gate, so a fog quest started before the sky still plays Beat1, Beat2, the LAPRAS cry, Beat3 and the Lv50 LAPRAS, then the player keeps control. Starts in the fog body at 13,38 (reached by DIVE at 20,25 and emerging at 20,19, see route126-fog-beneath-dive-spot)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET",
+      "FLAG_QUEST_FOG_STARTED",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_FOG_INVESTIGATED",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_BRENDA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "inside the fog body, 3 tiles east of the trigger; a warp onto water lands surfing"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 13,
+        "y": 38
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_DIAGONAL"
+    },
+    {
+      "walk": "left",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The fog closes in. The water"
+    },
+    {
+      "expectText": "Through the mist, a shadow"
+    },
+    {
+      "expectText": "This one chose to stay."
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_LAPRAS"
+      }
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1800
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_LAPRAS",
+        "level": 50
+      }
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "comment": "RUN: a Lv70 SHARPEDO outspeeds a Lv50 LAPRAS, so it always works"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 200
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_INVESTIGATED": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 11,
+        "y": 38
+      }
+    },
+    {
+      "comment": "back onto 10,38: investigated, so the trigger only arms VAR_TEMP_1 (no box, control)"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 10,
+        "y": 38
+      }
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

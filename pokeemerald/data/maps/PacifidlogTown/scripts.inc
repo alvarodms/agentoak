@@ -336,7 +336,6 @@ PacifidlogTown_EventScript_ElderQuestReturn::
 	msgbox PacifidlogTown_Text_CoralStirs, MSGBOX_DEFAULT
 	setwildbattle SPECIES_CORSOLA_HOENN, 45
 	dowildbattle
-	waitstate
 	msgbox PacifidlogTown_Text_ElderCorsolaReaction, MSGBOX_DEFAULT
 	giveitem ITEM_MYSTIC_WATER
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
