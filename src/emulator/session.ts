@@ -113,6 +113,9 @@ export interface MapObject {
   y: number;
   facing: Facing;
   visible: boolean;
+  /** The tile it is stepping off (ObjectEvent.previousCoords, right after currentCoords): it still blocks mid-step. */
+  prevX?: number;
+  prevY?: number;
 }
 
 export interface GameState {
@@ -434,6 +437,8 @@ export class EmulatorSession {
         y: obj.readInt16LE(layout.objectEventCoords + 2) - MAP_OFFSET,
         facing: facingName(obj[OBJECT_EVENT_FACING_OFFSET] & 0xf),
         visible: !(obj[OBJECT_EVENT_INVISIBLE.byte] & OBJECT_EVENT_INVISIBLE.mask),
+        prevX: obj.readInt16LE(layout.objectEventCoords + 4) - MAP_OFFSET,
+        prevY: obj.readInt16LE(layout.objectEventCoords + 6) - MAP_OFFSET,
       });
     }
     return out;

@@ -56,10 +56,15 @@ import {
   talkStopsAt,
   walkToDirections,
   summarizeArrival,
+  blockingObject,
+  battleMessageButton,
+  WALK_WAIT_FRAMES,
+  WALK_WAIT_STEP,
   type ArrivalRecord,
   type PlaytestResult,
 } from "./playtest.js";
 import { PLAYTESTS_DIR, formatReport, preflight } from "./run-playtests.js";
+import type { MapObject } from "./session.js";
 
 describe("preflight", () => {
   it("says how to fix a missing ROM and a missing emulator", () => {
@@ -1186,6 +1191,8 @@ describe("arrive step (C433)", () => {
       silentHeal: false,
       framesToControl: 30,
       battle: false,
+      firstBoxFrame: null,
+      soundsBeforeFirstBox: [],
     });
   });
 
@@ -1206,6 +1213,8 @@ describe("arrive step (C433)", () => {
     expect(got.lastSoundBeforeControl).toBe("CRY SPECIES_AZUMARILL");
     expect(got.sounds).toEqual(["SE_PIN", "CRY SPECIES_AZUMARILL", "SE_DOOR"]);
     expect(got.silentHeal).toBe(false);
+    expect(got.firstBoxFrame).toBe(40);
+    expect(got.soundsBeforeFirstBox).toEqual(["SE_PIN"]);
   });
 
   it("flags a heal with no box as silent, and a heal with boxes as announced", () => {
@@ -1228,5 +1237,37 @@ describe("arrive step (C433)", () => {
     expect(got.battle).toBe(true);
     expect(got.framesToControl).toBeNull();
     expect(got.lastSoundBeforeControl).toBe("MUS_ENCOUNTER_FEMALE");
+  });
+});
+
+describe("blockingObject (C434, #228)", () => {
+  const npc = (localId: number, x: number, y: number, visible = true, prev?: [number, number]): MapObject => ({
+    localId, graphicsId: 1, x, y, facing: "down", visible, ...(prev ? { prevX: prev[0], prevY: prev[1] } : {}),
+  });
+
+  it("returns the visible object on the tile", () => {
+    expect(blockingObject([npc(2, 30, 12), npc(3, 32, 12)], 32, 12)?.localId).toBe(3);
+  });
+
+  it("returns null for an invisible object and for an object on an adjacent tile", () => {
+    expect(blockingObject([npc(3, 32, 12, false)], 32, 12)).toBeNull();
+    expect(blockingObject([npc(3, 33, 12), npc(4, 32, 11)], 32, 12)).toBeNull();
+  });
+
+  it("counts the tile a wanderer is stepping off", () => {
+    expect(blockingObject([npc(3, 33, 12, true, [32, 12])], 32, 12)?.localId).toBe(3);
+  });
+
+  it("keeps the 300-frame wait in 30-frame retries", () => {
+    expect(WALK_WAIT_FRAMES).toBe(300);
+    expect(WALK_WAIT_FRAMES % WALK_WAIT_STEP).toBe(0);
+  });
+});
+
+describe("battleMessageButton (C434)", () => {
+  it("answers YES to 'Stop learning' and B to everything else", () => {
+    expect(battleMessageButton("Stop learning CRUNCH?")).toBe("A");
+    expect(battleMessageButton("Delete a move to make room for\nCRUNCH?")).toBe("B");
+    expect(battleMessageButton("Foe MUK used ICE PUNCH!")).toBe("B");
   });
 });

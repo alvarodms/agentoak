@@ -22,7 +22,7 @@ import { z } from "zod";
 import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
 import { ARTIFACTS_DIR } from "../utils/paths.js";
-import { BUTTONS, EmulatorSession, segmentFiles, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
+import { BUTTONS, EmulatorSession, segmentFiles, type Button, type MapObject, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
 import {
   SE_PLAYERS,
   cryToneAddresses,
@@ -516,6 +516,8 @@ export interface PlaytestResult {
   battleSummaries?: BattleSummary[];
   /** One record per `arrive` step, in order (summarizeArrival). */
   arrivals?: ArrivalSummary[];
+  /** Times a walk step waited for a live NPC on its next tile (walkOneTile, C434); absent before the first walk. */
+  walkWaits?: number;
   /** Values a step observed and logged (e.g. expectBattle's foe personality + nature), in order. */
   notes?: string[];
   screenshots: string[];
@@ -656,7 +658,7 @@ async function runStep(
 
   if ("walk" in step) {
     for (let i = 0; i < (step.tiles ?? 1); i++) {
-      await walkOneTile(s, step.walk, `walk ${step.walk}`, `tile ${i + 1} of ${step.tiles ?? 1}`);
+      result.walkWaits = (result.walkWaits ?? 0) + (await walkOneTile(s, step.walk, `walk ${step.walk}`, `tile ${i + 1} of ${step.tiles ?? 1}`));
     }
     return;
   }
@@ -668,7 +670,7 @@ async function runStep(
     const from = await s.readState();
     const dirs = walkToDirections(from.x, from.y, x, y, yFirst ?? false);
     for (const [i, dir] of dirs.entries()) {
-      await walkOneTile(s, dir, `walkTo ${x},${y}`, `step ${i + 1} of ${dirs.length}, going ${dir}`);
+      result.walkWaits = (result.walkWaits ?? 0) + (await walkOneTile(s, dir, `walkTo ${x},${y}`, `step ${i + 1} of ${dirs.length}, going ${dir}`));
     }
     return;
   }
@@ -703,6 +705,7 @@ async function runStep(
   if ("arrive" in step) {
     const { label, maxFrames = 1800 } = step.arrive;
     const summary = summarizeArrival(await arrive(s, label, maxFrames));
+    summary.walkWaits = (result.walkWaits ?? 0) - (result.arrivals ?? []).reduce((n, a) => n + (a.walkWaits ?? 0), 0);
     (result.arrivals ??= []).push(summary);
     result.transcripts.push([`[arrive: ${label}]`, ...summary.boxTexts]);
     if (summary.framesToControl === null && !summary.battle) {
@@ -1495,11 +1498,20 @@ async function battleTurns(
       }
       if (idle >= 3600) fail(`${label}: turn ${turn} showed no new message for 3600 frames; seen ${JSON.stringify(seen.slice(-12))}`);
       if (f >= TURN_FRAME_CAP) fail(`${label}: turn ${turn} still running after ${TURN_FRAME_CAP} frames; seen ${JSON.stringify(seen.slice(-12))}`);
-      await s.press("B", { hold: 2, release: 28 });
+      await s.press(battleMessageButton(text), { hold: 2, release: 28 });
     }
     await s.run(30); // let the action menu take input
   }
   fail(`${label}: after ${maxTurns} turn(s) still missing ${JSON.stringify(missing())}; last messages ${JSON.stringify(seen.slice(-12))}`);
+}
+
+/**
+ * The button battleTurns taps through a battle message: B, except YES (A) on "Stop learning X?" after a
+ * level-up move offer. B there means NO, which goes back to "Delete a move…?", whose B loops to "Stop
+ * learning?" again for ever (C434: rc-t-3's SALAMENCE reached a CRUNCH level). Pure.
+ */
+export function battleMessageButton(text: string): Button {
+  return /Stop learning/.test(flatten(text)) ? "A" : "B";
 }
 
 /**
@@ -1703,9 +1715,17 @@ async function leaveBattle(s: EmulatorSession, what: string, seen: string[] = []
   return seen;
 }
 
-/** Walks one tile; fails with `label: blocked at x,y (detail)` if the player didn't move. */
-async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, label: string, detail: string): Promise<void> {
-  const before = await s.readState();
+/** The visible object on x,y (the tile a step is going to; also the tile it is stepping off), or null. Pure (C434). */
+export function blockingObject(objects: readonly MapObject[], x: number, y: number): MapObject | null {
+  return objects.find((o) => o.visible && ((o.x === x && o.y === y) || (o.prevX === x && o.prevY === y))) ?? null;
+}
+
+/** Frames walkOneTile waits for a live object to clear the next tile, and the frames between retries (C434, #228). */
+export const WALK_WAIT_FRAMES = 300;
+export const WALK_WAIT_STEP = 30;
+
+/** Presses toward dir for up to 40 frames; true when the player left the tile. */
+async function tryStep(s: EmulatorSession, dir: z.infer<typeof Direction>, before: { map: string; x: number; y: number }): Promise<boolean> {
   const [dx, dy] = DELTA[dir];
   await s.hold(DIR_BUTTON[dir]);
   let moved = false;
@@ -1718,7 +1738,29 @@ async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, l
   }
   await s.hold([]);
   await s.run(8);
-  if (!moved) fail(`${label}: blocked at ${before.x},${before.y} (${detail})`);
+  return moved;
+}
+
+/**
+ * Walks one tile; returns how many times it waited for an NPC. A terrain block fails at once with
+ * `label: blocked at x,y (detail)`; a live object on the next tile (a wanderer) is waited out, WALK_WAIT_STEP
+ * frames at a time with no button held, and fails only after WALK_WAIT_FRAMES.
+ */
+async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, label: string, detail: string): Promise<number> {
+  const before = await s.readState();
+  const [dx, dy] = DELTA[dir];
+  const [tx, ty] = [before.x + dx, before.y + dy];
+  let waits = 0;
+  for (let waited = 0; ; waited += WALK_WAIT_STEP) {
+    if (await tryStep(s, dir, before)) return waits;
+    const blocker = blockingObject(await s.objects(), tx, ty);
+    if (!blocker) fail(`${label}: blocked at ${before.x},${before.y} (${detail})`);
+    if (waited >= WALK_WAIT_FRAMES) {
+      fail(`${label}: blocked at ${before.x},${before.y} by object localId ${blocker.localId} at ${tx},${ty} for ${WALK_WAIT_FRAMES} frames (${detail})`);
+    }
+    await s.run(WALK_WAIT_STEP);
+    waits++;
+  }
 }
 
 /** A ride's waypoints: the tile each leg ends on, starting from x,y, with the leg's direction. */
@@ -1937,11 +1979,18 @@ export interface ArrivalSummary {
   silentHeal: boolean;
   framesToControl: number | null;
   battle: boolean;
+  /** Frame (from the step's start) of the first box, or null: > 0 means something played before any text (C434). */
+  firstBoxFrame: number | null;
+  /** Sound starts before the first box (all of them when no box came), in order. */
+  soundsBeforeFirstBox: string[];
+  /** Walk waits for an NPC since the previous `arrive` (set by the step, not summarizeArrival). */
+  walkWaits?: number;
 }
 
 /** The report row of one `arrive` step. Pure. */
 export function summarizeArrival(record: ArrivalRecord): ArrivalSummary {
   const boxTexts = record.events.flatMap((e) => (e.kind === "box" ? [e.text] : []));
+  const firstBox = record.events.find((e) => e.kind === "box");
   const sounds = record.events.filter((e) => e.kind === "sound");
   const beforeControl = record.controlFrame === null ? sounds : sounds.filter((e) => e.frame <= record.controlFrame!);
   const healed = record.hpAfter.some((hp, i) => i < record.hpBefore.length && hp > record.hpBefore[i]);
@@ -1961,6 +2010,8 @@ export function summarizeArrival(record: ArrivalRecord): ArrivalSummary {
     silentHeal: healed && boxTexts.length === 0,
     framesToControl: record.controlFrame,
     battle: record.battle,
+    firstBoxFrame: firstBox ? firstBox.frame : null,
+    soundsBeforeFirstBox: sounds.filter((e) => !firstBox || e.frame < firstBox.frame).map((e) => (e as { name: string }).name),
   };
 }
 
