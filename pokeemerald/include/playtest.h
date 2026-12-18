@@ -95,6 +95,8 @@ enum PlaytestLayoutField
     PLAYTEST_LAYOUT_OBJECT_EVENT_MAP_GROUP,
     PLAYTEST_LAYOUT_OBJECT_EVENT_GRAPHICS_ID,
     PLAYTEST_LAYOUT_OBJECT_EVENTS_COUNT,
+    // C432: appended; read only when the table is long enough (no version bump: older readers ignore it)
+    PLAYTEST_LAYOUT_SAVEBLOCK2_ENCRYPTION_KEY,
     PLAYTEST_LAYOUT_COUNT,
 };
 

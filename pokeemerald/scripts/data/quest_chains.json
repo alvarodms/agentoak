@@ -76,6 +76,7 @@
  },
  {
   "step": "dewford-tides",
+  "after": "birch-primal-stirring",
   "gate": "FLAG_TIDES_INVESTIGATED",
   "entry": "DewfordTown DewfordTown_EventScript_TideWatcher",
   "state": {
@@ -90,6 +91,10 @@
  },
  {
   "step": "birch-all-signs",
+  "after": [
+   "lavaridge-tremors",
+   "dewford-tides"
+  ],
   "gate": "FLAG_ALL_SIGNS_REPORTED",
   "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
   "state": {
@@ -124,8 +129,18 @@
     ]
    },
    {
+    "note": "hof-respawn",
     "unset": [
      "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH"
+    ]
+   },
+   {
+    "note": "hof-respawn, then caught",
+    "set": [
+     "FLAG_CAUGHT_HO_OH"
+    ],
+    "unset": [
      "FLAG_DEFEATED_HO_OH"
     ]
    }
@@ -157,6 +172,7 @@
  },
  {
   "step": "terra-cave-arms-primal-groudon",
+  "after": "birch-all-signs",
   "gate": {
    "var": "VAR_TEMP_1",
    "value": 2
@@ -193,6 +209,7 @@
  },
  {
   "step": "seafloor-arms-primal-kyogre",
+  "after": "birch-all-signs",
   "gate": {
    "var": "VAR_TEMP_1",
    "value": 0
@@ -229,6 +246,10 @@
  },
  {
   "step": "birch-primal-debrief",
+  "after": [
+   "terra-cave-primal-groudon",
+   "seafloor-primal-kyogre"
+  ],
   "gate": "FLAG_PRIMAL_CRISIS_RESOLVED",
   "entry": "LittlerootTown_ProfessorBirchsLab LittlerootTown_ProfessorBirchsLab_EventScript_Birch",
   "state": {
@@ -272,12 +293,25 @@
     ]
    },
    {
+    "note": "hof-respawn",
     "set": [
      "FLAG_CAUGHT_PRIMAL_GROUDON",
      "FLAG_DEFEATED_PRIMAL_KYOGRE"
     ],
     "unset": [
      "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH",
+     "FLAG_CAUGHT_PRIMAL_KYOGRE"
+    ]
+   },
+   {
+    "note": "hof-respawn, then caught",
+    "set": [
+     "FLAG_CAUGHT_HO_OH",
+     "FLAG_CAUGHT_PRIMAL_GROUDON",
+     "FLAG_DEFEATED_PRIMAL_KYOGRE"
+    ],
+    "unset": [
      "FLAG_DEFEATED_HO_OH",
      "FLAG_CAUGHT_PRIMAL_KYOGRE"
     ]
@@ -329,8 +363,18 @@
     ]
    },
    {
+    "note": "hof-respawn",
     "unset": [
      "FLAG_CAUGHT_HO_OH",
+     "FLAG_DEFEATED_HO_OH"
+    ]
+   },
+   {
+    "note": "hof-respawn, then caught",
+    "set": [
+     "FLAG_CAUGHT_HO_OH"
+    ],
+    "unset": [
      "FLAG_DEFEATED_HO_OH"
     ]
    }
@@ -374,7 +418,8 @@
    "vars": {
     "VAR_SKY_PILLAR_STATE": 3
    }
-  }
+  },
+  "opensEarly": "the post-story RAYQUAZA waits at the top whenever VAR_SKY_PILLAR_STATE >= 2, elder heard or not (vanilla); a player who settles it before the sky call hears Birch's \"…Even the sky, then.\" (C427 by design: SkyGuardianComplete is checked before the alert)"
  },
  {
   "step": "sky-pillar-rayquaza",

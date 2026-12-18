@@ -1,0 +1,64 @@
+{
+  "name": "segment-proof-2-carried",
+  "checks": "C432 carried-save proof, segment 2 of 2 (consumer): no scenario, the game resumes from segment-proof-1-route102-catch's saveSegment \"proof-route102\". The player is where segment 1 left them (ROUTE 102 25,8), the catch carried (party of 2), one MASTER BALL spent (4 of the scenario's 5), and real steps across the map connection reach OLDALE TOWN: a real map transition from carried state",
+  "fromSegment": "proof-route102",
+  "steps": [
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE102",
+        "x": 25,
+        "y": 8
+      }
+    },
+    {
+      "expectPartyCount": 2
+    },
+    {
+      "expectBallCount": {
+        "ball": "ITEM_MASTER_BALL",
+        "count": 4
+      }
+    },
+    {
+      "comment": "Route 102's east half joins the west only along rows 14-17, past CALVIN 33,14 and RICK 25,15 (both beaten in segment 1's scenario, so neither spots the player)"
+    },
+    {
+      "walkTo": {
+        "x": 25,
+        "y": 14,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 27,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 39,
+        "y": 10
+      }
+    },
+    {
+      "walkTo": {
+        "x": 49,
+        "y": 10
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_OLDALE_TOWN",
+        "x": 0,
+        "y": 10
+      }
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

@@ -21,12 +21,15 @@ import path from "node:path";
 import { z } from "zod";
 import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
-import { BUTTONS, EmulatorSession, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
+import { ARTIFACTS_DIR } from "../utils/paths.js";
+import { BUTTONS, EmulatorSession, segmentFiles, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
 import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, markStarts, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
 import { BATTLE_POKEMON_PERSONALITY_OFFSET, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
 
+/** A carried-save name: lowercase letters, digits and dashes. */
+const SegmentName = z.string().regex(/^[a-z0-9-]+$/, "segment names are lowercase letters, digits and dashes");
 const ButtonName = z.enum(Object.keys(BUTTONS) as [Button, ...Button[]]);
 const Direction = z.enum(["up", "down", "left", "right"]);
 const RideTiles = z.number().int().positive();
@@ -385,15 +388,32 @@ const StepSchema = z.union([
     }),
   }),
   z.strictObject({ screenshot: z.string().regex(/^[\w-]+$/) }),
+  /** How many Pokémon are in the party (gPlayerPartyCount). C432: proves a catch carried into the next segment. */
+  z.strictObject({ expectPartyCount: z.number().int().min(0).max(6) }),
+  /** How many of one ball the Poké Balls pocket holds (0 when absent). C432: one ball fewer after a catch. */
+  z.strictObject({ expectBallCount: z.strictObject({ ball: z.string().regex(/^ITEM_[A-Z0-9_]+$/), count: z.number().int().min(0) }) }),
+  /**
+   * Carried save (C432): write the game as it is now (ROM copy + savestate) under this name, for a later
+   * playtest's "fromSegment". Only on the free overworld, like warp.
+   */
+  z.strictObject({ saveSegment: SegmentName }),
 ]);
 
-export const PlaytestSchema = z.strictObject({
-  name: z.string().regex(/^[\w-]+$/),
-  /** What this test proves, with the cycle or checklist it comes from. */
-  checks: z.string(),
-  scenario: ScenarioSchema,
-  steps: z.array(StepSchema).min(1),
-});
+export const PlaytestSchema = z
+  .strictObject({
+    name: z.string().regex(/^[\w-]+$/),
+    /** What this test proves, with the cycle or checklist it comes from. */
+    checks: z.string(),
+    scenario: ScenarioSchema.optional(),
+    /** Start from the carried save another playtest wrote with saveSegment, instead of a scenario (C432). */
+    fromSegment: SegmentName.optional(),
+    steps: z.array(StepSchema).min(1),
+  })
+  .refine((t) => !(t.scenario && t.fromSegment), {
+    message: "scenario and fromSegment are mutually exclusive: a carried segment already has its world",
+    path: ["fromSegment"],
+  })
+  .refine((t) => t.scenario || t.fromSegment, { message: "a playtest needs a scenario or fromSegment", path: ["scenario"] });
 
 export type Playtest = z.infer<typeof PlaytestSchema>;
 export type Step = z.infer<typeof StepSchema>;
@@ -504,7 +524,15 @@ export const messageBoxes = (transcript: readonly string[]) =>
 export interface RunOptions extends StartOptions {
   /** Directory for this test's screenshots (created on demand). */
   outDir?: string;
+  /** Where carried saves live: saveSegment writes <segmentsDir>/<name>/, fromSegment reads it. */
+  segmentsDir?: string;
 }
+
+/** Default carried-save directory when runPlaytest is called outside a suite. */
+export const DEFAULT_SEGMENTS_DIR = path.join(ARTIFACTS_DIR, "playtests", "segments");
+
+/** A segment directory is complete when saveSegment wrote both files. */
+export const segmentSaved = (dir: string) => Object.values(segmentFiles(dir)).every((f) => fs.existsSync(f));
 
 /** Runs one playtest. Never throws for test failures; they come back in the result. */
 export async function runPlaytest(test: Playtest, build: RomBuild, opts: RunOptions = {}): Promise<PlaytestResult> {
@@ -530,9 +558,25 @@ export async function runPlaytest(test: Playtest, build: RomBuild, opts: RunOpti
   };
 
   try {
-    session = await EmulatorSession.bootScenario(test.scenario, build, opts);
+    const segmentsDir = opts.segmentsDir ?? DEFAULT_SEGMENTS_DIR;
+    if (test.fromSegment) {
+      const dir = path.join(segmentsDir, test.fromSegment);
+      if (!segmentSaved(dir)) fail(`segment "${test.fromSegment}" missing: no carried save in ${dir} (its producer playtest must run and pass first)`);
+      session = await EmulatorSession.fromSegment(dir, build, opts);
+    } else if (test.scenario) {
+      session = await EmulatorSession.bootScenario(test.scenario, build, opts);
+    } else fail("a playtest needs a scenario or fromSegment");
     for (step = 0; step < test.steps.length; step++) {
-      await runStep(session, test.steps[step], result, shot);
+      const st = test.steps[step];
+      if ("saveSegment" in st) {
+        try {
+          await session.saveSegment(path.join(segmentsDir, st.saveSegment));
+        } catch (err) {
+          fail((err as Error).message);
+        }
+        continue;
+      }
+      await runStep(session, st, result, shot);
     }
     result.passed = true;
   } catch (err) {
@@ -723,6 +767,23 @@ async function runStep(
 
   if ("expectSurfing" in step) {
     checkSurfing(await s.readU8(s.symbols.address("gPlayerAvatar") + PLAYER_AVATAR_FLAGS), step.expectSurfing);
+    return;
+  }
+
+  if ("expectPartyCount" in step) {
+    const party = (await s.readState()).party;
+    if (party.length !== step.expectPartyCount) {
+      fail(`party has ${party.length} (${party.map((m) => m.speciesName).join(", ")}), expected ${step.expectPartyCount}`);
+    }
+    return;
+  }
+
+  if ("expectBallCount" in step) {
+    const { ball, count } = step.expectBallCount;
+    const sb1 = await s.deref("gSaveBlock1Ptr");
+    const key = await s.encryptionKey();
+    const got = ballQuantity(await s.read(sb1 + SAVEBLOCK1_POKEBALLS, BAG_POKEBALLS_COUNT * 4), key, s.constant(ball));
+    if (got !== count) fail(`bag has ${got} ${ball}, expected ${count}`);
     return;
   }
 
@@ -925,6 +986,7 @@ async function runStep(
   }
 
   if ("screenshot" in step) return shot(step.screenshot);
+  if ("saveSegment" in step) fail("saveSegment runs in runPlaytest (it needs the suite's segments directory)");
 }
 
 const battleText = async (s: EmulatorSession) => flatten(await s.readText("gDisplayedStringBattle", 300));
@@ -2188,6 +2250,15 @@ export const SAVEBLOCK1_POKEBALLS = 0x650;
 const BAG_POKEBALLS_COUNT = 16;
 const BALLS_POCKET = 1;
 const B_OUTCOME_CAUGHT = 7;
+
+/** Total quantity of `itemId` in a bag pocket (ItemSlot {u16 id, u16 quantity ^ key}, item.c GetBagItemQuantity). */
+export function ballQuantity(pocket: Buffer, encryptionKey: number, itemId: number): number {
+  let total = 0;
+  for (let i = 0; i * 4 + 4 <= pocket.length; i++) {
+    if (pocket.readUInt16LE(i * 4) === itemId) total += (pocket.readUInt16LE(i * 4 + 2) ^ encryptionKey) & 0xffff;
+  }
+  return total;
+}
 
 /** Index of `itemId` in the Poké Balls pocket list (slots are ItemSlot {u16 id, u16 quantity}), or -1. */
 export function ballListIndex(pocket: Buffer, itemId: number): number {

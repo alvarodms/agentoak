@@ -1,0 +1,87 @@
+{
+  "name": "segment-proof-1-route102-catch",
+  "checks": "C432 carried-save proof, segment 1 of 2 (producer): the real Route 102 catch (route102-first-catch-ink's grass, 22,8-23,8), then out of the grass to 25,8 and saveSegment \"proof-route102\". segment-proof-2-carried resumes from this save. A repel (VAR_REPEL_STEP_COUNT, Lv50 lead) keeps the walk out of the grass battle-free; CALVIN and RICK are beaten so segment 2 can cross the south path; VAR_OLDALE_TOWN_STATE 1 (Pokédex in hand) clears the footprint man's Oldale block",
+  "scenario": {
+    "map": "MAP_ROUTE102",
+    "x": 22,
+    "y": 8,
+    "name": "SAGE",
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_CALVIN_1",
+      "TRAINER_RICK"
+    ],
+    "bag": {
+      "ITEM_MASTER_BALL": 5
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 50
+      }
+    ],
+    "caught": [],
+    "vars": {
+      "VAR_OLDALE_TOWN_STATE": 1
+    }
+  },
+  "steps": [
+    {
+      "comment": "22,8-23,8 is tall grass clear of trainer sightlines (Allen 19,4 looks down column 19)"
+    },
+    {
+      "findWildBattle": {
+        "directions": [
+          "right",
+          "left"
+        ],
+        "maxSteps": 600
+      }
+    },
+    {
+      "catchWild": {
+        "ball": "ITEM_MASTER_BALL"
+      }
+    },
+    {
+      "expectText": "Gotcha!"
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 600
+    },
+    {
+      "expectPartyCount": 2
+    },
+    {
+      "expectBallCount": {
+        "ball": "ITEM_MASTER_BALL",
+        "count": 4
+      }
+    },
+    {
+      "setVar": {
+        "VAR_REPEL_STEP_COUNT": 200
+      }
+    },
+    {
+      "walkTo": {
+        "x": 25,
+        "y": 8
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE102",
+        "x": 25,
+        "y": 8
+      }
+    },
+    {
+      "saveSegment": "proof-route102"
+    }
+  ]
+}

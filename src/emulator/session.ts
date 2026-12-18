@@ -17,6 +17,7 @@ import { MgbaDriver, driverBinary } from "./driver.js";
 import { LAYOUT_VERSION, SAVEBLOCK1_REGISTERED_ITEM, resolveScenario, writeScenarioRom, type Scenario } from "./scenario.js";
 import {
   LAYOUT_COUNT,
+  LAYOUT_EXTRA,
   MAP_OFFSET,
   OBJECT_EVENT_ACTIVE,
   OBJECT_EVENT_FACING_OFFSET,
@@ -139,6 +140,8 @@ export class EmulatorSession {
   seSamples: SePlayerSample[] | undefined;
   /** Cry players at the last expectCry (or when the field appeared at boot): sound.ts. */
   crySamples: CryPlayerSample[] | undefined;
+  /** The ROM file this session loaded (a scenario's patched copy): saveSegment copies it. */
+  private romFile = "";
 
   private constructor(
     private readonly driver: MgbaDriver,
@@ -160,7 +163,46 @@ export class EmulatorSession {
       await driver.close();
       throw err;
     }
-    return new EmulatorSession(driver, symbols, charmap, 0, path.dirname(build.charmap));
+    const session = new EmulatorSession(driver, symbols, charmap, 0, path.dirname(build.charmap));
+    session.romFile = build.rom;
+    return session;
+  }
+
+  /**
+   * Resumes a carried save written by saveSegment: the segment's ROM copy (a
+   * scenario patches data only, so the build's ELF/map symbols still apply)
+   * plus its savestate, then 2 frames so the driver is running again.
+   */
+  static async fromSegment(dir: string, build: RomBuild = defaultBuild(), opts: StartOptions = {}): Promise<EmulatorSession> {
+    const { rom, state } = segmentFiles(dir);
+    for (const file of [rom, state]) if (!fs.existsSync(file)) throw new Error(`segment file missing: ${file}`);
+    const session = await EmulatorSession.start({ ...build, rom }, opts);
+    try {
+      await session.loadState(state);
+      session.seSamples = await sampleSePlayers(session);
+      session.crySamples = await sampleCryPlayers(session);
+      await session.run(2);
+      return session;
+    } catch (err) {
+      await session.close();
+      throw err;
+    }
+  }
+
+  /**
+   * Writes a carried save to `dir`: a copy of the loaded ROM (savestates are
+   * tied to the exact ROM bytes) and a savestate. Only on the free overworld,
+   * the same condition a warp needs, so the next segment starts in control.
+   */
+  async saveSegment(dir: string): Promise<void> {
+    const { callback2 } = await this.callbacks();
+    if (callback2 !== "CB2_Overworld") throw new Error(`saveSegment: not on the overworld (screen ${callback2})`);
+    if (!(await this.scriptIdle())) throw new Error("saveSegment: a field script is still running (finish it with talk first)");
+    const { rom, state } = segmentFiles(dir);
+    fs.rmSync(dir, { recursive: true, force: true });
+    fs.mkdirSync(dir, { recursive: true });
+    fs.copyFileSync(this.romFile, rom);
+    await this.saveState(state);
   }
 
   /**
@@ -461,10 +503,28 @@ export class EmulatorSession {
     return this.layout;
   }
 
+  /** An appended gPlaytestLayout entry (LAYOUT_EXTRA); throws when this ROM's table predates it. */
+  async layoutExtra(field: keyof typeof LAYOUT_EXTRA): Promise<number> {
+    const index = LAYOUT_EXTRA[field];
+    const size = this.symbols.get("gPlaytestLayout").size;
+    if (size && size < (index + 1) * 2) throw new Error(`gPlaytestLayout has no ${field} entry (C432); rebuild the ROM`);
+    return this.readU16(this.symbols.address("gPlaytestLayout") + index * 2);
+  }
+
+  /** gSaveBlock2Ptr->encryptionKey: bag quantities, coins and berry powder are XORed with it. */
+  async encryptionKey(): Promise<number> {
+    return this.readU32((await this.deref("gSaveBlock2Ptr")) + (await this.layoutExtra("saveBlock2EncryptionKey")));
+  }
+
   private getNames(): ConstantNames {
     this.names ??= ConstantNames.load({ pokeemeraldDir: this.sourceDir });
     return this.names;
   }
+}
+
+/** A segment directory's two files. */
+export function segmentFiles(dir: string): { rom: string; state: string } {
+  return { rom: path.join(dir, "rom.gba"), state: path.join(dir, "state.ss") };
 }
 
 function hex(n: number): string {

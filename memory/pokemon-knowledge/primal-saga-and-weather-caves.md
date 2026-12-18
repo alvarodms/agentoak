@@ -1,6 +1,6 @@
 # Primal Saga & Weather Caves (Terra/Marine postgame)
 
-**Cycle**: 429 | **Date**: December 2026
+**Cycle**: 432 | **Date**: December 2026
 
 ---
 
@@ -31,7 +31,14 @@
 - Softlock-freedom as reachability (secondary blog citing Mawhorter & Smith, FDG 2021, Super Metroid CTL model checking): **for every reachable state s there is a path s → goal**, not just "winnable from new game". A level can be winnable from the start yet still strand a player who took a legal detour. For Q1: enumerate each legend's outcome set {caught, defeated, fled/whiteout (= not yet)} as branches, and require every branch to reach a setter. A gate that lists only the happy outcome is the exact failure the definition exists to catch.
 - Search found no off-the-shelf quest-graph unwinnability checker for ROM hacks; hand-rolled manifests (like check_quest_chain) are the norm.
 
+## Step-order lint: two-sided dependency tests (C432)
+- **Archipelago `docs/tests.md`** (monorail mirror): every world inherits three generic tests from `WorldTestBase`: `test_all_state_can_reach_everything` (all items → every location), `test_empty_state_can_reach_something` (no items → not a dead start), `test_fill` (a full game completes). Custom tests call `assertAccessDependency(locations, items)`: the locations must be **unreachable without** the items AND **reachable once they're collected**. It is two-sided on purpose. A test that only checks "reachable with" passes when a gate is missing.
+- The failure it catches really happens in Emerald logic: an apworld fix added a missing Surf rule for two Route 120 items across a pond that logic had called reachable without Surf. That is a too-permissive edge, the opposite of the C428 Ho-Oh too-strict edge. Q1 (liveness) catches too-strict; only a "without → locked" check catches too-permissive.
+- Mapping for Q2: for each saga step S with predecessor P, test (1) P unset → S locked; (2) P caught → S open; (3) P defeated → S open; (4) every flag set → all steps open; (5) new-game state → step 1 open. The planted out-of-order fixture is the case (1) negative. The Ho-Oh Hall-of-Fame respawn is a state where DEFEATED is *cleared* after being set, so (3) must hold on a "progress already started" marker, not on the live defeat flag.
+- Release-candidate walk (C433): no ROM-hack RC guide found. Anecdotes only: carried-over saves broke a fan game when old/new state disagreed (a fresh run made clean test saves), and players report freezes with a save state from just before the bug. That supports carrying one save across segments and keeping each segment's start state as a repro artifact.
+
 ## Sources
+- [Archipelago docs/tests.md (mirror)](https://git.hollymcfarland.com/monorail/Archipelago/raw/commit/1ac8349bd427e7ba2980c4083e28ceaeafa923e8/docs/tests.md) · [The Messenger #1550 assertAccessDependency messages](https://git.hollymcfarland.com/monorail/Archipelago/commit/1c69fb3c3ca650014179f6a30cf053986123f4f1) · [AP pokemon_emerald world (mirror)](https://git.hollymcfarland.com/monorail/Archipelago/src/commit/01d0c052595ecd61b61d51b2b3b766b3e4cd22a1/worlds/pokemon_emerald) · [FEU prepping for playtesting](https://feuniverse.us/t/prepping-for-playtesting/8491)
 - [Archipelago Emerald v2 commit (#2918 mirror)](https://git.hollymcfarland.com/monorail/Archipelago/commit/fa233b25831a4a0ea0d7ca3dae5381e164783c30) · [walking-dead states blog](https://baeseokjae.github.io/posts/detect-walking-dead-states-ai-agent/) · [Giant Bomb Unwinnable State](https://giantbomb.com/wiki/Concepts/Unwinnable_State)
 - [blakecrosley.com movement tables](https://blakecrosley.com/blog/pixel-art-motion-on-iphone) · [Hoenn Field Guide bikes](https://mikersays.github.io/pokemon-emerald-tips/bikes.html) · [Bulbapedia Mach Bike](https://bulbapedia.bulbagarden.net/wiki/Mach_Bike) · [Bulbapedia Bike obstacles](https://bulbapedia.bulbagarden.net:443/wiki/Bike_obstacles) · [Archipelago Emerald](https://archipelago.gg/games/Pokemon%20Emerald/info/en)
 - [Bulbapedia Sky Pillar](https://bulbapedia.bulbagarden.net/wiki/Sky_Pillar) · [Glitch City Sky Pillar glitch](https://glitchcity.info/wiki/Sky_Pillar_glitch) · [Bulbapedia Gen III overworld glitches](https://bulbapedia.bulbagarden.net/wiki/List_of_overworld_glitches_in_Generation_III) · [Sportskeeda Delta Episode](https://www.sportskeeda.com/pokemon/peak-pokemon-fans-praise-post-game-delta-episode-omega-ruby-alpha-sapphire)

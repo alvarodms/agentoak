@@ -43,6 +43,10 @@ and the game picks at random, so pin it when a test depends on the ability), and
 numbers are rejected (except `metLocation`). `FLAG_SYS_NATIONAL_DEX` in `flags` turns on the real national dex (the boot hook calls
 `EnableNationalPokedex`, which also sets the save-block magic and `VAR_NATIONAL_DEX` the flag alone lacks).
 
+## Carried saves (segments, C432)
+
+Instead of a `scenario`, a playtest may start with `"fromSegment": "<name>"`: it resumes exactly where the playtest with `{"saveSegment": "<name>"}` stopped (party, bag, flags, position), so a long walk can be split into segments that carry real state, not hand-set flags. The two fields are mutually exclusive. The suite runs every producer before its consumers (`--filter` on a consumer pulls its producer chain in); a consumer whose producer failed, or has no producer, fails before its first step (`segment "<name>" missing: producer <test> did not pass`). Example: `segment-proof-1-route102-catch` → `segment-proof-2-carried`.
+
 The full schema, with every option, is `StepSchema` in `src/emulator/playtest.ts`.
 
 | Step | Does |
@@ -60,6 +64,8 @@ The full schema, with every option, is `StepSchema` in `src/emulator/playtest.ts
 | `expectPlayer`, `expectObject` | Tile and facing; objects by `LOCALID_*` or index (+1), with `x`, `y`, `facing`, `visible`, or `"absent": true` (not loaded, i.e. hidden by its flag) |
 | `expectBike` (`"mach"`, `"acro"`, `"none"`) | (C428) Which bike the player is riding (gPlayerAvatar.flags). A fall through a cracked floor and a map that disallows cycling (SKY PILLAR TOP) both leave the player on foot |
 | `expectSurfing` (`true`/`false`) | (C431) Whether the player is surfing (gPlayerAvatar.flags). A `warp` onto surfable water already spawns the player surfing (overworld.c GetAdjustedInitialTransitionFlags), so a surf scene can start in the water |
+| `expectPartyCount` (`2`), `expectBallCount` (`{"ball": "ITEM_MASTER_BALL", "count": 4}`) | (C432) How many Pokémon are in the party; how many of one ball the Poké Balls pocket holds (0 if none; the quantity is decoded with the save's encryption key, whose offset the ROM reports in gPlaytestLayout). A catch carried into the next segment shows as one more mon and one ball fewer |
+| `saveSegment` (`"proof-route102"`) | (C432) Carried save: write the game as it is now (a copy of the booted ROM + a savestate, since states only load on the exact ROM bytes) to `artifacts/playtests/segments/<name>/`. Only on the free overworld, like `warp`. Names are lowercase letters, digits and dashes |
 | `expectPartyHp` (`{"full": true}`, +`slot`, default 1) | (C430) A party member's HP (gPlayerParty): `"full": true` needs hp = max HP, `false` needs it below max. Pair a tired scenario (`hpPercent`) with `{"full": false}` before a talk and `{"full": true}` after, to prove a silent heal (littleroot-laundry-defeated-walk-in) |
 | `expectFlag`, `expectVar`, `expectScreen` | Saved flags and vars; `gMain.callback2` by name |
 | `expectSound` (`{"song": "SE_M_SKETCH"}`, +`maxFrames`, default 240), `expectNoSound` (+`frames`, default 240) | A sound effect (an `SE_*` from include/constants/songs.h) starting on one of the three m4a SE players. `expectSound` advances frame by frame until it starts and fails on timeout; `expectNoSound` advances `frames` frames and fails if it starts. Both also count a start since the previous sound check (or since the field appeared at boot), so an SE the boot settle or a `warp` already played is not missed. `expectSound` adds a transcript entry like `[sound: SE_M_SKETCH started at +12 frames on gMPlayInfo_SE1]` (not a message box; run a `talk` before `expectNoText`). Back it with an `expectFlag` the same script sets (C396 pen-scratch-*) |

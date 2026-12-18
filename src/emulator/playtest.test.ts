@@ -130,7 +130,7 @@ describe("parsePlaytest", () => {
 
   it("accepts a registered SELECT item in the scenario", () => {
     const scenario = { ...MINIMAL.scenario, registeredItem: "ITEM_MACH_BIKE" };
-    expect(parsePlaytest({ ...MINIMAL, scenario }).scenario.registeredItem).toBe("ITEM_MACH_BIKE");
+    expect(parsePlaytest({ ...MINIMAL, scenario }).scenario?.registeredItem).toBe("ITEM_MACH_BIKE");
     expect(() => parsePlaytest({ ...MINIMAL, scenario: { ...scenario, registeredItem: "MACH_BIKE" } })).toThrow();
   });
 
@@ -718,7 +718,7 @@ describe("expectBoxCount step", () => {
 describe("scenario checkpoint", () => {
   const steps = [{ expectPlayer: { map: "MAP_ROUTE109" } }];
   it("lets a checkpoint stand in for map/x/y, and requires them without one", () => {
-    expect(parsePlaytest({ name: "c", checks: "x", scenario: { checkpoint: "slateport_arrival" }, steps }).scenario.checkpoint).toBe(
+    expect(parsePlaytest({ name: "c", checks: "x", scenario: { checkpoint: "slateport_arrival" }, steps }).scenario?.checkpoint).toBe(
       "slateport_arrival",
     );
     expect(() => parsePlaytest({ name: "c", checks: "x", scenario: { x: 1, y: 2 }, steps })).toThrow(/map, x and y/);

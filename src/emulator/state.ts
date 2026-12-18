@@ -33,6 +33,11 @@ export const LAYOUT = {
   objectEventsCount: 24,
 } as const;
 export const LAYOUT_COUNT = 25;
+/**
+ * Entries appended after LAYOUT_COUNT without a version bump (C432): read one only when the ROM's
+ * gPlaytestLayout is long enough (session.layoutExtra), so an older ROM fails just the step that needs it.
+ */
+export const LAYOUT_EXTRA = { saveBlock2EncryptionKey: 25 } as const;
 
 export type Layout = Record<keyof typeof LAYOUT, number>;
 

@@ -15,7 +15,8 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { ARTIFACTS_DIR, POKEEMERALD_DIR } from "../utils/paths.js";
-import { loadPlaytestFiles, runPlaytest, type PlaytestResult } from "./playtest.js";
+import { loadPlaytestFiles, runPlaytest, type LoadedPlaytest, type PlaytestResult } from "./playtest.js";
+import { orderBySegments, savedSegments, segmentProducers, withSegmentProducers } from "./segments.js";
 import { driverBinary } from "./driver.js";
 import { defaultBuild, type RomBuild } from "./session.js";
 import { SymbolTable } from "./symbols.js";
@@ -93,10 +94,20 @@ export interface SuiteRun {
  */
 export async function runSuite(opts: SuiteOptions = {}): Promise<SuiteRun> {
   const outDir = opts.outDir ?? PLAYTEST_OUT_DIR;
-  const loaded = loadPlaytestFiles(opts.inputs?.length ? opts.inputs : [PLAYTESTS_DIR]).filter(
-    (p) => !opts.filter || p.name.includes(opts.filter),
-  );
-  if (loaded.length === 0) return { problems: [], results: [] };
+  const pool = loadPlaytestFiles(opts.inputs?.length ? opts.inputs : [PLAYTESTS_DIR]);
+  const selected = pool.filter((p) => !opts.filter || p.name.includes(opts.filter));
+  if (selected.length === 0) return { problems: [], results: [] };
+  // A selected consumer pulls its producer chain in (from the inputs, else from pokeemerald/playtests/).
+  const all = opts.inputs?.length ? [...pool, ...loadPlaytestFiles([PLAYTESTS_DIR])] : pool;
+  let loaded: LoadedPlaytest[];
+  let orderError: string | undefined;
+  try {
+    loaded = orderBySegments(withSegmentProducers(selected, all));
+  } catch (err) {
+    // A missing producer or a cycle fails its consumers (step -1 below), never the whole suite.
+    orderError = (err as Error).message;
+    loaded = selected;
+  }
 
   const build = opts.build ?? defaultBuild();
   const problems = preflight(build);
@@ -106,11 +117,29 @@ export async function runSuite(opts: SuiteOptions = {}): Promise<SuiteRun> {
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
 
+  const segmentsDir = path.join(outDir, "segments");
+  let producers = new Map<string, LoadedPlaytest>();
+  try {
+    producers = segmentProducers(loaded);
+  } catch (err) {
+    orderError ??= (err as Error).message;
+  }
+  /** Segment name → whether its producer passed in this run. */
+  const produced = new Map<string, boolean>();
   const results: PlaytestResult[] = [];
-  for (const { file, name, test, error } of loaded) {
-    const result: PlaytestResult = test
-      ? await runPlaytest(test, build, { symbols, outDir: path.join(outDir, test.name) })
-      : { name, checks: "(invalid playtest file)", passed: false, failedStep: -1, error, transcripts: [], screenshots: [], frames: 0, ms: 0 };
+  for (const entry of loaded) {
+    const { file, name, test, error } = entry;
+    const from = test?.fromSegment;
+    const producer = from ? producers.get(from) : undefined;
+    const blocked = from && !produced.get(from)
+      ? `segment "${from}" missing: ${producer ? `producer ${producer.name} did not pass` : "no producer playtest"}${orderError ? ` (${orderError})` : ""}`
+      : undefined;
+    const result: PlaytestResult = !test
+      ? { name, checks: "(invalid playtest file)", passed: false, failedStep: -1, error, transcripts: [], screenshots: [], frames: 0, ms: 0 }
+      : blocked
+        ? { name, checks: test.checks, passed: false, failedStep: -1, error: blocked, transcripts: [], screenshots: [], frames: 0, ms: 0 }
+        : await runPlaytest(test, build, { symbols, outDir: path.join(outDir, test.name), segmentsDir });
+    for (const seg of savedSegments(entry)) produced.set(seg, result.passed);
     result.file = path.relative(process.cwd(), file);
     results.push(result);
     opts.onResult?.(result);

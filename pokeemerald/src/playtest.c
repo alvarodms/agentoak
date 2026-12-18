@@ -53,6 +53,7 @@ const u16 gPlaytestLayout[PLAYTEST_LAYOUT_COUNT] = {
     [PLAYTEST_LAYOUT_OBJECT_EVENT_MAP_GROUP]        = offsetof(struct ObjectEvent, mapGroup),
     [PLAYTEST_LAYOUT_OBJECT_EVENT_GRAPHICS_ID]      = offsetof(struct ObjectEvent, graphicsId),
     [PLAYTEST_LAYOUT_OBJECT_EVENTS_COUNT]           = OBJECT_EVENTS_COUNT,
+    [PLAYTEST_LAYOUT_SAVEBLOCK2_ENCRYPTION_KEY]     = offsetof(struct SaveBlock2, encryptionKey),
 };
 
 bool8 Playtest_IsActive(void)

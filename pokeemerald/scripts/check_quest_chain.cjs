@@ -14,7 +14,7 @@
 //
 // scripts/data/quest_chains.json lists the saga steps in order:
 //   {"step", "gate", "entry": "<MapDir> <label>", "state": {"set", "unset", "vars"}, "cases"?, "known"?,
-//    "retryOn"?, "catchOnly"?, "playerResolves"?}
+//    "retryOn"?, "catchOnly"?, "playerResolves"?, "after"?, "opensEarly"?}
 //   gate: "FLAG_X" (setflag), ["FLAG_A", "FLAG_B"] (any one setflag), {"var": "VAR_Y", "value": n}
 //         (setvar to that value; n may be a constant name) or {"clear": "FLAG_X"} (clearflag).
 //   state: what is known true at that point of the saga. cases: extra states, each merged over
@@ -53,13 +53,39 @@
 //      FLAG_DEFEATED_<X> and unset FLAG_CAUGHT_<X>: a player who beat the legend instead must pass
 //      too. A gate of FLAG_CAUGHT_<X> without FLAG_DEFEATED_<X> fails the same way. Both are
 //      excused only by catchOnly with a reason; a catchOnly entry nothing needs fails as stale.
+// Q2   step order (C432). G(i) = what step i's gate produces (every flag of a list gate; "F unset" for
+//      {"clear": F}; the var at that value for a var gate).
+//   Q2a  no state (base or any case) assumes a fact that only that step or a LATER one produces:
+//        `Q2a <step>: state assumes <FLAG> which only step <later> produces`. A state var at or above a
+//        later saved-var gate's value fails the same way. Flags no step gates are world flags (allowed);
+//        temp vars (VAR_TEMP_*) reset on every map load and carry no order.
+//   Q2b  locked without the predecessor. "after": "<step>" or ["<a>", "<b>"] names the step(s) whose gate
+//        the entry's script or trigger reads (default: the step before; parallel steps need it, each
+//        listed predecessor is checked on its own). The locked state is the step's base state with that
+//        gate unproduced (flags unset; clear-gate flag set; var at the predecessor's recorded value, else 0,
+//        never the gate value) and every gate after it through "after" unproduced too. The entry is walked
+//        in anyPath mode (every branch existential, unknown flags included); a path that produces the
+//        predecessor's gate first is the predecessor running and stops. Some path reaching the gate fails:
+//        `Q2b <step>: <entry> reaches <gate> without <predecessor gate> (path: …)`. A coord event whose
+//        var does not hold its var_value, or an object hidden by a set flag, cannot fire: locked. Map
+//        reach is not modelled (the Terra Cave entrance follows VAR_ABNORMAL_WEATHER_LOCATION; its arming
+//        step names birch-all-signs, the flag TerraCave_End reads). "opensEarly": "<reason>" excuses a
+//        step that really opens early (reported as OPENS EARLY); stale or reasonless fails like catchOnly.
+//   Q2c  Hall-of-Fame HO-OH respawn: the Hall of Fame clears FLAG_DEFEATED_HO_OH, so every Birch lab step
+//        after birch-primal-stirring needs a case with "note": "hof-respawn…" (STIRRING set, both HO-OH flags
+//        unset) and one with FLAG_CAUGHT_HO_OH set (the returned bird was caught). Both pass Q1 like any
+//        case. "note" is a comment-only case key; failure lines show it.
 //
 // Usage: node scripts/check_quest_chain.cjs [--selftest]   (make check_quest_chain, in check_all)
 // Selftest: synthetic walker cases (incl. retryOn and Q1c), then scripts/data/quest_chain_fixtures/*.inc,
 // each headed by `@ fixture: {json}` ({"expect": "fail"|"pass", "mentions"?, "step"} or
 // {"rule": "Q1a", "step"}): the pre-fix C425/C426/C427/C429 dispatch scripts must fail, copies of
 // current ones must pass, and an entry no event uses must fail Q1a. Fixture labels resolve inside
-// the fixture file only.
+// the fixture file only. Q2 fixtures name a live step: {"rule": "Q2b"|"Q2c", "expect", "step": "<name>",
+// "entry"?: "<label in the fixture>", "case"?: {set, unset}} (Q2b fail: the order walk must fail; pass:
+// Q1b under the case + Q2a + Q2b, and Q2c on the live step). Q2 synthetics: a 3-step chain whose step 2
+// assumes step 3's gate (Q2a), a new game (step 1 open, step 2 locked), a step ignoring its predecessor,
+// opensEarly excused/stale, Q2c cases.
 
 const fs = require('fs');
 const path = require('path');
@@ -69,6 +95,7 @@ const CHAINS = path.join(__dirname, 'data', 'quest_chains.json');
 const FIXTURES = path.join(__dirname, 'data', 'quest_chain_fixtures');
 const MIN_STEPS = 10;
 const MAX_VISITS = 200000;
+const MAX_VISITS_ANY = 1000000; // anyPath (Q2b) explores every path when the step is locked: Birch's lab takes ~270k
 const MAX_TALKS = 4; // the first talk and up to 3 more after one-shot lines
 
 // ---- constants -----------------------------------------------------------------------------
@@ -211,25 +238,29 @@ const envKey = (e) => JSON.stringify([[...e.flags].sort(), [...e.vars].sort(), [
 function walk(scripts, entry, gate, state, opts = {}) {
   const g = gateSpec(gate);
   const resolves = new Set(opts.playerResolves || []);
-  const retry = new Set(opts.retry || []);
+  const anyPath = !!opts.anyPath;
+  const retry = new Set(anyPath ? [] : opts.retry || []);
+  const blocked = (opts.blocked || []).map(gateSpec);
   const maxTalks = opts.talks ?? MAX_TALKS;
   const start = scripts.where.get(entry);
-  if (!start) return { why: `label ${entry} not found`, path: [entry], assumed: [] };
+  if (!start) return anyPath ? { reached: false, missing: true, why: `label ${entry} not found` } : { why: `label ${entry} not found`, path: [entry], assumed: [] };
   let visits = 0;
+  const limit = anyPath ? MAX_VISITS_ANY : MAX_VISITS;
   const memo = new Map();
   const onStack = new Set();
+  // anyPath: the first path that reaches the gate. Each label level walks with a local trail, so the
+  // full path is rebuilt from the outer trails on the stack (each ends with the label of the next level).
+  let hit = null;
+  let gaveUp = false;
+  const trails = [];
+  const fullTrail = (local) => [...trails[0] || [], ...trails.slice(1).flatMap((t) => t.slice(1)), ...(trails.length ? local.slice(1) : local)];
 
-  const reached = (cmd, args, env) => {
-    if (g.kind === 'set' && cmd === 'setflag') return g.flags.includes(args[0]);
-    if (g.kind === 'clear' && cmd === 'clearflag') return g.flags.includes(args[0]);
-    if (g.kind === 'var' && cmd === 'setvar' && args[0] === g.var) return num(args[1]) === g.value;
-    return false;
-  };
+  const reached = (cmd, args) => produces(g, cmd, args);
 
   // pos: {fi, li}; stack: array of return positions; trail: labels so far.
   function run(pos, stack, env, trail) {
     for (;;) {
-      if (++visits > MAX_VISITS) return { why: `gave up after ${MAX_VISITS} steps`, path: trail, assumed: env.assumed };
+      if (++visits > limit) { gaveUp = true; return { why: `gave up after ${limit} steps`, path: trail, assumed: env.assumed }; }
       const file = scripts.parsed[pos.fi];
       const st = file.lines[pos.li];
       if (!st) return { why: `ran off the end of ${file.lines.length ? file.lines[file.lines.length - 1].file : 'a file'}`, path: trail, assumed: env.assumed };
@@ -245,7 +276,9 @@ function walk(scripts, entry, gate, state, opts = {}) {
         onStack.add(key);
         const base = env.assumed.length;
         const sub = { ...env, assumed: [] };
+        trails.push(trail);
         const r = step(st, { fi: pos.fi, li: pos.li + 1 }, stack, sub, [st.label]);
+        trails.pop();
         onStack.delete(key);
         memo.set(key, r);
         return r && { ...r, path: trail.concat(r.path.slice(1)), assumed: env.assumed.slice(0, base).concat(r.assumed) };
@@ -265,14 +298,19 @@ function walk(scripts, entry, gate, state, opts = {}) {
   function step(_label, pos, stack, env, trail) {
     env = cloneEnv(env);
     for (;;) {
-      if (++visits > MAX_VISITS) return { why: `gave up after ${MAX_VISITS} steps`, path: trail, assumed: env.assumed };
+      if (++visits > limit) { gaveUp = true; return { why: `gave up after ${limit} steps`, path: trail, assumed: env.assumed }; }
       const file = scripts.parsed[pos.fi];
       const st = file.lines[pos.li];
       if (!st) return { why: 'ran off the end of the file', path: trail, assumed: env.assumed };
       if (st.label) return run(pos, stack, env, trail); // fall through into the next label
       const next = { fi: pos.fi, li: pos.li + 1 };
       const { cmd, args } = st;
-      if (reached(cmd, args, env)) return null;
+      // Q2b: the path that produces the predecessor's gate is the predecessor running, not this step
+      if (blocked.some((b) => produces(b, cmd, args))) return { why: `produces ${blocked.find((b) => produces(b, cmd, args)).text} first`, path: trail, assumed: env.assumed };
+      if (reached(cmd, args)) {
+        if (anyPath && !hit) hit = fullTrail(trail);
+        return null;
+      }
       switch (cmd) {
         case 'end':
           return talkAgain(env, trail, 'ends');
@@ -340,6 +378,7 @@ function walk(scripts, entry, gate, state, opts = {}) {
 
   // Each branch: {take: () => result, assume: string|null}. mode: 'det' | 'all' | 'any'.
   function fork(mode, branches) {
+    if (anyPath) mode = 'any';
     let first = null;
     for (const b of branches) {
       const r = b.take();
@@ -446,7 +485,17 @@ function walk(scripts, entry, gate, state, opts = {}) {
   env0.talkStart = snapshot(env0);
   env0.writes = new Set();
   env0.talkStartFlags = new Set(env0.flags.keys());
-  return run(start, [], env0, []);
+  const r = run(start, [], env0, []);
+  if (!anyPath) return r;
+  return hit ? { reached: true, path: hit } : { reached: false, gaveUp, why: r && r.why };
+}
+
+// True when this command produces the gate (setflag / clearflag / setvar to the value).
+function produces(g, cmd, args) {
+  if (g.kind === 'set' && cmd === 'setflag') return g.flags.includes(args[0]);
+  if (g.kind === 'clear' && cmd === 'clearflag') return g.flags.includes(args[0]);
+  if (g.kind === 'var' && cmd === 'setvar' && args[0] === g.var) return num(args[1]) === g.value;
+  return false;
 }
 
 // Saved state survives the end of a talk; script temps (VAR_RESULT, VAR_0x8000-, VAR_TEMP_*) do not.
@@ -467,7 +516,7 @@ function mapEvents(mapDir) {
   const json = JSON.parse(fs.readFileSync(jp, 'utf8'));
   const uses = [];
   for (const o of json.object_events || []) uses.push({ kind: 'object', script: o.script, flag: o.flag, x: o.x, y: o.y });
-  for (const c of json.coord_events || []) uses.push({ kind: 'coord', script: c.script, x: c.x, y: c.y });
+  for (const c of json.coord_events || []) uses.push({ kind: 'coord', script: c.script, x: c.x, y: c.y, var: c.var, varValue: c.var_value });
   for (const b of json.bg_events || []) uses.push({ kind: 'bg', script: b.script, x: b.x, y: b.y });
   const sp = path.join(ROOT, 'data', 'maps', mapDir, 'scripts.inc');
   if (fs.existsSync(sp)) {
@@ -507,7 +556,7 @@ function describe(step, r, caseIdx) {
   const when = assumed.length ? ` when ${assumed.join(', ')}` : '';
   const cs = caseIdx === undefined ? null : step.cases[caseIdx];
   const parts = cs ? [...(cs.set || []).map((f) => `${f} set`), ...(cs.unset || []).map((f) => `${f} unset`)] : [];
-  const c = caseIdx === undefined ? '' : ` [case ${caseIdx + 1}${parts.length ? `: ${parts.join(', ')}` : ''}]`;
+  const c = caseIdx === undefined ? '' : ` [case ${caseIdx + 1}${cs.note ? ` (${cs.note})` : ''}${parts.length ? `: ${parts.join(', ')}` : ''}]`;
   const p = r.path.length > 14 ? [...r.path.slice(0, 5), '…', ...r.path.slice(-8)] : r.path;
   return `Q1 ${step.step}${c}: ${step.entry} does not reach ${gate}${when} (${r.why}; path: ${p.join(' → ')})`;
 }
@@ -582,6 +631,145 @@ function checkStep(step, scripts, reach) {
   return out;
 }
 
+// ---- Q2: step order ----------------------------------------------------------------------------
+
+const STIRRING = 'FLAG_PRIMAL_STIRRING_STARTED';
+const BIRCH_LAB = 'LittlerootTown_ProfessorBirchsLab';
+
+// Indices of the steps whose gate must lock step i: "after" (a name or a list), else the step before.
+function predecessors(chains, i) {
+  const a = chains[i].after;
+  if (a === undefined) return i === 0 ? [] : [i - 1];
+  return (Array.isArray(a) ? a : [a]).map((name) => {
+    const j = chains.findIndex((s) => s.step === name);
+    if (j < 0) throw new Error(`quest_chain: ${chains[i].step} "after": no step ${name}`);
+    if (j >= i) throw new Error(`quest_chain: ${chains[i].step} "after": ${name} is not an earlier step`);
+    return j;
+  });
+}
+
+// Steps that come (transitively, through "after") after step p. Parallel steps are not in it.
+function descendants(chains, p) {
+  const out = new Set([p]);
+  for (let k = p + 1; k < chains.length; k++) if (predecessors(chains, k).some((j) => out.has(j))) out.add(k);
+  out.delete(p);
+  return out;
+}
+
+// A value of the gate's var that is not the gate: what `step` records for it, else 0 (1 when the gate is 0).
+function unproducedValue(g, step) {
+  const rec = step.state.vars && step.state.vars[g.var];
+  let n = rec === undefined ? 0 : num(rec);
+  if (n === g.value) n = g.value === 0 ? 1 : 0;
+  return n;
+}
+
+// Step i's base state with step p's gate unproduced, and every gate after p (through "after") too.
+// Temp vars (VAR_TEMP_*) reset on every map load, so only the direct predecessor's arming var counts.
+function lockedState(chains, i, p) {
+  const step = chains[i];
+  const set = new Set(step.state.set || []);
+  const unset = new Set(step.state.unset || []);
+  const vars = { ...(step.state.vars || {}) };
+  for (const k of [p, ...descendants(chains, p)]) {
+    const g = gateSpec(chains[k].gate);
+    if (g.kind === 'set') for (const f of g.flags) { set.delete(f); unset.add(f); }
+    else if (g.kind === 'clear') for (const f of g.flags) { unset.delete(f); set.add(f); }
+    else if (k === p || isSaved(g.var)) vars[g.var] = k === i && vars[g.var] !== undefined && num(vars[g.var]) !== g.value ? vars[g.var] : unproducedValue(g, chains[k]);
+  }
+  return { set: [...set], unset: [...unset], vars };
+}
+
+// Every merged state of a step, labelled for messages.
+function stepStates(step) {
+  const out = [{ st: mergeState(step.state, {}), tag: '' }];
+  (step.cases || []).forEach((c, n) => out.push({ st: mergeState(step.state, c), tag: ` [case ${n + 1}${c.note ? ` (${c.note})` : ''}]` }));
+  return out;
+}
+
+// Q2a: no state assumes a gate that only the step itself or a later one produces.
+function q2a(chains) {
+  const out = [];
+  const owners = chains.map((s) => gateSpec(s.gate));
+  chains.forEach((step, i) => {
+    for (const { st, tag } of stepStates(step)) {
+      owners.forEach((g, j) => {
+        if (j < i) return;
+        const later = chains[j].step;
+        if (g.kind === 'set') for (const f of st.set) if (g.flags.includes(f)) out.push(`Q2a ${step.step}${tag}: state assumes ${f} which only step ${later} produces`);
+        if (g.kind === 'clear') for (const f of st.unset) if (g.flags.includes(f)) out.push(`Q2a ${step.step}${tag}: state assumes ${f} unset which only step ${later} produces`);
+        if (g.kind === 'var' && isSaved(g.var) && st.vars[g.var] !== undefined && num(st.vars[g.var]) >= g.value) {
+          out.push(`Q2a ${step.step}${tag}: state assumes ${g.var} = ${st.vars[g.var]} which only step ${later} produces`);
+        }
+      });
+    }
+  });
+  return [...new Set(out)];
+}
+
+// Q2b for one step and one predecessor: null when locked, else the failure line.
+function q2bPair(chains, i, p, scripts, label, opts = {}) {
+  const step = chains[i];
+  const st = lockedState(chains, i, p);
+  if (opts.triggerBlocked && opts.triggerBlocked(step, st)) return null; // the event cannot fire in that state
+  const pg = gateSpec(chains[p].gate);
+  const r = walk(scripts, label, step.gate, st, { anyPath: true, blocked: [chains[p].gate], playerResolves: Object.keys(step.playerResolves || {}) });
+  if (r.missing) return `Q2b ${step.step}: ${r.why}`;
+  if (r.gaveUp) return `Q2b ${step.step}: gave up after ${MAX_VISITS_ANY} steps looking for a path to ${gateSpec(step.gate).text} without ${pg.text}`;
+  if (!r.reached) return null;
+  const p2 = r.path.length > 14 ? [...r.path.slice(0, 5), '…', ...r.path.slice(-8)] : r.path;
+  return `Q2b ${step.step}: ${step.entry} reaches ${gateSpec(step.gate).text} without ${pg.text} (path: ${p2.join(' → ')})`;
+}
+
+// Q2b over the chain. scriptsFor(step) → {scripts, label}. Returns {fails, early}: early = excused by opensEarly.
+function q2b(chains, scriptsFor, opts = {}) {
+  const fails = [];
+  const early = [];
+  chains.forEach((step, i) => {
+    if (i === 0) return;
+    const { scripts, label } = scriptsFor(step);
+    const own = predecessors(chains, i).map((p) => q2bPair(chains, i, p, scripts, label, opts)).filter(Boolean);
+    if (step.opensEarly === undefined) { fails.push(...own); return; }
+    if (typeof step.opensEarly !== 'string' || !step.opensEarly.trim()) fails.push(`Q2b ${step.step}: opensEarly needs a reason`);
+    else if (!own.length) fails.push(`Q2b ${step.step}: stale opensEarly: the step is locked without ${predecessors(chains, i).map((p) => chains[p].step).join(' / ')}; remove the field`);
+    else early.push(`OPENS EARLY ${step.step}: ${step.opensEarly}\n    ${own.join('\n    ')}`);
+  });
+  return { fails, early };
+}
+
+// Live trigger model for Q2b: a coord event fires only when its var holds var_value; an object
+// hidden by a flag the state sets cannot be talked to. Locked when every use of the label is blocked.
+function liveTriggerBlocked(step, st) {
+  const [mapDir, label] = step.entry.split(/\s+/);
+  const ev = mapEvents(mapDir);
+  const uses = ev ? ev.uses.filter((u) => u.script === label) : [];
+  if (!uses.length) return false;
+  const set = new Set(st.set);
+  return uses.every((u) => {
+    if (u.kind === 'object') return !!u.flag && set.has(u.flag);
+    if (u.kind === 'coord' && u.var && st.vars[u.var] !== undefined) return num(st.vars[u.var]) !== num(u.varValue);
+    return false;
+  });
+}
+
+// Q2c: every Birch lab step after the Primal Stirring keeps working once the Hall of Fame has
+// cleared FLAG_DEFEATED_HO_OH (HO-OH returns): a "hof-respawn" case with neither HO-OH flag, and one
+// where the returned bird was caught.
+function q2c(chains) {
+  const out = [];
+  const stir = chains.findIndex((s) => (gateSpec(s.gate).flags || []).includes(STIRRING));
+  if (stir < 0) return out;
+  chains.forEach((step, i) => {
+    if (i <= stir || step.entry.split(/\s+/)[0] !== BIRCH_LAB) return;
+    const hof = (step.cases || []).filter((c) => typeof c.note === 'string' && c.note.startsWith('hof-respawn')).map((c) => mergeState(step.state, c));
+    const has = (caught) => hof.some((st) => st.set.includes(STIRRING) && st.unset.includes('FLAG_DEFEATED_HO_OH') &&
+      (caught ? st.set.includes('FLAG_CAUGHT_HO_OH') : st.unset.includes('FLAG_CAUGHT_HO_OH')));
+    if (!has(false)) out.push(`Q2c ${step.step}: no "hof-respawn" case (${STIRRING} set, FLAG_DEFEATED_HO_OH and FLAG_CAUGHT_HO_OH unset: the Hall of Fame cleared the beaten bird)`);
+    if (!has(true)) out.push(`Q2c ${step.step}: no "hof-respawn" case with FLAG_CAUGHT_HO_OH set (HO-OH came back after the Hall of Fame and was caught)`);
+  });
+  return out;
+}
+
 function loadChains() {
   return JSON.parse(fs.readFileSync(CHAINS, 'utf8'));
 }
@@ -601,13 +789,22 @@ function main() {
     } else errors.push(...fails);
   }
   if (chains.length < MIN_STEPS) errors.push(`only ${chains.length} saga steps (< ${MIN_STEPS}): quest_chains.json lost rows`);
+  // Q2: the saga's step order (no state assumes a later gate; each step locked without its predecessor;
+  // Birch's lab steps survive the Hall-of-Fame HO-OH respawn).
+  errors.push(...q2a(chains));
+  const bad = [];
+  chains.forEach((s, i) => { try { predecessors(chains, i); } catch (e) { bad.push(`Q2b ${e.message.replace(/^quest_chain: /, '')}`); } });
+  const order = bad.length ? { fails: bad, early: [] } : q2b(chains, (step) => ({ scripts, label: step.entry.split(/\s+/)[1] }), { triggerBlocked: liveTriggerBlocked });
+  errors.push(...order.fails);
+  errors.push(...q2c(chains));
   for (const k of known) console.log(k);
+  for (const e of order.early) console.log(e);
   if (errors.length) {
     for (const e of errors) console.error(e);
     console.error(`check_quest_chain: ${errors.length} failure(s)`);
     process.exit(1);
   }
-  console.log(`check_quest_chain OK: ${chains.length} saga steps, every gate reached from its entry under the saga state (Q1a event + W1 map, Q1b any side-quest history, Q1c caught or beaten); ${known.length} known`);
+  console.log(`check_quest_chain OK: ${chains.length} saga steps, every gate reached from its entry under the saga state (Q1a event + W1 map, Q1b any side-quest history, Q1c caught or beaten) and in saga order (Q2a no state assumes a later gate, Q2b locked without its predecessor on every path, Q2c Hall-of-Fame HO-OH respawn); ${known.length} known, ${order.early.length} opens early`);
 }
 
 // ---- selftest --------------------------------------------------------------------------------
@@ -615,6 +812,8 @@ function main() {
 function selftest() {
   const results = [];
   const expect = (name, ok, detail) => results.push({ name, ok, detail });
+
+  let q2PlantFail = 0, q2aSynFail = 0, q2Pass = 0;
 
   // Synthetic walker cases.
   const syn = (text) => scriptSet([parseScripts(text, 'synthetic')]);
@@ -661,6 +860,38 @@ function selftest() {
   const varGate = walk(syn(`E::\n goto_if_eq VAR_W, 0, S\n end\nS::\n setvar VAR_W, ABNORMAL_WEATHER_ROUTE_114_SOUTH\n end\n`), 'E', { var: 'VAR_W', value: 'ABNORMAL_WEATHER_ROUTE_114_SOUTH' }, { vars: { VAR_W: 0 } });
   expect('synthetic: var gate with a constant', !varGate, varGate && varGate.why);
 
+  // Q2 synthetics: a 3-step chain (A → B → C), each gate a flag.
+  const chainOf = (b, extra = {}) => [
+    { step: 'syn-a', gate: 'FLAG_SA', entry: 'X E1', state: { set: [], unset: [] } },
+    { step: 'syn-b', gate: 'FLAG_SB', entry: `X ${b}`, state: { set: [], unset: [] }, ...extra },
+    { step: 'syn-c', gate: 'FLAG_SC', entry: 'X E3', state: { set: ['FLAG_SB', 'FLAG_WORLD'], unset: [] } },
+  ];
+  const q2a1 = q2a([chainOf('E2')[0], { ...chainOf('E2')[1], state: { set: ['FLAG_SC', 'FLAG_WORLD'], unset: [] } }, chainOf('E2')[2]]);
+  const q2aOk = q2a1.length === 1 && q2a1[0] === 'Q2a syn-b: state assumes FLAG_SC which only step syn-c produces' && q2a(chainOf('E2')).length === 0;
+  if (q2aOk) q2aSynFail++;
+  expect('synthetic: Q2a step 2 assumes step 3\'s gate (a world flag is fine)', q2aOk, q2a1.join(' | ') || 'passed (should fail)');
+  const order = syn(`E1::\n setflag FLAG_SA\n end\nE2::\n goto_if_unset FLAG_SA, X2\n setflag FLAG_SB\n end\nX2::\n end\nE2Bad::\n goto_if_set FLAG_SIDE, X2\n setflag FLAG_SB\n end\nE2Self::\n goto_if_set FLAG_SA, Y2\n setflag FLAG_SA\n end\nY2::\n setflag FLAG_SB\n end\nE3::\n goto_if_unset FLAG_SB, X2\n setflag FLAG_SC\n end\n`);
+  const scriptsFor = (st) => ({ scripts: order, label: st.entry.split(/\s+/)[1] });
+  const fresh = walk(order, 'E1', 'FLAG_SA', S, { anyPath: true });
+  const newGame = q2b(chainOf('E2'), scriptsFor);
+  expect('synthetic: new game: step 1 open on some path, step 2 locked', fresh.reached && newGame.fails.length === 0, `step 1 ${fresh.reached ? 'open' : 'LOCKED'}; ${newGame.fails.join(' | ') || 'step 2 locked'}`);
+  const bad = q2b(chainOf('E2Bad'), scriptsFor);
+  const badOk = bad.fails.length === 1 && bad.fails[0].startsWith('Q2b syn-b: X E2Bad reaches FLAG_SB without FLAG_SA');
+  expect('synthetic: Q2b a step that ignores its predecessor fails (a side flag is existential)', badOk, bad.fails.join(' | ') || 'passed (should fail)');
+  const self = q2b(chainOf('E2Self'), scriptsFor);
+  expect('synthetic: Q2b the entry producing the predecessor first is the predecessor running', self.fails.length === 0, self.fails.join(' | ') || 'passed');
+  const early = q2b(chainOf('E2Bad', { opensEarly: 'synthetic' }), scriptsFor);
+  const stale = q2b(chainOf('E2', { opensEarly: 'synthetic' }), scriptsFor);
+  const noWhy = q2b(chainOf('E2Bad', { opensEarly: ' ' }), scriptsFor);
+  expect('synthetic: opensEarly excuses with a reason; stale or reasonless fails', early.fails.length === 0 && early.early.length === 1 &&
+    stale.fails.length === 1 && stale.fails[0].includes('stale opensEarly') && noWhy.fails.length === 1 && noWhy.fails[0].includes('needs a reason'),
+  `early: ${early.fails.join(' | ') || early.early.length}; stale: ${stale.fails.join(' | ')}; no reason: ${noWhy.fails.join(' | ')}`);
+  const lab = (cases) => [{ step: 'syn-stir', gate: STIRRING, entry: 'X E', state: { set: [], unset: [] } },
+    { step: 'syn-lab', gate: 'FLAG_SB', entry: `${BIRCH_LAB} E`, state: { set: [STIRRING], unset: [] }, cases }];
+  const noHof = q2c(lab(undefined));
+  const withHof = q2c(lab([{ note: 'hof-respawn', unset: ['FLAG_CAUGHT_HO_OH', 'FLAG_DEFEATED_HO_OH'] }, { note: 'hof-respawn, then caught', set: ['FLAG_CAUGHT_HO_OH'], unset: ['FLAG_DEFEATED_HO_OH'] }]));
+  expect('synthetic: Q2c a Birch lab step needs both Hall-of-Fame respawn cases', noHof.length === 2 && withHof.length === 0, `none: ${noHof.join(' | ')}; both: ${withHof.join(' | ') || 'passed'}`);
+
   // Fixtures: real scripts before and after the C425-C427 and C429 fixes.
   const files = fs.readdirSync(FIXTURES).filter((f) => f.endsWith('.inc')).sort();
   let q1bFail = 0, q1bPass = 0, q1aFail = 0;
@@ -671,6 +902,29 @@ function selftest() {
     const meta = JSON.parse(m[1]);
     const scripts = scriptSet([parseScripts(text, `fixtures/${f}`)]);
     let fails;
+    if (meta.rule === 'Q2b' || meta.rule === 'Q2c') {
+      // The live step by name, entered at the fixture's label, under the fixture's case (else the live cases).
+      const live = loadChains();
+      const i = live.findIndex((st) => st.step === meta.step);
+      if (i < 0) { expect(`fixture ${f}`, false, `no live step ${meta.step}`); continue; }
+      const step = { ...live[i], entry: `${live[i].entry.split(/\s+/)[0]} ${meta.entry || live[i].entry.split(/\s+/)[1]}`, cases: meta.case ? [meta.case] : live[i].cases };
+      const chain = live.map((st, k) => (k === i ? step : st));
+      const label = step.entry.split(/\s+/)[1];
+      const order2 = predecessors(chain, i).map((p) => q2bPair(chain, i, p, scripts, label)).filter(Boolean);
+      let ok;
+      if (meta.expect === 'fail') {
+        fails = order2;
+        ok = fails.length > 0 && fails.every((x) => x.startsWith(`${meta.rule} `)) && (!meta.mentions || fails.some((x) => x.includes(meta.mentions)));
+        if (ok) q2PlantFail++;
+      } else {
+        fails = [...walkStates(step, scripts), ...q2a(chain).filter((x) => x.startsWith(`Q2a ${step.step}`)), ...order2];
+        if (meta.rule === 'Q2c') fails.push(...q2c(live).filter((x) => x.startsWith(`Q2c ${step.step}:`)));
+        ok = fails.length === 0;
+        if (ok) q2Pass++;
+      }
+      expect(`fixture ${f} (${meta.expect === 'pass' ? 'passes' : 'fails'} ${meta.rule})`, ok, fails.join(' | ') || 'passed');
+      continue;
+    }
     if (meta.rule === 'Q1a') {
       fails = [q1a(meta.step, null)].filter(Boolean);
       const r = walk(scripts, meta.step.entry.split(/\s+/)[1], meta.step.gate, meta.step.state);
@@ -689,15 +943,18 @@ function selftest() {
   if (q1bFail < 3) expect('at least 3 pre-fix fixtures fail Q1b', false, `${q1bFail}`);
   if (q1bPass < 1) expect('at least 1 current fixture passes Q1b', false, `${q1bPass}`);
   if (q1aFail < 1) expect('at least 1 Q1a plant', false, `${q1aFail}`);
+  if (q2PlantFail < 1) expect('at least 1 Q2b planted fixture fails', false, `${q2PlantFail}`);
+  if (q2aSynFail < 1) expect('at least 1 Q2a synthetic fails', false, `${q2aSynFail}`);
+  if (q2Pass < 2) expect('at least 2 Q2 fixtures pass', false, `${q2Pass}`);
 
   // The live chain file parses and its gates resolve.
-  try { for (const s of loadChains()) gateSpec(s.gate); expect('quest_chains.json gates resolve', true, ''); } catch (e) { expect('quest_chains.json gates resolve', false, e.message); }
+  try { const live = loadChains(); live.forEach((s, i) => { gateSpec(s.gate); predecessors(live, i); }); expect('quest_chains.json gates and "after" names resolve', true, ''); } catch (e) { expect('quest_chains.json gates and "after" names resolve', false, e.message); }
 
   const failed = results.filter((r) => !r.ok);
   for (const r of results) if (process.argv.includes('--verbose')) console.log(`${r.ok ? 'ok  ' : 'FAIL'} ${r.name}: ${r.detail}`);
   for (const r of failed) console.error(`selftest FAIL: ${r.name}\n  ${r.detail}`);
   if (failed.length) process.exit(1);
-  console.log(`check_quest_chain selftest OK (${results.length} cases: ${q1bFail} pre-fix fixtures fail Q1b, ${q1bPass} current pass, ${q1aFail} Q1a plant)`);
+  console.log(`check_quest_chain selftest OK (${results.length} cases: ${q1bFail} pre-fix fixtures fail Q1b, ${q1bPass} current pass, ${q1aFail} Q1a plant; Q2: ${q2PlantFail} planted order fixture fails Q2b, ${q2aSynFail} Q2a synthetic fails, ${q2Pass} order fixtures pass)`);
 }
 
 // Q1c + Q1b, over a given script set (fixtures resolve labels inside their own file).
@@ -710,4 +967,4 @@ if (require.main === module) {
   else main();
 }
 
-module.exports = { walk, parseScripts, scriptSet, globalScripts, gateSpec, q1a, q1c, checkStep, mergeState };
+module.exports = { walk, parseScripts, scriptSet, globalScripts, gateSpec, q1a, q1c, checkStep, mergeState, predecessors, descendants, lockedState, q2a, q2b, q2c };
