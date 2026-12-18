@@ -18,10 +18,10 @@ Sootopolis crisis 5 (0 boxes, 894f, 14 sounds) → Steven to cave 3 (3, 3932f) �
 Ever Grande 1 → PC 1 → WALLY 5 (12t 2f; slot-1 spam LOSES 17t 4f) → DAX 3 (4t 1f) → steps aside 1 (0 boxes, 82f) → EDGAR 3 (9t 0f) → exit 1.
 Shape: 1-4-2 alternation holds; both legendary set pieces are wordless peaks. Peaks: Space Center, Sootopolis, Wally.
 
-## Ranked tone-patch list (report-only; not applied)
-1. **WALLY at Victory Road is the difficulty peak of Hours 6-15** (journey party: Wallace 9t 0 faints, Wally 12t 2 faints, slot-1 LOSS). Decide intended (rival climax, v2.4 redesign) vs dial; one dial max (C389 rule).
-2. **Badge ceremonies**: 6 boxes / ~2600 frames ×3, the longest locks in the chain, right after each peak. Trim candidate (show the badge, cut the TM/explanation boxes).
-3. **Mt. Pyre theft**: 4 Archie boxes back to back before the lantern; cut 1-2 so the quiet lantern isn't buried.
+## Ranked tone-patch list (report-only in C434; 1-3 applied C435)
+1. **APPLIED C435** (ruled INTENDED, guard playtest) (C435: [c435-tone-patches.md](c435-tone-patches.md)). **WALLY at Victory Road is the difficulty peak of Hours 6-15** (journey party: Wallace 9t 0 faints, Wally 12t 2 faints, slot-1 LOSS). Decide intended (rival climax, v2.4 redesign) vs dial; one dial max (C389 rule).
+2. **APPLIED C435 for Tate & Liza only** (text trim; Winona/Wallace not yet) (C435: [c435-tone-patches.md](c435-tone-patches.md)). **Badge ceremonies**: 6 boxes / ~2600 frames ×3, the longest locks in the chain, right after each peak. Trim candidate (show the badge, cut the TM/explanation boxes).
+3. **APPLIED C435** (C435: [c435-tone-patches.md](c435-tone-patches.md)). **Mt. Pyre theft**: 4 Archie boxes back to back before the lantern; cut 1-2 so the quiet lantern isn't buried.
 4. **Steven to the Cave of Origin**: 3 boxes over 3932 frames between two wordless peaks; trim one.
 5. **Steven's house**: 4 boxes before HM08; acceptable, lowest priority.
 Kept as-is: PC heal 4 boxes (vanilla, consistent).

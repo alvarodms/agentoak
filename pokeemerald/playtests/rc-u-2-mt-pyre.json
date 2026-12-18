@@ -15,6 +15,8 @@
     { "arrive": { "label": "pyre-after-theft", "maxFrames": 5400 } },
     { "expectText": ["We're pulling out!", "The BLUE ORB and RED ORB must never", "MAGMA EMBLEM"] },
     { "expectVar": { "VAR_MT_PYRE_STATE": 1 } },
+    { "comment": "C435 (C3): the trimmed theft still ends in the gift (TeamAquaExits sets the flag after giveitem ITEM_MAGMA_EMBLEM)" },
+    { "expectFlag": { "FLAG_RECEIVED_RED_OR_BLUE_ORB": true } },
     { "expectFlag": { "FLAG_TEMP_1": false } },
     { "expectObject": { "id": "LOCALID_MT_PYRE_SUMMIT_ARCHIE", "absent": true } },
     { "expectControl": "down" },

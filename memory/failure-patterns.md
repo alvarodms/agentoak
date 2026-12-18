@@ -59,6 +59,7 @@ Build failures and errors encountered, their causes, and how they were (or could
 Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 
 ## Anticipated Pitfalls
+- **Carried-save RNG (C435)**: any text or frame change upstream in an rc chain shifts the RNG every later segment's battles roll on. C435's Tate & Liza/Pyre trims flipped rc-u-4's slot-1 Wallace from a 0-faint WIN to a 4-faint LOSS (4 METEOR MASH misses). When a downstream battle flips after an unrelated edit, read battleLog for misses or crits before blaming balance. Fix the walk's play (moveFor/switchFor, as a player would), not the trainer, and never loosen `outcome`. Guards like victory-road-wally-masher-loses can flip the same way ([c435-tone-patches.md](completed-work/c435-tone-patches.md)).
 - **Species IDs**: Only valid SPECIES_* constants from `constants/species.h`.
 - **C89 only**: Default agbcc build. No `//` comments, no declarations after statements.
 - **Graphics**: PNG, 8x8 tile multiples. `gbagfx` errors on wrong dimensions/colors.

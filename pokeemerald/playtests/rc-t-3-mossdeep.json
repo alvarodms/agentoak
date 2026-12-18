@@ -40,6 +40,8 @@
     { "arrive": {"label": "tate-liza-after", "maxFrames": 5400} },
     { "expectText": "MIND BADGE" },
     { "expectFlag": {"FLAG_BADGE07_GET": true} },
+    { "comment": "C435 (C3): the trimmed ceremony still gives TM04 (MossdeepCity_Gym_EventScript_GiveCalmMind sets the flag after giveitem)" },
+    { "expectFlag": {"FLAG_RECEIVED_TM_CALM_MIND": true} },
     { "expectVar": {"VAR_MOSSDEEP_CITY_STATE": 1} },
     { "expectControl": "left" },
     { "comment": "walk out: warp to 6,34 by the exit mat 6,35 (the warp-pad maze back is not walked)" },

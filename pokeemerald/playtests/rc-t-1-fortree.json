@@ -121,6 +121,7 @@
     { "waitFor": "battle", "maxFrames": 1200 },
     { "waitForBattleText": "What will", "maxFrames": 1800 },
     { "expectBattle": {"opponent": "SPECIES_TROPIUS", "level": 31} },
+    { "expectBattleWeather": "sun" },
     { "screenshot": "rc-t-03-winona-sun" },
     { "battleTurns": {"move": 1, "moveFor": {"SPECIES_SKARMORY": 2}, "until": ["Never before have I seen a TRAINER", "whited out"], "any": true, "replace": true, "maxTurns": 40} },
     { "expectBattleSummary": {"outcome": "win"} },

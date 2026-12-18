@@ -1,0 +1,203 @@
+{
+  "name": "victory-road-wally-masher-loses",
+  "checks": "C435 ruling: WALLY at Victory Road is the INTENDED peak of Hours 6-15 (v2.4 rival climax). A trainer who only presses slot 1 loses (measured C434: 4 faints to 3); a reading party wins (rc-u-5). If this starts WINNING, someone weakened Wally: read strategy-notes Intent invariants before 'fixing' anything.",
+  "fromSegment": "rc-u-sootopolis",
+  "steps": [
+    {
+      "comment": "BRIDGE: Sootopolis → Route 126/127/128 → the Ever Grande waterfall (SURF + HM07 WATERFALL) are not walked; no flag or var is set by that stretch for this path (FLAG_VISITED_EVER_GRANDE_CITY is set by the y=58 shore trigger, skipped). EMPTY STRETCH: four water routes with no arrival."
+    },
+    {
+      "setVar": {
+        "VAR_REPEL_STEP_COUNT": 250
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_EVER_GRANDE_CITY",
+        "x": 27,
+        "y": 49
+      }
+    },
+    {
+      "arrive": {
+        "label": "ever-grande"
+      }
+    },
+    {
+      "comment": "heal before Victory Road (the party carries WALLACE's damage)"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 180
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 240
+    },
+    {
+      "arrive": {
+        "label": "ever-grande-pc"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_EVER_GRANDE_CITY_POKEMON_CENTER_1F"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 4,
+        "yFirst": true
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "press": "A",
+      "hold": 2,
+      "release": 6
+    },
+    {
+      "arrive": {
+        "label": "ever-grande-pc-heal"
+      }
+    },
+    {
+      "expectText": "POKéMON CENTER"
+    },
+    {
+      "expectPartyHp": {
+        "slot": 1,
+        "full": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 7,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "press": "DOWN",
+      "hold": 20
+    },
+    {
+      "wait": 180
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 240
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_EVER_GRANDE_CITY",
+        "x": 27,
+        "y": 49
+      }
+    },
+    {
+      "comment": "breath: 23 steps to the Victory Road door 18,41, planned (plan_walk.cjs EverGrandeCity 27,49 18,41)"
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "walk": "left",
+      "tiles": 8
+    },
+    {
+      "walk": "up",
+      "tiles": 8
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "wait": 180
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 240
+    },
+    {
+      "arrive": {
+        "label": "victory-road-1f"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_VICTORY_ROAD_1F",
+        "x": 15,
+        "y": 40
+      }
+    },
+    {
+      "comment": "breath: 29 steps to WALLY's trigger 3,23, planned (plan_walk.cjs VictoryRoad_1F 15,40 3,23: out of HOPE's and ALBERT's sight, and over the 7-9,25-26 bridge deck rather than under it: plan_walk tracks the player's elevation through elevation-15 tiles since C434)"
+    },
+    {
+      "walk": "up",
+      "tiles": 11
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "walk": "left",
+      "tiles": 10
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "arrive": {
+        "label": "wally"
+      }
+    },
+    {
+      "expectText": "WALLY:"
+    },
+    {
+      "waitForBattleText": "What will",
+      "maxFrames": 1800
+    },
+    {
+      "comment": "C435 guard: no moveFor, slot 1 every turn for every mon (the button-masher). rc-u-5 plays the same battle as a reader (moveFor GLALIE/NINETALES_HOENN → 2, MAGNETON → 3) and wins."
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "You're strong",
+          "whited out"
+        ],
+        "any": true,
+        "replace": true,
+        "maxTurns": 60
+      }
+    },
+    {
+      "screenshot": "victory-road-wally-masher-end"
+    },
+    {
+      "expectBattleSummary": {
+        "outcome": "loss"
+      }
+    }
+  ]
+}
