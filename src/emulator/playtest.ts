@@ -23,7 +23,22 @@ import { CHECKPOINT_NAMES } from "./checkpoints.js";
 import { SAVEBLOCK1_REGISTERED_ITEM } from "./scenario.js";
 import { ARTIFACTS_DIR } from "../utils/paths.js";
 import { BUTTONS, EmulatorSession, segmentFiles, type Button, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
-import { SE_PLAYERS, cryToneAddresses, findCryStart, findSoundStart, markStarts, sampleCryPlayers, sampleSePlayers, songHeaderAddress } from "./sound.js";
+import {
+  SE_PLAYERS,
+  cryToneAddresses,
+  findCryStart,
+  findSoundStart,
+  markStarts,
+  sePlayerActive,
+  sampleBgmPlayer,
+  sampleCryPlayers,
+  sampleSePlayers,
+  songHeaderAddress,
+  soundNames,
+  startedIds,
+  type CryPlayerSample,
+  type SePlayerSample,
+} from "./sound.js";
 import { BATTLE_POKEMON_PERSONALITY_OFFSET, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
@@ -259,6 +274,18 @@ const StepSchema = z.union([
   }),
   /** Set saved VAR_*s mid-test, e.g. VAR_REPEL_STEP_COUNT after a catch so the walk back meets no wild battle. */
   z.strictObject({ setVar: z.record(z.string().regex(/^VAR_[A-Z0-9_]+$/), z.number().int().min(0).max(0xffff)) }),
+  /**
+   * Set or clear saved FLAG_*s mid-test (C433: carry story state a chain skips). Not FLAG_TEMP_* (every map
+   * load clears them). Refused while a field script runs, like warp. Follow it with a `warp` so ON_TRANSITION
+   * scripts and object hide flags take effect.
+   */
+  z.strictObject({
+    setFlag: z
+      .record(z.string().regex(/^FLAG_[A-Z0-9_]+$/), z.boolean())
+      .refine((flags) => !Object.keys(flags).some((f) => f.startsWith("FLAG_TEMP_")), {
+        message: "setFlag: FLAG_TEMP_* flags are cleared on every map load; set the scene's saved flag instead",
+      }),
+  }),
   z.strictObject({ expectScreen: z.string() }),
   z.strictObject({
     /** "battle", "overworld" (field script finished too), or a gMain.callback2 name like "CB2_BagMenuRun". */
@@ -397,6 +424,15 @@ const StepSchema = z.union([
    * playtest's "fromSegment". Only on the free overworld, like warp.
    */
   z.strictObject({ saveSegment: SegmentName }),
+  z.strictObject({
+    /**
+     * Report-only arrival record (C433): from now until the player has control (script idle, no field box,
+     * overworld, held 30 frames) or a battle starts, tap A while a field script runs and log every box, every
+     * SE / cry / music start and party HP before and after (PlaytestResult.arrivals). Fails only when neither
+     * happens within maxFrames (default 1800): a freeze. Use it right after a map change or a scene's trigger.
+     */
+    arrive: z.strictObject({ label: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), maxFrames: z.number().int().positive().optional() }),
+  }),
 ]);
 
 export const PlaytestSchema = z
@@ -478,6 +514,8 @@ export interface PlaytestResult {
   battleLog?: string[];
   /** One summary per battle in battleLog (summarizeBattles), refreshed after every battleTurns step. */
   battleSummaries?: BattleSummary[];
+  /** One record per `arrive` step, in order (summarizeArrival). */
+  arrivals?: ArrivalSummary[];
   /** Values a step observed and logged (e.g. expectBattle's foe personality + nature), in order. */
   notes?: string[];
   screenshots: string[];
@@ -517,9 +555,11 @@ const asList = (s: string | string[]) => (typeof s === "string" ? [s] : s);
 const flatten = (s: string) =>
   s.replace(/\s+/g, " ").replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
 
-/** A talk transcript without its `[screen: …]`, `[answered …]` and `[sound: …]` markers: the message boxes alone. */
+/** A talk transcript without its `[screen: …]`, `[answered …]`, `[sound: …]`, `[cry: …]` and `[arrive: …]` markers: the message boxes alone. */
 export const messageBoxes = (transcript: readonly string[]) =>
-  transcript.filter((b) => !b.startsWith("[screen:") && !b.startsWith("[answered") && !b.startsWith("[sound:") && !b.startsWith("[cry:"));
+  transcript.filter(
+    (b) => !b.startsWith("[screen:") && !b.startsWith("[answered") && !b.startsWith("[sound:") && !b.startsWith("[cry:") && !b.startsWith("[arrive:"),
+  );
 
 export interface RunOptions extends StartOptions {
   /** Directory for this test's screenshots (created on demand). */
@@ -645,6 +685,29 @@ async function runStep(
 
   if ("warp" in step) {
     await warp(s, step.warp.map, step.warp.x, step.warp.y);
+    return;
+  }
+
+  if ("setFlag" in step) {
+    if (!(await s.scriptIdle())) fail("setFlag: a field script is still running (finish it with talk first)");
+    for (const [name, value] of Object.entries(step.setFlag)) {
+      try {
+        await s.setFlag(name, value);
+      } catch (err) {
+        fail(`setFlag: ${(err as Error).message}`);
+      }
+    }
+    return;
+  }
+
+  if ("arrive" in step) {
+    const { label, maxFrames = 1800 } = step.arrive;
+    const summary = summarizeArrival(await arrive(s, label, maxFrames));
+    (result.arrivals ??= []).push(summary);
+    result.transcripts.push([`[arrive: ${label}]`, ...summary.boxTexts]);
+    if (summary.framesToControl === null && !summary.battle) {
+      fail(`arrive ${label}: control did not return within ${maxFrames} frames (freeze?); boxes ${JSON.stringify(summary.boxTexts)}`);
+    }
     return;
   }
 
@@ -1834,6 +1897,160 @@ async function expectControl(s: EmulatorSession, dir: z.infer<typeof Direction>,
   judge(before, box ? await snap() : after, box);
 }
 
+/** One thing an `arrive` step saw, at a frame counted from the step's start (C433). */
+export type ArrivalEvent = { frame: number; kind: "box"; text: string } | { frame: number; kind: "sound"; name: string };
+
+/** What an `arrive` step recorded; summarizeArrival turns it into the report row. */
+export interface ArrivalRecord {
+  label: string;
+  /** Where the player stood when the step ended. */
+  map: string;
+  x: number;
+  y: number;
+  /** Party HP per slot at the step's start and end. */
+  hpBefore: number[];
+  hpAfter: number[];
+  events: ArrivalEvent[];
+  /** Frame the player had control from (the start of the 30-frame hold), or null (a battle started, or a freeze). */
+  controlFrame: number | null;
+  battle: boolean;
+  /** The music playing when the step ended (a MUS_* name), or null when the music player is idle. */
+  bgm: string | null;
+}
+
+/** One `arrive` row in report.json (PlaytestResult.arrivals). */
+export interface ArrivalSummary {
+  label: string;
+  map: string;
+  x: number;
+  y: number;
+  firstBox: string | null;
+  boxes: number;
+  boxTexts: string[];
+  /** The last SE / cry / music start before the player had control (before the battle, if one started). */
+  lastSoundBeforeControl: string | null;
+  sounds: string[];
+  bgm: string | null;
+  hpBefore: number[];
+  hpAfter: number[];
+  /** Some slot's HP rose while no box was shown: a heal nobody announced. */
+  silentHeal: boolean;
+  framesToControl: number | null;
+  battle: boolean;
+}
+
+/** The report row of one `arrive` step. Pure. */
+export function summarizeArrival(record: ArrivalRecord): ArrivalSummary {
+  const boxTexts = record.events.flatMap((e) => (e.kind === "box" ? [e.text] : []));
+  const sounds = record.events.filter((e) => e.kind === "sound");
+  const beforeControl = record.controlFrame === null ? sounds : sounds.filter((e) => e.frame <= record.controlFrame!);
+  const healed = record.hpAfter.some((hp, i) => i < record.hpBefore.length && hp > record.hpBefore[i]);
+  return {
+    label: record.label,
+    map: record.map,
+    x: record.x,
+    y: record.y,
+    firstBox: boxTexts[0] ?? null,
+    boxes: boxTexts.length,
+    boxTexts,
+    lastSoundBeforeControl: beforeControl.length ? (beforeControl.at(-1) as { name: string }).name : null,
+    sounds: sounds.map((e) => (e as { name: string }).name),
+    bgm: record.bgm,
+    hpBefore: [...record.hpBefore],
+    hpAfter: [...record.hpAfter],
+    silentHeal: healed && boxTexts.length === 0,
+    framesToControl: record.controlFrame,
+    battle: record.battle,
+  };
+}
+
+/** Frames the player must stay free (script idle, no box, overworld) for an `arrive` to call it control. */
+export const ARRIVE_CONTROL_HOLD = 30;
+
+/**
+ * The `arrive` step: frame by frame, records sound starts and field boxes (pressing A through them, like
+ * talk; B through a battle that is still closing when the step starts) until the player holds control for
+ * ARRIVE_CONTROL_HOLD frames, a new battle starts, or maxFrames pass. Report-only: the caller fails a freeze.
+ */
+async function arrive(s: EmulatorSession, label: string, maxFrames: number): Promise<ArrivalRecord> {
+  const names = await soundNames(s, fs.readFileSync(s.sourcePath("include/constants/songs.h"), "utf8"));
+  const hpBefore = (await s.readState()).party.map((m) => m.hp);
+  const events: ArrivalEvent[] = [];
+  for (const start of s.warpStarts ?? []) {
+    events.push({ frame: 0, kind: "sound", name: start.player === "cry" ? names.cry(start.id) : names.song(start.id) });
+  }
+  s.warpStarts = undefined;
+  const buffer = s.symbols.address("gStringVar4");
+  let se: SePlayerSample[] = await sampleSePlayers(s);
+  let cry: CryPlayerSample[] = await sampleCryPlayers(s);
+  let bgm = await sampleBgmPlayer(s);
+  let seBase = s.seSamples ?? se;
+  let cryBase = s.crySamples ?? cry;
+  let closingBattle = (await s.callbacks()).callback2 === "BattleMainCB2";
+  // A box still printing holds current text; otherwise gStringVar4 may hold an old one, so forget it.
+  // (sFieldMessageBoxMode drops to 0 once a box has printed, while it still waits for A.)
+  if (!(await fieldBoxOpen(s))) await s.write(buffer, Uint8Array.of(0xff));
+  let lastText = "";
+  let held = 0;
+  let pressLeft = 0;
+  let pressButton: Button = "A";
+  let controlFrame: number | null = null;
+  let battle = false;
+  for (let f = 0; f < maxFrames; f++) {
+    if (pressLeft > 0) {
+      await s.hold(pressLeft > 10 ? [pressButton] : []); // hold 2 frames, release 10, like talk
+      pressLeft--;
+    }
+    await s.run(1);
+    const seNow = await sampleSePlayers(s);
+    const cryNow = await sampleCryPlayers(s);
+    const bgmNow = await sampleBgmPlayer(s);
+    for (const id of startedIds([bgm], [bgmNow], (p) => p.header)) if (id !== undefined) events.push({ frame: f, kind: "sound", name: names.song(id) });
+    for (const id of startedIds(se, seNow, (p) => p.header)) if (id !== undefined) events.push({ frame: f, kind: "sound", name: names.song(id) });
+    for (const id of startedIds(cry, cryNow, (p) => p.tone)) if (id !== undefined) events.push({ frame: f, kind: "sound", name: names.cry(id) });
+    seBase = markStarts(seBase, se, seNow, (p) => p.header, { header: 0, status: 0 });
+    cryBase = markStarts(cryBase, cry, cryNow, (p) => p.tone, { tone: 0, status: 0 });
+    [se, cry, bgm] = [seNow, cryNow, bgmNow];
+
+    const { callback2 } = await s.callbacks();
+    if (callback2 === "BattleMainCB2") {
+      held = 0;
+      if (!closingBattle) {
+        battle = true;
+        break;
+      }
+      if (pressLeft === 0) [pressButton, pressLeft] = ["B", 12];
+      continue;
+    }
+    closingBattle = false;
+    if (callback2 !== "CB2_Overworld") {
+      held = 0;
+      continue;
+    }
+    const text = await s.readText(buffer);
+    if (text.trim() && text !== lastText) {
+      events.push({ frame: f, kind: "box", text });
+      lastText = text;
+    }
+    if (!(await fieldBoxOpen(s)) && (await s.scriptIdle())) {
+      if (++held >= ARRIVE_CONTROL_HOLD) {
+        controlFrame = f - ARRIVE_CONTROL_HOLD + 1;
+        break;
+      }
+      continue;
+    }
+    // A script is running: tap A like talk does (a printed box waits for it; A answers YES).
+    held = 0;
+    if (pressLeft === 0) [pressButton, pressLeft] = ["A", 12];
+  }
+  await s.hold([]);
+  s.seSamples = seBase;
+  s.crySamples = cryBase;
+  const st = await s.readState();
+  const bgmName = sePlayerActive(bgm) ? names.song(bgm.header) : null;
+  return { label, map: st.map, x: st.x, y: st.y, hpBefore, hpAfter: st.party.map((m) => m.hp), events, controlFrame, battle, bgm: bgmName };
+}
+
 /** The walkTo route: one direction per tile, the row (x) first unless yFirst. */
 export function walkToDirections(fromX: number, fromY: number, toX: number, toY: number, yFirst: boolean): z.infer<typeof Direction>[] {
   const across = Array<z.infer<typeof Direction>>(Math.abs(toX - fromX)).fill(toX < fromX ? "left" : "right");
@@ -2226,19 +2443,28 @@ async function warp(s: EmulatorSession, map: string, x: number, y: number): Prom
   // frame, so a sound or cry that starts here counts for the next expectSound/expectCry (markStarts).
   let se = await sampleSePlayers(s);
   let cry = await sampleCryPlayers(s);
+  let bgm = await sampleBgmPlayer(s);
   let seBase = s.seSamples ?? se;
   let cryBase = s.crySamples ?? cry;
+  const starts: NonNullable<EmulatorSession["warpStarts"]> = [];
   for (let f = 0; f < 360 && (f < 60 || !(await s.scriptIdle())); f++) {
     await s.run(1);
     const seNow = await sampleSePlayers(s);
     const cryNow = await sampleCryPlayers(s);
+    const bgmNow = await sampleBgmPlayer(s);
     seBase = markStarts(seBase, se, seNow, (p) => p.header, { header: 0, status: 0 });
     cryBase = markStarts(cryBase, cry, cryNow, (p) => p.tone, { tone: 0, status: 0 });
+    // The same starts, named later by an `arrive` step (C433).
+    for (const id of startedIds([bgm], [bgmNow], (p) => p.header)) if (id !== undefined) starts.push({ player: "bgm", id });
+    for (const id of startedIds(se, seNow, (p) => p.header)) if (id !== undefined) starts.push({ player: "se", id });
+    for (const id of startedIds(cry, cryNow, (p) => p.tone)) if (id !== undefined) starts.push({ player: "cry", id });
     se = seNow;
     cry = cryNow;
+    bgm = bgmNow;
   }
   s.seSamples = seBase;
   s.crySamples = cryBase;
+  s.warpStarts = starts;
   const st = await s.readState();
   if (st.map !== map || st.x !== x || st.y !== y) fail(`warp: player is on ${st.map} ${st.x},${st.y}, expected ${map} ${x},${y}`);
 }

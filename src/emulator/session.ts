@@ -27,6 +27,7 @@ import {
   decodePartyMon,
   facingName,
   parseLayout,
+  withFlagBit,
   type Facing,
   type Layout,
   type PartyMon,
@@ -140,6 +141,8 @@ export class EmulatorSession {
   seSamples: SePlayerSample[] | undefined;
   /** Cry players at the last expectCry (or when the field appeared at boot): sound.ts. */
   crySamples: CryPlayerSample[] | undefined;
+  /** Sounds that started during the last `warp` (SE/music header or cry tone), for the next `arrive` (C433). */
+  warpStarts: { player: "se" | "cry" | "bgm"; id: number }[] | undefined;
   /** The ROM file this session loaded (a scenario's patched copy): saveSegment copies it. */
   private romFile = "";
 
@@ -457,6 +460,25 @@ export class EmulatorSession {
     const sb1 = await this.deref("gSaveBlock1Ptr");
     const byte = await this.readU8(sb1 + layout.saveBlock1Flags + (id >> 3));
     return ((byte >> (id & 7)) & 1) === 1;
+  }
+
+  /** Sets or clears a FLAG_* in the save block (not the special/temporary 0x4000+ range), like flag() reads it. */
+  async setFlag(name: string, value: boolean): Promise<void> {
+    const layout = await this.getLayout();
+    const id = this.constant(name);
+    if (id >= layout.flagsCount) throw new Error(`${name} (0x${id.toString(16)}) is not a saved flag`);
+    const addr = (await this.deref("gSaveBlock1Ptr")) + layout.saveBlock1Flags + (id >> 3);
+    await this.write(addr, Uint8Array.of(withFlagBit(await this.readU8(addr), id & 7, value)));
+  }
+
+  /** A file of the pokeemerald checkout this ROM was built from, e.g. "include/constants/songs.h". */
+  sourcePath(rel: string): string {
+    return path.join(this.sourceDir, rel);
+  }
+
+  /** A species id's SPECIES_* name, from the ROM's headers. */
+  speciesName(id: number): string {
+    return this.getNames().speciesName(id);
   }
 
   /** Reads a VAR_* from the save block (not the special 0x8000+ vars). */

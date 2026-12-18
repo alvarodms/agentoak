@@ -1,0 +1,30 @@
+{
+  "name": "rc-u-2-mt-pyre",
+  "checks": "C433 RC walk, unturned branch, segment 2 (carried from rc-u-fortree, produces rc-u-pyre): bridge to mt-pyre-lantern-theft-walkdown's state, warp to the summit 23,8, play the orb theft on 23,7 (Archie's boxes, the MAGMA EMBLEM), then walk down column 23: the 'Still warm' lantern (21,16) is on screen from 23,12, and the walk passes it. Arrivals recorded by `arrive`.",
+  "fromSegment": "rc-u-fortree",
+  "steps": [
+    { "comment": "BRIDGE from mt-pyre-lantern-theft-walkdown's scenario: flags FLAG_SYS_POKEMON_GET, FLAG_SYS_POKEDEX_GET (already set by the chain's checkpoint, not re-set) and VAR_MT_PYRE_STATE 0 (set below; already 0, no played beat touches it). No hide flags: no removeobject scene lies between Badge 6 and the theft on this path. EMPTY STRETCH: Route 120, Route 121, LILYCOVE (rival, Aqua at the hideout cove), Mt. Pyre exterior and 1F-6F, and the summit's lower grunts are not walked." },
+    { "comment": "harness aid, not story: refresh the repel set in rc-u-1 so its wear-off box does not land mid-walk (a real player re-uses one; no wild battle is part of this walk)" },
+    { "setVar": { "VAR_REPEL_STEP_COUNT": 250 } },
+    { "setVar": { "VAR_MT_PYRE_STATE": 0 } },
+    { "warp": { "map": "MAP_MT_PYRE_SUMMIT", "x": 23, "y": 8 } },
+    { "arrive": { "label": "pyre-summit" } },
+    { "expectObject": { "id": "LOCALID_MT_PYRE_SUMMIT_ARCHIE", "visible": true } },
+    { "expectFlag": { "FLAG_TEMP_1": true } },
+    { "walk": "up" },
+    { "arrive": { "label": "pyre-after-theft", "maxFrames": 5400 } },
+    { "expectText": ["We're pulling out!", "The BLUE ORB and RED ORB must never", "MAGMA EMBLEM"] },
+    { "expectVar": { "VAR_MT_PYRE_STATE": 1 } },
+    { "expectFlag": { "FLAG_TEMP_1": false } },
+    { "expectObject": { "id": "LOCALID_MT_PYRE_SUMMIT_ARCHIE", "absent": true } },
+    { "expectControl": "down" },
+    { "comment": "breath: down column 23 from 23,8; the lantern (21,16) comes on screen at 23,12, 4 steps after the expectControl step" },
+    { "walkTo": { "x": 23, "y": 12 } },
+    { "expectObject": { "id": "LOCALID_MT_PYRE_SUMMIT_LANTERN", "x": 21, "y": 16, "visible": true, "facing": "down" } },
+    { "screenshot": "rc-u-04-lantern" },
+    { "comment": "walk past the lantern: 23,12 → 23,17, 5 more steps (row 16 passed at the 4th); nothing stops the player" },
+    { "walkTo": { "x": 23, "y": 17 } },
+    { "expectControl": "down" },
+    { "saveSegment": "rc-u-pyre" }
+  ]
+}

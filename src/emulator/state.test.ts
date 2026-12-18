@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LAYOUT, LAYOUT_COUNT, decodeBattleMon, decodePartyMon, facingName, parseLayout, type Layout } from "./state.js";
+import { LAYOUT, LAYOUT_COUNT, decodeBattleMon, decodePartyMon, facingName, parseLayout, withFlagBit, type Layout } from "./state.js";
 
 // Vanilla Emerald offsets, as the ROM's gPlaytestLayout reports them.
 const VANILLA: Layout = {
@@ -94,5 +94,23 @@ describe("decodeBattleMon", () => {
 describe("facingName", () => {
   it("maps DIR_* values", () => {
     expect([0, 1, 2, 3, 4, 9].map(facingName)).toEqual(["none", "down", "up", "left", "right", "none"]);
+  });
+});
+
+describe("withFlagBit (setFlag, C433)", () => {
+  it("sets a bit and leaves the others", () => {
+    expect(withFlagBit(0b1000_0001, 3, true)).toBe(0b1000_1001);
+    expect(withFlagBit(0, 7, true)).toBe(0x80);
+  });
+  it("clears a bit and leaves the others", () => {
+    expect(withFlagBit(0xff, 0, false)).toBe(0xfe);
+    expect(withFlagBit(0b0101_0101, 6, false)).toBe(0b0001_0101);
+  });
+  it("is idempotent", () => {
+    expect(withFlagBit(withFlagBit(0x42, 1, true), 1, true)).toBe(0x42);
+    expect(withFlagBit(withFlagBit(0x42, 0, false), 0, false)).toBe(0x42);
+  });
+  it("refuses a bit outside 0-7", () => {
+    expect(() => withFlagBit(0, 8, true)).toThrow("0-7");
   });
 });

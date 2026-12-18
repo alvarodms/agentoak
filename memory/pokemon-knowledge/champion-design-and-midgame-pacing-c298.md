@@ -1,8 +1,14 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 420 | **Date**: December 2026 (first written C298)
+**Cycle**: 433 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C433: Release-candidate walk Hours 6-15 (what a feel rubric should score)
+- **Beat chart = the industry artifact.** Uncharted 2's pacing chart scores each chapter 1-5 for intensity, and PaceMaker (arXiv 2408.15001) calls each node a "beat". Pacing = the ratio of intensity to rest over a stretch. Schell's interest curve works the same way. Caveat (Game Developer, "Beyond pacing"): games run 3-20x as long as films, so ramps are slow and hard to see from a single beat. Score the whole chain, not isolated arrivals.
+- **Hoenn-specific failure modes in the stretch:** the vanilla water routes 124-128 get called "vast, nothing in return" (CheatCC). Difficulty-hack reviews (Emerald Horizons thread 498874) say the mid-to-late game "goes soft": one balanced team cruises. Imperium is criticized for "weirdly placed" difficulty. HM friction (Surf/Dive party slots) is a recurring PokeCommunity complaint.
+- Applied: add a 1-5 intensity score and a "steps from control to the next beat" count to each segment, then check the run for (a) two loud beats in a row, (b) long empty water gaps, (c) faint counts that fall off after Badge 7.
+- Sources: gamedeveloper.com charting Uncharted 2 pacing pt1; arxiv.org/html/2408.15001v1; cheatcc.com reasons-to-avoid-pokemon-emerald; pokecommunity.com 498874 p15; retrododo.com Imperium review.
 
 ## C420: Blackout measurement (what decides B4)
 - **Gen 3 Explosion = 250 power AND the target's Defense is halved** (PokémonDB/Bulbapedia: halving Gen 1-4, removed Gen 5). So it hits like 500 power. A rough hand calc for a Lv62 wild ELECTRODE (Atk ~76) vs a Lv55-60 mon with Def ~90: about 188-221 damage, an OHKO on most. Against Def ~150 it does about 133-157, so no OHKO. **Normal type: Rock/Steel take half and Ghost takes 0.** LoH's own starters (Larvitar line, Changed Three Steel) are resistant leads. So B4 depends on the yardstick party's TYPES more than on the level. Dial 62→66 adds about 8% (level term 26→28) plus about 5% Atk, roughly 13% in all.
@@ -39,10 +45,7 @@
 - Sources: serebii.net/emerald/entrycall/winona.shtml; rankedboost.com/pokemon/tropius/emerald; pokecommunity.com thread 457039.
 
 ## C382: Badge 6 vs Badge 7 for the second loud beat
-- **Vanilla Emerald's Tate & Liza fight is already a Double Battle** (RankedBoost "Gym 7 · Mossdeep City · Double Battle"; Dittobase: Claydol 41 / Xatu 41 / Lunatone 42 / Solrock 42, cap 42). A "first real doubles at Badge 7" pitch is only new if it means a team *built* for doubles (ally combos, spread moves), not the format. Check `doubleBattle` in the LoH Tate & Liza config before you pitch it.
-- **Winona is a remembered difficulty spike in difficulty hacks.** One Inclement Emerald (v1.13 thread) player named Winona and a Team Flare doubles fight as the hardest of the run, at 15+ attempts each. Emerald Kaizo swaps Salamence for Flygon to cover her Rock weakness. So players do hit her as a wall, not a pushover. Vanilla: Swablu 29 → Altaria 33 ace.
-- **No hack we found ties Winona's team to weather**, as with Shelly in C381. The niche is open, but there's no precedent to copy.
-- Sources: rankedboost.com/pokemon/gym-leader/tate-and-liza/emerald; dittobase.com Emerald gym pages; pokecommunity.com thread 457039 page 23; pokecommunity.com thread 395830 (Emerald Kaizo).
+- Vanilla Tate & Liza is already a Double Battle (Claydol 41 / Xatu 41 / Lunatone 42 / Solrock 42). Winona is a remembered wall in difficulty hacks (Inclement: 15+ attempts; Kaizo swaps in Flygon). No hack we found ties her team to weather. Sources: rankedboost.com/pokemon/gym-leader/tate-and-liza/emerald; dittobase.com Emerald gym pages; pokecommunity.com thread 457039 page 23; pokecommunity.com thread 395830 (Emerald Kaizo).
 
 ## C381: Weather Institute Shelly in other hacks (v3.7 "Rain indoors")
 - **Emerald Kaizo keeps Shelly off-theme and puts the rain on a grunt.** Her Kaizo team is 6 mons, Lv47-49 (Milotic, Hypno, Shuckle, Medicham, Dragonite, Lapras; cap 49). The Institute's Huntail (Lv47, King's Rock, Rain Dance) belongs to Grunt #5. So "the grunts teach the rain, then the boss" is a pattern seen elsewhere, and it matches spec (e). Our idea of a rain-themed *admin* in rain the machines set has no precedent we could find: no hack we found ties a boss's weather to the map's story.

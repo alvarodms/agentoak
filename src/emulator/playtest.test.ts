@@ -55,6 +55,8 @@ import {
   summarizeBattles,
   talkStopsAt,
   walkToDirections,
+  summarizeArrival,
+  type ArrivalRecord,
   type PlaytestResult,
 } from "./playtest.js";
 import { PLAYTESTS_DIR, formatReport, preflight } from "./run-playtests.js";
@@ -1130,5 +1132,101 @@ describe("expectBattle nature / personality (C413)", () => {
   });
   it("treats the personality as unsigned", () => {
     expect(checkFoeNature({ nature: 0xffffffff % 25 }, 0xffffffff)).toBeNull();
+  });
+});
+
+describe("setFlag step (C433)", () => {
+  it("parses FLAG_ names with true/false and refuses FLAG_TEMP_* and non-flags", () => {
+    const steps = [{ setFlag: { FLAG_BADGE06_GET: true, FLAG_HIDE_MT_PYRE_SUMMIT_MAXIE: false } }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ setFlag: { FLAG_TEMP_1: true } }] })).toThrow("FLAG_TEMP_");
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ setFlag: { VAR_X: true } }] })).toThrow();
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ setFlag: { FLAG_X: 1 } }] })).toThrow();
+  });
+});
+
+describe("arrive step (C433)", () => {
+  const base: ArrivalRecord = {
+    label: "fortree",
+    map: "MAP_FORTREE_CITY",
+    x: 0,
+    y: 8,
+    hpBefore: [100, 90],
+    hpAfter: [100, 90],
+    events: [],
+    controlFrame: 30,
+    battle: false,
+    bgm: "MUS_FORTREE",
+  };
+
+  it("parses a kebab label and an optional maxFrames", () => {
+    const steps = [{ arrive: { label: "pyre-after-theft" } }, { arrive: { label: "x", maxFrames: 600 } }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ arrive: { label: "Fortree City" } }] })).toThrow();
+  });
+
+  it("keeps [arrive: …] markers out of the box count", () => {
+    expect(messageBoxes(["[arrive: fortree]", "Hello"])).toEqual(["Hello"]);
+  });
+
+  it("summarizes an arrival with no box and no sound", () => {
+    expect(summarizeArrival(base)).toEqual({
+      label: "fortree",
+      map: "MAP_FORTREE_CITY",
+      x: 0,
+      y: 8,
+      firstBox: null,
+      boxes: 0,
+      boxTexts: [],
+      lastSoundBeforeControl: null,
+      sounds: [],
+      bgm: "MUS_FORTREE",
+      hpBefore: [100, 90],
+      hpAfter: [100, 90],
+      silentHeal: false,
+      framesToControl: 30,
+      battle: false,
+    });
+  });
+
+  it("records boxes and the last sound before control, not sounds after it", () => {
+    const got = summarizeArrival({
+      ...base,
+      controlFrame: 200,
+      events: [
+        { frame: 10, kind: "sound", name: "SE_PIN" },
+        { frame: 40, kind: "box", text: "The lantern is gone." },
+        { frame: 90, kind: "sound", name: "CRY SPECIES_AZUMARILL" },
+        { frame: 120, kind: "box", text: "…" },
+        { frame: 260, kind: "sound", name: "SE_DOOR" },
+      ],
+    });
+    expect(got.firstBox).toBe("The lantern is gone.");
+    expect(got.boxes).toBe(2);
+    expect(got.lastSoundBeforeControl).toBe("CRY SPECIES_AZUMARILL");
+    expect(got.sounds).toEqual(["SE_PIN", "CRY SPECIES_AZUMARILL", "SE_DOOR"]);
+    expect(got.silentHeal).toBe(false);
+  });
+
+  it("flags a heal with no box as silent, and a heal with boxes as announced", () => {
+    expect(summarizeArrival({ ...base, hpAfter: [100, 120] }).silentHeal).toBe(true);
+    const nurse = summarizeArrival({ ...base, hpAfter: [100, 120], events: [{ frame: 5, kind: "box", text: "We hope to see you again!" }] });
+    expect(nurse.silentHeal).toBe(false);
+    expect(nurse.boxTexts).toEqual(["We hope to see you again!"]);
+  });
+
+  it("reports a battle start with no control frame", () => {
+    const got = summarizeArrival({
+      ...base,
+      controlFrame: null,
+      battle: true,
+      events: [
+        { frame: 12, kind: "sound", name: "MUS_ENCOUNTER_FEMALE" },
+        { frame: 30, kind: "box", text: "You're not from here." },
+      ],
+    });
+    expect(got.battle).toBe(true);
+    expect(got.framesToControl).toBeNull();
+    expect(got.lastSoundBeforeControl).toBe("MUS_ENCOUNTER_FEMALE");
   });
 });

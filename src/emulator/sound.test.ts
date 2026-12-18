@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cryId, findCryStart, findSoundStart, markStarts, sePlayerActive, type CryPlayerSample, type SePlayerSample } from "./sound.js";
+import { cryId, findCryStart, findSoundStart, markStarts, sePlayerActive, startedIds, type CryPlayerSample, type SePlayerSample } from "./sound.js";
 import { messageBoxes, parsePlaytest } from "./playtest.js";
 
 const SKETCH = 0x086f0000;
@@ -132,5 +132,16 @@ describe("markStarts (warp)", () => {
     expect(markStarts([finished(OTHER), idle, idle], [playing(OTHER), idle, idle], [playing(SKETCH), idle, idle], id, idle)[0]).toEqual(idle);
     const base = [playing(SKETCH), idle, idle];
     expect(markStarts(base, [playing(SKETCH), idle, idle], [finished(SKETCH), idle, idle], id, idle)).toEqual(base);
+  });
+});
+
+describe("startedIds (arrive, C433)", () => {
+  const playing = (header: number): SePlayerSample => ({ header, status: 1 });
+  const stopped = (header: number): SePlayerSample => ({ header, status: 0 });
+  it("reports a new playing header, or the same one restarting, per player", () => {
+    expect(startedIds([playing(5), stopped(7)], [playing(9), playing(7)], (p) => p.header)).toEqual([9, 7]);
+  });
+  it("ignores a song still playing, a stopped one and an empty player", () => {
+    expect(startedIds([playing(5), playing(7), stopped(0)], [playing(5), stopped(8), playing(0)], (p) => p.header)).toEqual([undefined, undefined, undefined]);
   });
 });

@@ -121,3 +121,9 @@ export function decodeBattleMon(raw: Buffer, layout: Layout): PartyMon {
     maxHp: raw.readUInt16LE(layout.battlePokemonMaxHp),
   };
 }
+
+/** A flags byte with bit `bit` (0-7) set or cleared; setFlag's bit math (FLAG_* id >> 3 picks the byte, id & 7 the bit). */
+export function withFlagBit(byte: number, bit: number, value: boolean): number {
+  if (!Number.isInteger(bit) || bit < 0 || bit > 7) throw new Error(`flag bit must be 0-7, got ${bit}`);
+  return value ? (byte | (1 << bit)) & 0xff : byte & ~(1 << bit) & 0xff;
+}

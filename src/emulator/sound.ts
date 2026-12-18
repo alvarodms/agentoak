@@ -134,3 +134,82 @@ export function markStarts<T extends { status: number }>(baseline: readonly T[],
     return started ? blank : b;
   });
 }
+
+/*
+ * Arrival records (C433 `arrive`): every sound that starts, named. Music plays on gMPlayInfo_BGM (same
+ * MusicPlayerInfo header/status as the SE players); a header is named by a reverse lookup over
+ * include/constants/songs.h ids → gSongTable headers, a cry tone by gCryTable index → species.
+ */
+export const BGM_PLAYER = "gMPlayInfo_BGM";
+
+/** Reads songHeader and status of the music player. */
+export async function sampleBgmPlayer(s: EmulatorSession): Promise<SePlayerSample> {
+  const buf = await s.read(s.symbols.address(BGM_PLAYER), 8);
+  return { header: buf.readUInt32LE(0), status: buf.readUInt32LE(4) };
+}
+
+/**
+ * For each player, the id (header or tone) that started between two consecutive frame samples, or
+ * undefined: a new id that is playing, or the same id going from stopped to playing (markStarts' rule).
+ */
+export function startedIds<T extends { status: number }>(prev: readonly T[], cur: readonly T[], id: (p: T) => number): (number | undefined)[] {
+  return cur.map((now, i) => {
+    const before = prev[i];
+    const active = (p: T) => sePlayerActive({ header: 0, status: p.status });
+    if (!active(now) || id(now) === 0) return undefined;
+    return !before || id(before) !== id(now) || !active(before) ? id(now) : undefined;
+  });
+}
+
+/** Reverse lookups for arrival sounds: SE/MUS header address → name, cry tone address → "CRY SPECIES_X". */
+export interface SoundNames {
+  song(header: number): string;
+  cry(tone: number): string;
+}
+
+const soundNameCache = new WeakMap<EmulatorSession, SoundNames>();
+
+/** Builds (once per session) the header and tone reverse lookups. */
+export async function soundNames(s: EmulatorSession, songsHeader: string): Promise<SoundNames> {
+  const cached = soundNameCache.get(s);
+  if (cached) return cached;
+  const ids = new Map<number, string>();
+  for (const m of songsHeader.matchAll(/^\s*#define\s+((?:SE|MUS|PH)_[A-Z0-9_]+)\s+(0x[0-9A-Fa-f]+|\d+)\b/gm)) {
+    const id = Number(m[2]);
+    if (id < 0x7fff && !ids.has(id)) ids.set(id, m[1]);
+  }
+  const count = Math.max(...ids.keys()) + 1;
+  const table = await s.read(s.symbols.address("gSongTable"), count * SONG_TABLE_ENTRY_SIZE);
+  const songs = new Map<number, string>();
+  for (const [id, name] of ids) {
+    const header = table.readUInt32LE(id * SONG_TABLE_ENTRY_SIZE);
+    if (!songs.has(header)) songs.set(header, name);
+  }
+  // Cry ids: species 1..CELEBI cry as species-1; TREECKO onwards through gSpeciesIdToCryId.
+  const cryOwner = new Map<number, number>();
+  const treecko = s.constant("SPECIES_TREECKO");
+  const celebi = s.constant("SPECIES_CELEBI");
+  for (let species = 1; species <= celebi; species++) cryOwner.set(species - 1, species);
+  const toCry = s.symbols.get("gSpeciesIdToCryId");
+  const hoenn = await s.read(toCry.address, toCry.size);
+  for (let i = 0; i + 1 < hoenn.length; i += 2) {
+    const cry = hoenn.readUInt16LE(i);
+    if (!cryOwner.has(cry)) cryOwner.set(cry, treecko + i / 2);
+  }
+  const tables = ["gCryTable", "gCryTable_Reverse"].map((t) => s.symbols.address(t));
+  const names: SoundNames = {
+    song: (header) => songs.get(header) ?? `song@0x${header.toString(16)}`,
+    cry: (tone) => {
+      for (const base of tables) {
+        const offset = tone - base;
+        if (offset >= 0 && offset % TONE_DATA_SIZE === 0) {
+          const species = cryOwner.get(offset / TONE_DATA_SIZE);
+          if (species !== undefined) return `CRY ${s.speciesName(species)}`;
+        }
+      }
+      return `cry@0x${tone.toString(16)}`;
+    },
+  };
+  soundNameCache.set(s, names);
+  return names;
+}
