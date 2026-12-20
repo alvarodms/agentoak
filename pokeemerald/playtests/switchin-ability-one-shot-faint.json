@@ -1,0 +1,27 @@
+{
+  "name": "switchin-ability-one-shot-faint",
+  "checks": "C437 UNDERTOW switch-in message fires once when SWAMPERT_HOENN replaces a fainted Pokémon (the path Steven's Champion fight uses; C436 softlock: message looped forever)",
+  "scenario": {
+    "map": "MAP_SHOAL_CAVE_LOW_TIDE_LOWER_ROOM",
+    "x": 18,
+    "y": 7,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET"
+    ],
+    "party": [
+      { "species": "SPECIES_MAGIKARP", "level": 5, "hpPercent": 1 },
+      { "species": "SPECIES_SWAMPERT_HOENN", "level": 60, "ability": 1 }
+    ]
+  },
+  "steps": [
+    { "face": "up" },
+    { "talk": true },
+    { "waitFor": "battle" },
+    { "expectBattle": { "opponent": "SPECIES_MUDKIP_HOENN" } },
+    { "waitForBattleText": "What will" },
+    { "battleTurns": { "move": 1, "until": ["fainted", "UNDERTOW"], "maxTurns": 3, "replace": true } },
+    { "waitForBattleText": "What will", "fresh": true },
+    { "screenshot": "after-replace" }
+  ]
+}

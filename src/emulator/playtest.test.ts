@@ -58,6 +58,7 @@ import {
   summarizeArrival,
   blockingObject,
   battleMessageButton,
+  missingTexts,
   WALK_WAIT_FRAMES,
   WALK_WAIT_STEP,
   type ArrivalRecord,
@@ -1269,5 +1270,14 @@ describe("battleMessageButton (C434)", () => {
     expect(battleMessageButton("Stop learning CRUNCH?")).toBe("A");
     expect(battleMessageButton("Delete a move to make room for\nCRUNCH?")).toBe("B");
     expect(battleMessageButton("Foe MUK used ICE PUNCH!")).toBe("B");
+  });
+});
+
+describe("missingTexts (battleSwitch expect, C437)", () => {
+  it("lists the strings no message of the turn showed", () => {
+    const seen = ["Go! SWAMPERT!", "SWAMPERT's UNDERTOW\nstirs below the surface!"];
+    expect(missingTexts(seen, ["UNDERTOW"])).toEqual([]);
+    expect(missingTexts(seen, ["UNDERTOW", "FEY FLAME"])).toEqual(["FEY FLAME"]);
+    expect(missingTexts([], [])).toEqual([]);
   });
 });

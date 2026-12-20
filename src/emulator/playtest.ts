@@ -345,6 +345,8 @@ const StepSchema = z.union([
     battleSwitch: z.strictObject({
       slot: z.number().int().min(2).max(6),
       forbid: Strings.optional(),
+      /** (C437) Each string must show in some message of the switch turn, e.g. a switch-in ability's text. */
+      expect: Strings.optional(),
     }),
   }),
   z.strictObject({
@@ -1009,7 +1011,7 @@ async function runStep(
   }
 
   if ("battleSwitch" in step) {
-    await battleSwitch(s, step.battleSwitch.slot, asList(step.battleSwitch.forbid ?? []));
+    await battleSwitch(s, step.battleSwitch.slot, asList(step.battleSwitch.forbid ?? []), asList(step.battleSwitch.expect ?? []));
     return;
   }
 
@@ -1059,6 +1061,10 @@ const battleText = async (s: EmulatorSession) => flatten(await s.readText("gDisp
 
 /** The first of `forbid` that `text` contains, if any. */
 const forbidden = (text: string, forbid: readonly string[]) => forbid.find((x) => text.includes(flatten(x)));
+
+/** The `expect` strings no message in `seen` contains (battleSwitch `expect`, C437). */
+export const missingTexts = (seen: readonly string[], expect: readonly string[]) =>
+  expect.filter((x) => !seen.some((t) => flatten(t).includes(flatten(x))));
 
 /**
  * Taps B until the battle message contains `want` (and differs from
@@ -1616,9 +1622,10 @@ async function shiftToPartyMenuSlot(
  * FIGHT / BAG / POKéMON / RUN), move the party menu cursor from slot 1 down to
  * `slot` (party position, 1-based), choose SHIFT, then tap B through the turn until
  * the next "What will" (returns there). Fails if the party menu never opens or closes,
- * if the battle ends during the turn, or if a message shows a `forbid` string.
+ * if the battle ends during the turn, or if a message shows a `forbid` string,
+ * or (C437) if no message of the turn contains one of `expect`.
  */
-async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly string[]): Promise<void> {
+async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly string[], expect: readonly string[] = []): Promise<void> {
   const label = `battleSwitch slot ${slot}`;
   await waitForBattleText(s, "What will", 1800);
   await shiftToPartyMenuSlot(s, label, () => slot);
@@ -1630,6 +1637,8 @@ async function battleSwitch(s: EmulatorSession, slot: number, forbid: readonly s
     if ((await s.callbacks()).callback2 !== "BattleMainCB2") fail(`battleSwitch: battle ended during the switch turn; seen ${JSON.stringify(seen)}`);
     text = await battleText(s);
     if (text.includes("What will") && text !== stale) {
+      const missing = missingTexts(seen, expect);
+      if (missing.length) fail(`${label}: the switch turn never showed ${JSON.stringify(missing)}; seen ${JSON.stringify(seen)}`);
       await s.run(30); // let the action menu take input
       return;
     }

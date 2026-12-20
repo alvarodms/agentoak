@@ -2580,14 +2580,22 @@ u8 AbilityBattleEffects(u8 caseID, u8 battler, u8 ability, u8 special, u16 moveA
                 }
                 break;
             case ABILITY_FEY_FLAME:
-                BattleScriptPushCursorAndCallback(BattleScript_FeyFlameActivates);
-                gBattleScripting.battler = battler;
-                effect++;
+                if (!(gSpecialStatuses[battler].switchInMsgShown))
+                {
+                    gSpecialStatuses[battler].switchInMsgShown = 1;
+                    BattleScriptPushCursorAndCallback(BattleScript_FeyFlameActivates);
+                    gBattleScripting.battler = battler;
+                    effect++;
+                }
                 break;
             case ABILITY_UNDERTOW:
-                BattleScriptPushCursorAndCallback(BattleScript_UndertowActivates);
-                gBattleScripting.battler = battler;
-                effect++;
+                if (!(gSpecialStatuses[battler].switchInMsgShown))
+                {
+                    gSpecialStatuses[battler].switchInMsgShown = 1;
+                    BattleScriptPushCursorAndCallback(BattleScript_UndertowActivates);
+                    gBattleScripting.battler = battler;
+                    effect++;
+                }
                 break;
             case ABILITY_INTIMIDATE:
                 if (!(gSpecialStatuses[battler].intimidatedMon))
