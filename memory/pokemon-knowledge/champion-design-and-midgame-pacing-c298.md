@@ -1,8 +1,16 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 435 | **Date**: December 2026 (first written C298)
+**Cycle**: 436 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C436: League check vs WALLY (how to compare)
+- **The E4 is an attrition gauntlet, not five boss fights.** Players and guides describe the League's difficulty as the run of fights *without a Pokémon Center* (Retro Dodo: go in "several levels above what seems necessary"; GamesRadar calls the Victory Road → League stretch the hardest because of the attrition). Insurgence Hard mode bans items in battle for both the player and the E4 "for fairness", so items between fights are part of what the gauntlet measures.
+- **So a per-fight faint count can't settle "League easier than Wally".** Report two numbers: (a) per-member faints with a full heal before each member (directly comparable to WALLY's single fight), and (b) the carried no-heal chain Sidney → Champion (cumulative faints, HP% entering each door). Only (a) is evidence for the "lower Wally's ace" dial; (b) is the gauntlet's own texture.
+- **Vanilla gap reference** (Serebii/RankedBoost): Wally VR ace GARDEVOIR 45; Sidney 46-49, Phoebe 47-51, Glacia 48-53, Drake 50-55, Wallace 57-58. The vanilla League out-levels Wally by +4 from the first door, which is why "Wally harder than Sidney" reads as a mistake only if (a) shows it.
+- **Overpowered-catch warning** (PokeCommunity thread 179967): catching Rayquaza before the League makes the E4 "too easy". LoH's saga is postgame, so the rc-u-5 party is the right yardstick; never carry a legendary into the check.
+- No source found comparing a hack's VR rival with its E4 directly (two searches, C436).
+- Sources: retrododo.com hardest-pokemon-games; gamesradar.com pokewalkthrough/26; wiki.p-insurgence.com Pokémon_League; serebii.net/emerald/elite.shtml; pokecommunity.com 179967.
 
 ## C435: Is a Victory Road Wally peak intended? + text-box trims
 - **Convention: Victory Road IS the pre-League peak.** Emerald Kaizo's VR gauntlet ends on a final trainer (Winstrate Vito) "much stronger than the previous trainers", and TV Tropes ranks the dungeon second only to the E4. In Emerald Wally Version, a player wrote "in Victory Road... Wally came and almost wrecked us" as a highlight, not a complaint. ORAS fans (Bulbagarden) remember the VR Wally fight for its *staging*: new music, a more confident Wally, a new area. Mega Gallade is the one threat guides warn about.

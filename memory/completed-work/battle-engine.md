@@ -22,6 +22,8 @@
 | FEY FLAME | 82 | 310 | Torchic/Combusken/Blaziken_Hoenn (0), Blaze slot 1 | `pokemon.c` CalculateBaseDamage + switch-in msg | 1.5x power vs burned target, any move |
 | UNDERTOW | 83 | 311 | Mudkip/Marshtomp/Swampert_Hoenn (0), Torrent slot 1 (Guts removed) | `pokemon.c` CalculateBaseDamage + switch-in msg | 1.3x power, any move, if holder already took damage this turn |
 
+**Switch-in message guard (C436)**: FEY FLAME and UNDERTOW's switch-in messages are one-shot via `gSpecialStatuses[battler].switchInMsgShown` (`include/battle.h` SpecialStatus; checked and set in `src/battle_util.c` ABILITYEFFECT_ON_SWITCHIN). Before it, any mid-battle send-out of a Torchic/Mudkip-Hoenn line holder (Steven's SWAMPERT/BLAZIKEN, or the player's own) looped the message forever: Cmd_switchineffects re-runs while the effect returns nonzero (failure-patterns C436).
+
 **Next free IDs: ABILITY 84 (ABILITIES_COUNT=84), STRINGID 384 (BATTLESTRINGS_COUNT=384).**
 
 Every ability touches `include/constants/abilities.h` (ID + ABILITIES_COUNT), `src/data/text/abilities.h` (description string, gAbilityNames, gAbilityDescriptionPointers), `species_info.h`. C289 raised ABILITY_NAME_LENGTH 12→14 in `include/constants/global.h`.

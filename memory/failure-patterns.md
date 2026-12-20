@@ -45,6 +45,12 @@ Build failures and errors encountered, their causes, and how they were (or could
 **Symptom**: a saga/NPC branch reads FLAG_CAUGHT_X alone; a player who beat X instead stalls (C429 Birch: a knocked-out HO-OH sent the player back to an empty cave, "HO-OH awaits in the deepest chamber", until the next Hall of Fame). Variant: hall_of_fame.inc clears FLAG_DEFEATED_HO_OH so HO-OH can return, so a step after the Primal start must not depend on either HO-OH flag.
 **Rule**: every legend branch checks CAUGHT or DEFEATED (or a later saga flag), and shared text after it must not say "captured". Fixed class-wide by check_quest_chain Q1c: a step assuming FLAG_CAUGHT_X needs a case with FLAG_DEFEATED_X, or `catchOnly` with a reason.
 
+## Message-only switch-in ability loops forever on a mid-battle send-out (C436) — CRITICAL
+**Symptom**: league-a-steven hung on turn 4: "Foe SWAMPERT's UNDERTOW stirs below the surface!" printed, then page 1 again, forever (the screen looked like a stalled printer at "hit bac"). Every Champion fight would softlock when SWAMPERT_HOENN (4th) came in after a faint, and FEY_FLAME (BLAZIKEN_HOENN, 5th) did the same. A playtest had never sent one in mid-battle.
+**Cause**: `Cmd_switchineffects` doesn't advance its script pointer while `AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN)` returns nonzero, so it re-runs after the pushed ability script's end3. Vanilla switch-in abilities are one-shot by state (weather already set, intimidatedMon, traced). The FEY_FLAME (C310) and UNDERTOW (C311) cases pushed their message unconditionally. Battle start doesn't loop (switchInAbilitiesCounter), so lead mons never showed it.
+**Fix**: `gSpecialStatuses[battler].switchInMsgShown` (include/battle.h; SpecialStatusesClear resets it after each action), checked and set in both cases in src/battle_util.c.
+**Rule**: any new ABILITYEFFECT_ON_SWITCHIN case must change state that makes its own condition false, or set a one-shot bit. Test it with a mon that comes in after a faint, not only as a lead.
+
 ## Archived (C390)
 - Budget: absolute `/__w/agentoak/agentoak/` paths, no `cd`; start edits by action ~15-25; cap planning research ~60 actions (C110-308).
 - Read before Edit; paths start `/__w/agentoak/agentoak/`, never `/w/` (C256-307).
@@ -59,6 +65,7 @@ Build failures and errors encountered, their causes, and how they were (or could
 Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 
 ## Anticipated Pitfalls
+- **Seed battles at the first "What will" with seedRng; never compare unseeded carried battles (C436)**: `{ "seedRng": 1 }` right after a battle's first `waitForBattleText "What will"` writes gRngValue, so frames before it no longer matter. C436 proved it: Wallace's ceremony trim shortened everything before WALLY, and the seeded WALLY fights (rc-u-5 10t/2 faints, masher 14t/4 faints LOSS) did not move. Sweep with `npm run playtest -- --seed <n>` (it overrides producers' seeds too, so the carried party can differ by seed). A comparison across battles is valid only when both are seeded and run over the same seeds.
 - **Carried-save RNG (C435)**: any text or frame change upstream in an rc chain shifts the RNG every later segment's battles roll on. C435's Tate & Liza/Pyre trims flipped rc-u-4's slot-1 Wallace from a 0-faint WIN to a 4-faint LOSS (4 METEOR MASH misses). When a downstream battle flips after an unrelated edit, read battleLog for misses or crits before blaming balance. Fix the walk's play (moveFor/switchFor, as a player would), not the trainer, and never loosen `outcome`. Guards like victory-road-wally-masher-loses can flip the same way ([c435-tone-patches.md](completed-work/c435-tone-patches.md)).
 - **Species IDs**: Only valid SPECIES_* constants from `constants/species.h`.
 - **C89 only**: Default agbcc build. No `//` comments, no declarations after statements.
