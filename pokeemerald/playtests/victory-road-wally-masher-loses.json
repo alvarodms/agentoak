@@ -180,6 +180,12 @@
       "comment": "C435 guard: no moveFor, slot 1 every turn for every mon (the button-masher). rc-u-5 plays the same battle as a reader (moveFor GLALIE/NINETALES_HOENN → 2, MAGNETON → 3) and wins."
     },
     {
+      "comment": "C438: seeded at the first prompt (same seed as rc-u-5's reader) so upstream text/frame edits cannot flip this guard (C435)."
+    },
+    {
+      "seedRng": 1
+    },
+    {
       "battleTurns": {
         "move": 1,
         "until": [

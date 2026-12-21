@@ -111,6 +111,8 @@ SootopolisCity_Gym_1F_EventScript_JuanDefeated::
 	waitfanfare
 	closemessage
 	delay 30
+	msgbox SootopolisCity_Gym_1F_Text_WallaceSummit, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_ENABLE_JUAN_MATCH_CALL
 	release
 	end
@@ -118,7 +120,6 @@ SootopolisCity_Gym_1F_EventScript_JuanDefeated::
 SootopolisCity_Gym_1F_EventScript_GiveWaterPulse::
 	giveitem ITEM_TM_WATER_PULSE
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_BagIsFull
-	msgbox SootopolisCity_Gym_1F_Text_ExplainWaterPulse, MSGBOX_DEFAULT
 	setflag FLAG_RECEIVED_TM_WATER_PULSE
 	return
 
@@ -283,14 +284,8 @@ SootopolisCity_Gym_1F_Text_ReceivedRainBadge:
 	.string "from WALLACE.$"
 
 SootopolisCity_Gym_1F_Text_ExplainRainBadgeTakeThis:
-	.string "Having the RAIN BADGE shall assure you\n"
-	.string "the full obedience of all your POKéMON\l"
-	.string "to your every command.\p"
-	.string "The RAIN BADGE also allows the use\n"
-	.string "of the HM move WATERFALL to scale\l"
-	.string "walls of cascading water.\p"
-	.string "And, so that you never forget the\n"
-	.string "battle we shared, take this…$"
+	.string "With the RAIN BADGE, you may\n"
+	.string "scale any WATERFALL. And this…$"
 
 SootopolisCity_Gym_1F_Text_ExplainWaterPulse:
 	.string "The TECHNICAL MACHINE I handed you\n"
@@ -312,6 +307,10 @@ SootopolisCity_Gym_1F_Text_JuanPostBattle:
 	.string "The one who waits at the summit\n"
 	.string "has seen more of this new HOENN\l"
 	.string "than I ever will.\p"
+	.string "Show him what you've seen.$"
+
+SootopolisCity_Gym_1F_Text_WallaceSummit:
+	.string "The one at the summit waits.\n"
 	.string "Show him what you've seen.$"
 
 SootopolisCity_Gym_1F_Text_GoGetFortreeBadge:

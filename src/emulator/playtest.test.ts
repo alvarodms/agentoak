@@ -56,6 +56,9 @@ import {
   talkStopsAt,
   walkToDirections,
   summarizeArrival,
+  countPages,
+  SEED_MARK,
+  seedMarker,
   blockingObject,
   battleMessageButton,
   missingTexts,
@@ -1184,6 +1187,7 @@ describe("arrive step (C433)", () => {
       firstBox: null,
       boxes: 0,
       boxTexts: [],
+      pages: 0,
       lastSoundBeforeControl: null,
       sounds: [],
       bgm: "MUS_FORTREE",
@@ -1279,5 +1283,35 @@ describe("missingTexts (battleSwitch expect, C437)", () => {
     expect(missingTexts(seen, ["UNDERTOW"])).toEqual([]);
     expect(missingTexts(seen, ["UNDERTOW", "FEY FLAME"])).toEqual(["FEY FLAME"]);
     expect(missingTexts([], [])).toEqual([]);
+  });
+});
+
+describe("seedRng step and arrival pages (C438)", () => {
+  it("accepts u32 seeds and rejects everything else", () => {
+    for (const seedRng of [0, 1, 0xffffffff]) expect(parsePlaytest({ ...MINIMAL, steps: [{ seedRng }] }).steps).toEqual([{ seedRng }]);
+    for (const seedRng of [-1, 1.5, 2 ** 32, "1"]) expect(() => parsePlaytest({ ...MINIMAL, steps: [{ seedRng }] })).toThrow();
+  });
+
+  it("writes the [seed N] marker", () => {
+    expect(seedMarker(1)).toBe("[seed 1]");
+    expect(seedMarker(0xffffffff).startsWith(SEED_MARK)).toBe(true);
+  });
+
+  it("gives each battle the last seed before its first prompt; unseeded battles have none", () => {
+    const win = (foe: string) => ["What will A do?", `Foe ${foe} fainted! `, "Player defeated X! "];
+    expect(summarizeBattles(win("B"))[0].seed).toBeUndefined();
+    const got = summarizeBattles([seedMarker(1), ...win("B"), seedMarker(2), ...win("C"), ...win("D")]);
+    expect(got.map((b) => b.seed)).toEqual([1, 2, 2]);
+    expect(got.map((b) => b.turns)).toEqual([1, 1, 1]);
+    // a seed written mid-battle (after the first prompt) belongs to the next battle, not this one
+    const mid = summarizeBattles(["What will A do?", seedMarker(3), "Foe B fainted! ", "Player defeated X! ", ...win("C")]);
+    expect(mid.map((b) => b.seed)).toEqual([undefined, 3]);
+  });
+
+  it("counts pages: 1 per box plus 1 per paragraph break", () => {
+    expect(countPages([])).toBe(0);
+    expect(countPages(["STEVEN: Hi.\nLine two."])).toBe(1);
+    expect(countPages(["one\n\ntwo\n\nthree"])).toBe(3);
+    expect(countPages(["one\n\ntwo", "three"])).toBe(3);
   });
 });

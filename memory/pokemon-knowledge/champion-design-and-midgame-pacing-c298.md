@@ -1,8 +1,14 @@
 # Champion Design & Mid-Game Encounter Pacing — ROM Hack Patterns
 
-**Cycle**: 437 | **Date**: December 2026 (first written C298)
+**Cycle**: 438 | **Date**: December 2026 (first written C298)
 
 ---
+
+## C438: Which boxes to cut in a badge ceremony / hand-off
+- **Players mash through leader talk, and the cost of mashing is losing the "where next" line.** PokeCommunity "do you read the dialogue" (543365): one player skips leader and villain talk ("let's just fight already!") and admits they "miss out on where I'm supposed to go next because I was mashing B". So the line that sends the player on must survive the trim, ideally as the LAST box (the one a masher lands on).
+- **Repeated tutorials are the recognised bloat, not story.** GamesRadar (Legends Z-A) asks for skippable tutorials. Iwao (Legends: Arceus director, via hard-drive.net) said the copy-pasted intro text goes unnoticed because players skip it. By badge 8 a TM "how to use it" box is the 8th repeat: cut it first. A Bulbagarden counterpoint defends type tips, but only for the early game.
+- **No hack found that documents trimming post-gym TM text** (one search). Hacks fix friction with systems (reusable TMs, buyable TMs in Crystal Clear, no HM teaching), not by rewriting leader text. So a text trim is not an established pattern; it is judgment.
+- Sources: pokecommunity.com threads 543365, 531059; gamesradar.com Legends Z-A skipping tutorials; hard-drive.net ?p=14399; bulbagarden.net 94077; tvtropes PokemonCrystalClear.
 
 ## C437: Steven-to-cave (dread or admin) + a reading on Drake
 - **Vanilla Emerald itself is the reference for this hand-off.** Steven sends the player to Sootopolis, the Cave of Origin has one path to Wallace, and Wallace explains the crisis (Bulbapedia Walkthrough Part 16). Emerald's cave is *smaller* than RS's. So between Steven and the climax the vanilla game already cuts walking and leaves the words in place.

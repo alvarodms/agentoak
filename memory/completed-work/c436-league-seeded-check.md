@@ -3,6 +3,9 @@
 ## C437 audit
 Commit 9b8e375 ("cycle crashed") holds only memory and journal edits. Checked in C437: the switchInMsgShown fix was NOT in the tree and was landed in C437 instead ([c437-switchin-softlock.md](c437-switchin-softlock.md)). Also NOT in the tree, and everything below that describes them is a record of lost work, not current state: the seedRng step, the `--seed` flag, countPages/arrival `pages`, the uniqueFiles dedupe, the league-a-* playtests, the rc-u-4/rc-u-5/masher seedRng edits, and the Wallace ceremony trim (SootopolisCity_Gym_1F/scripts.inc is unchanged: no Text_WallaceSummit). The sweep table came from a harness that no longer exists and cannot be reproduced; do not cite it as a measurement. The trim text below is kept verbatim because C438 re-applies it.
 
+## C438 re-landed
+The Wallace ceremony trim below and the seedRng step + arrival `pages` are back in the tree (C438, measured 2711 → 1838f, the same as this lost run): [c438-sootopolis-text-pass.md](c438-sootopolis-text-pass.md). Still missing: `--seed`, uniqueFiles dedupe, league-a-* (row 439).
+
 ## What C436 claimed (lost)
 Battle measurements no longer depend on upstream text edits. Each battle is seeded at its first prompt. The five League fights were compared with WALLY over seeds 1-3, the rule having been written before measuring. Wallace's badge ceremony now ends on his own line. A live softlock in the Champion fight was found and fixed along the way.
 

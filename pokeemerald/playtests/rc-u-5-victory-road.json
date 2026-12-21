@@ -45,6 +45,8 @@
     { "waitForBattleText": "What will", "maxFrames": 1800 },
     { "screenshot": "rc-u-13-wally" },
     { "comment": "measured C434: slot-1 spam LOSES here (4 faints to 3; METEOR MASH misses and resists into MAGNETON, GLALIE ICE BEAMs SALAMENCE, MAGNETON paralyses and walls MANECTRIC). WALLY is Lv56-58 x6 with 3 FULL RESTOREs. The walk plays it as a player who reads the foe: moveFor GLALIE and NINETALES_HOENN → slot 2 (SALAMENCE FLAMETHROWER), MAGNETON → slot 3 (METAGROSS EARTHQUAKE; slot 4 BRICK BREAK lost to paralysis, measured C434)" },
+    { "comment": "C438: seeded at the first prompt so upstream text/frame edits (Sootopolis trims, carried RNG) cannot move this fight (C435 flip)" },
+    { "seedRng": 1 },
     { "battleTurns": {"move": 1, "moveFor": {"SPECIES_GLALIE": 2, "SPECIES_NINETALES_HOENN": 2, "SPECIES_MAGNETON": 3}, "until": ["You're strong", "whited out"], "any": true, "replace": true, "maxTurns": 60} },
     { "expectBattleSummary": {"outcome": "win"} },
     { "arrive": {"label": "wally-after", "maxFrames": 3600} },

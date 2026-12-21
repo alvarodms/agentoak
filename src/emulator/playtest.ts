@@ -121,6 +121,13 @@ const StepSchema = z.union([
     times: z.number().int().positive().optional(),
   }),
   z.strictObject({ wait: z.number().int().positive() }),
+  z.strictObject({
+    /**
+     * Write this u32 to gRngValue (C438), so every roll from here on is fixed no matter how many frames came
+     * before. Put it after a battle's first "What will" prompt and before battleTurns. Logs `[seed N]` to battleLog.
+     */
+    seedRng: z.number().int().min(0).max(0xffffffff),
+  }),
   z.strictObject({ walk: Direction, tiles: z.number().int().positive().optional() }),
   z.strictObject({ face: Direction }),
   z.strictObject({
@@ -657,6 +664,14 @@ async function runStep(
   }
 
   if ("wait" in step) return s.run(step.wait);
+
+  if ("seedRng" in step) {
+    const buf = new Uint8Array(4);
+    new DataView(buf.buffer).setUint32(0, step.seedRng, true);
+    await s.write(s.symbols.address("gRngValue"), buf);
+    (result.battleLog ??= []).push(seedMarker(step.seedRng));
+    return;
+  }
 
   if ("walk" in step) {
     for (let i = 0; i < (step.tiles ?? 1); i++) {
@@ -1992,8 +2007,15 @@ export interface ArrivalSummary {
   firstBoxFrame: number | null;
   /** Sound starts before the first box (all of them when no box came), in order. */
   soundsBeforeFirstBox: string[];
+  /** Pages shown: 1 per box plus 1 per \p inside it (countPages, C438). */
+  pages: number;
   /** Walk waits for an NPC since the previous `arrive` (set by the step, not summarizeArrival). */
   walkWaits?: number;
+}
+
+/** Pages across boxes: each box is 1 page plus 1 per paragraph break (decodeGameText writes \p as "\n\n"). Pure. */
+export function countPages(boxTexts: readonly string[]): number {
+  return boxTexts.reduce((n, t) => n + t.split("\n\n").length, 0);
 }
 
 /** The report row of one `arrive` step. Pure. */
@@ -2011,6 +2033,7 @@ export function summarizeArrival(record: ArrivalRecord): ArrivalSummary {
     firstBox: boxTexts[0] ?? null,
     boxes: boxTexts.length,
     boxTexts,
+    pages: countPages(boxTexts),
     lastSoundBeforeControl: beforeControl.length ? (beforeControl.at(-1) as { name: string }).name : null,
     sounds: sounds.map((e) => (e as { name: string }).name),
     bgm: record.bgm,
@@ -2143,6 +2166,8 @@ async function fleeWildBattle(s: EmulatorSession): Promise<void> {
 
 export interface BattleSummary {
   index: number;
+  /** The seedRng value in force at this battle's first "What will" prompt (C438); absent when unseeded, so old reports stay byte-identical. */
+  seed?: number;
   outcome: "win" | "loss" | "unknown";
   /** "What will … do?" prompts battleTurns answered. */
   turns: number;
@@ -2182,6 +2207,10 @@ export interface BattleSummary {
 
 /** battleLog marker battleTurns appends with the party's HP % when it returns. */
 const PARTY_HP_MARK = "[party hp% ";
+/** battleLog marker the seedRng step appends: `[seed 1]` (C438). */
+export const SEED_MARK = "[seed ";
+export const seedMarker = (seed: number) => `${SEED_MARK}${seed}]`;
+const parseSeedMarker = (m: string) => (m.startsWith(SEED_MARK) ? Number(m.slice(SEED_MARK.length, -1)) : undefined);
 /**
  * battleLog marker a partner battle writes before a new message when any battler's HP changed since the last one:
  * `[battlers 112:85,376:120,375:0,229:96]` = species:hp per battler in gBattleMons order. foeHitsBySide reads it.
@@ -2347,14 +2376,22 @@ export function summarizePartner(
  */
 export function summarizeBattles(log: readonly string[]): BattleSummary[] {
   const battles: string[][] = [[]];
+  // seeds[i]: the last seedRng marker before battle i's first "What will" prompt (C438)
+  const seeds: (number | null)[] = [];
+  let lastSeed: number | null = null;
   for (const m of log) {
+    lastSeed = parseSeedMarker(m) ?? lastSeed;
     const cur = battles.at(-1)!;
     const won = (m.includes("What will") || m.startsWith(PARTNER_PARTY_MARK)) && cur.some((x) => isWin(x) || isLoss(x));
     const nextWild = WILD_APPEARED.test(m) && cur.some((x) => x.includes("What will"));
     if (won || nextWild) battles.push([m]);
     else cur.push(m);
+    if (m.includes("What will") && seeds[battles.length - 1] === undefined) seeds[battles.length - 1] = lastSeed;
   }
-  return battles.filter((b) => b.length).map((b, i) => summarizeBattle(b, i));
+  return battles
+    .map((b, i) => ({ b, seed: seeds[i] ?? null }))
+    .filter(({ b }) => b.length)
+    .map(({ b, seed }, i) => ({ ...summarizeBattle(b, i), ...(seed !== null && { seed }) }));
 }
 
 type SummaryBounds = {
