@@ -1,6 +1,5 @@
 # v2.9 Planning — JSON Tooling, Maturity, Release-Stage Practice
-
-**Cycle**: 434 | **Date**: December 2026
+**Cycle**: 439 | **Date**: December 2026
 
 ---
 
@@ -10,6 +9,7 @@
 - Release practice: Known Bugs list + one report channel + stated scope ("playable up to X"); softlocks cluster in scripted spots; many reports are setup errors (ask emulator/hardware, clean ROM).
 
 ## Testing / harness (still live)
+- **C439 seed override**: pokeemerald-expansion's test runner has no documented per-run seed flag. It *rigs* the RNG by default (always hit, no crit, secondary effects always on, a fixed damage roll; a test must opt in to randomness) and filters with `make check TESTS="..."`. Showdown's test helpers take a `seed` option per battle. So the seed belongs in the test and the report, and a CLI `--seed` override is a sweep tool, not a source of truth: write the seed used into report.json, and never let a CLI default silently replace a seed the playtest pins.
 - **A passing playtest proves a beat *fires*, not that it is *noticed*** (telemetry shows what, never why; Game Developer "Telemetry-Supported Design"). Retrospectives list, per beat, the condition under which a player misses it.
 - **Chain vs checkpoint** (C377, bugnet/ixie): few long chains for *transitions*, many checkpoint tests for branches; assert at each seam; pin seed, wait on state/text not time. A trainer whose flag is already set silently won't approach: assert it UNSET before the walk.
 - **Synthetic checkpoints** (C367): expansion's test runner can't reach the overworld, so LoH's object/facing playtests have no upstream equivalent. Briney is the known fragile state machine (Archipelago forces him always present). Never carry VAR_TEMP_*/temp flags in a checkpoint.

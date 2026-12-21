@@ -478,13 +478,29 @@ export interface LoadedPlaytest {
   error?: string;
 }
 
-/** Loads every playtest, keeping unparseable files as entries with an error. */
+/**
+ * The files with each one kept once (its first occurrence), in order, compared
+ * by resolved path so "a/x.json" and "./a/x.json" are the same file. C439: a
+ * file passed explicitly and found again in its folder was loaded twice
+ * ("segment has two producer playtests: rc-u-5-victory-road, rc-u-5-victory-road").
+ */
+export function uniqueFiles(files: string[]): string[] {
+  const seen = new Set<string>();
+  return files.filter((file) => {
+    const key = path.resolve(file);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** Loads every playtest once (uniqueFiles), keeping unparseable files as entries with an error. */
 export function loadPlaytestFiles(paths: string[]): LoadedPlaytest[] {
-  const files = paths.flatMap((p) =>
+  const files = uniqueFiles(paths.flatMap((p) =>
     fs.statSync(p).isDirectory()
       ? fs.readdirSync(p).filter((f) => f.endsWith(".json")).sort().map((f) => path.join(p, f))
       : [p],
-  );
+  ));
   return files.map((file) => {
     try {
       const json: unknown = JSON.parse(fs.readFileSync(file, "utf8"));

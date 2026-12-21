@@ -43,6 +43,7 @@ import {
   judgeControl,
   loadPlaytestFiles,
   loadPlaytests,
+  uniqueFiles,
   messageBoxes,
   parsePlaytest,
   PARTY_MENU_SLOT_ID,
@@ -201,6 +202,25 @@ describe("loadPlaytestFiles", () => {
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }
+  });
+
+  it("loads a file passed explicitly and found again in its folder once (C439)", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "oak-pt-"));
+    try {
+      fs.writeFileSync(path.join(dir, "one.json"), JSON.stringify({ ...MINIMAL, name: "one" }));
+      fs.writeFileSync(path.join(dir, "two.json"), JSON.stringify({ ...MINIMAL, name: "two" }));
+      expect(loadPlaytestFiles([dir, path.join(dir, "one.json")]).map((l) => l.name)).toEqual(["one", "two"]);
+      expect(loadPlaytestFiles([path.join(dir, "two.json"), dir]).map((l) => l.name)).toEqual(["two", "one"]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("uniqueFiles", () => {
+  it("keeps the first occurrence of each resolved path, in order (C439)", () => {
+    expect(uniqueFiles(["a/x.json", "./a/x.json", "a/y.json"])).toEqual(["a/x.json", "a/y.json"]);
+    expect(uniqueFiles([path.resolve("a/y.json"), "a/x.json", "a/y.json"])).toEqual([path.resolve("a/y.json"), "a/x.json"]);
   });
 });
 

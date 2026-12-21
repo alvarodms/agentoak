@@ -98,7 +98,8 @@ export async function runSuite(opts: SuiteOptions = {}): Promise<SuiteRun> {
   const selected = pool.filter((p) => !opts.filter || p.name.includes(opts.filter));
   if (selected.length === 0) return { problems: [], results: [] };
   // A selected consumer pulls its producer chain in (from the inputs, else from pokeemerald/playtests/).
-  const all = opts.inputs?.length ? [...pool, ...loadPlaytestFiles([PLAYTESTS_DIR])] : pool;
+  // One load over inputs + folder, so a file passed explicitly is not loaded a second time (C439 uniqueFiles).
+  const all = opts.inputs?.length ? loadPlaytestFiles([...opts.inputs, PLAYTESTS_DIR]) : pool;
   let loaded: LoadedPlaytest[];
   let orderError: string | undefined;
   try {
