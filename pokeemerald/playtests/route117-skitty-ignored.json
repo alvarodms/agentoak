@@ -1,0 +1,264 @@
+{
+  "name": "route117-skitty-ignored",
+  "checks": "C442 v3.22 Catch me: optional and never in the way. After the third bolt the player walks round Skitty along row 18, on past it and up to the main road until it is unloaded, then comes back: it still waits at 40,17 facing right, nothing stopped the player, the tagged flag is not set",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 45,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17
+      }
+    },
+    {
+      "markCries": "after-bolt-1"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 42,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 45,
+        "y": 17
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-3",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 40,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 3
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-bolt-1",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 43,
+        "y": 17
+      }
+    },
+    {
+      "walkTo": {
+        "x": 43,
+        "y": 18
+      }
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 18
+      }
+    },
+    {
+      "screenshot": "walked-past"
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 7,
+        "yFirst": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "x": 37,
+        "y": 7
+      }
+    },
+    {
+      "comment": "ten rows away: Skitty is unloaded and must respawn where it stopped"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 18,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 38,
+        "y": 18
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 40,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 3
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_TAGGED": false
+      }
+    },
+    {
+      "screenshot": "still-waiting"
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

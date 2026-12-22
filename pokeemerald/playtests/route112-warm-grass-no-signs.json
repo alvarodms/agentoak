@@ -1,6 +1,6 @@
 {
-  "name": "route112-warm-grass-tiles",
-  "checks": "C440 v3.21 / C441: the scorched trail survives a real Route 111 walk-in (connection, not warp). Booted on Route 111 2,71 (screenshot trail-from-route111-2-71, C441), walks in to the trigger column's far end 37,51 (cry, screenshot cry-just-played, control back); metatiles 34,46 / 35,46 / 36,46 are METATILE_Lavaridge_AshGrass 0x207 (baked into Route112 map.bin, C441) and 37,46 stays 0x001; the player walks across all three into the grass at 33,46 (screenshot in-the-grass is the only one with row 46 fully on screen; the screen shows rows y-4..y+5). Known C441 finding, not checked here: on this approach the three tiles draw as Mauville signboards (see memory v321-warm-grass.md)",
+  "name": "route112-warm-grass-no-signs",
+  "checks": "C442 v3.21: no ash trail, so no signboards. On a real Route 111 walk-in (connection, not warp) Route 111 draws this strip with Mauville's metatile table, where AshGrass 0x207 is a sign (C441 shipped three). Walks in to the trigger column at 37,51 (the cry, control back); metatiles 34,46 / 35,46 / 36,46 / 37,46 are plain grass 0x001; the player walks across them into the tall grass at 33,46 (screenshot in-the-grass is the only one with row 46 fully on screen; the screen shows rows y-4..y+5)",
   "scenario": {
     "map": "MAP_ROUTE111",
     "x": 2,
@@ -27,7 +27,7 @@
       "seedRng": 1
     },
     {
-      "screenshot": "trail-from-route111-2-71"
+      "screenshot": "grass-from-route111-2-71"
     },
     {
       "walk": "left",
@@ -61,27 +61,27 @@
       "face": "up"
     },
     {
-      "screenshot": "trail-from-37-51"
+      "screenshot": "grass-from-37-51"
     },
     {
       "expectMetatile": {
         "x": 34,
         "y": 46,
-        "id": "0x207"
+        "id": "0x001"
       }
     },
     {
       "expectMetatile": {
         "x": 35,
         "y": 46,
-        "id": "0x207"
+        "id": "0x001"
       }
     },
     {
       "expectMetatile": {
         "x": 36,
         "y": 46,
-        "id": "0x207"
+        "id": "0x001"
       }
     },
     {

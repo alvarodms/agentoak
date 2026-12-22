@@ -1,0 +1,191 @@
+{
+  "name": "route117-skitty-leave-midway",
+  "checks": "C442 v3.22 Catch me: leaving resets the chase. After the first bolt the player walks back into Mauville and in again: Skitty is back at 49,17 facing right, VAR_TEMP_1 is 0, the tagged flag is not set, and it bolts again",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 45,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAUVILLE_CITY",
+        "x": 1,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 49,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 0
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_TAGGED": false
+      }
+    },
+    {
+      "screenshot": "back-at-the-start"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 45,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

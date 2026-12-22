@@ -1,0 +1,240 @@
+{
+  "name": "route117-skitty-dylan-midway",
+  "checks": "C442 v3.22 Catch me: DYLAN, who runs along row 16 beside the lane, can challenge the player in the middle of the chase (he loads after the second bolt). After the battle Skitty is still at 42,17 where that bolt left it, VAR_TEMP_1 is still 2, and the third bolt plays as usual",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 40,
+        "moves": [
+          "MOVE_FLAMETHROWER",
+          "MOVE_DOUBLE_KICK"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 45,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 42,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 46,
+        "y": 17
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "comment": "stands in his row until he runs up; his intro box then waits for A"
+    },
+    {
+      "wait": 600
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "battle"
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "until": [
+          "defeated"
+        ],
+        "maxTurns": 6
+      }
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 42,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "screenshot": "after-dylan"
+    },
+    {
+      "walkTo": {
+        "x": 46,
+        "y": 17
+      }
+    },
+    {
+      "walkTo": {
+        "x": 45,
+        "y": 17
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-3",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 40,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 3
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

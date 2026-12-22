@@ -4,6 +4,7 @@ Route117_MapScripts::
 
 Route117_OnTransition:
 	call Route117_EventScript_TryMoveDayCareMan
+	call Route117_EventScript_SkittySetup
 	end
 
 Route117_EventScript_TryMoveDayCareMan::
@@ -11,6 +12,203 @@ Route117_EventScript_TryMoveDayCareMan::
 	setobjectxyperm LOCALID_DAYCARE_MAN, 47, 6
 Route117_EventScript_StopMoveDayCareMan::
 	return
+
+@ C442 v3.22 "Catch me": Skitty plays only when the player walks in from Mauville
+@ (pos.x is 60 during a connection load, 59 after). Leaving the map resets the chase.
+@ VAR_TEMP_1: 0 waiting at 49,17; 1-3 bolts done (45,17 / 42,17 / 40,17); 4 no chase.
+Route117_EventScript_SkittySetup::
+	goto_if_set FLAG_ROUTE117_SKITTY_TAGGED, Route117_EventScript_SkittyAway
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_lt VAR_0x8004, 57, Route117_EventScript_SkittyAway
+	return
+
+Route117_EventScript_SkittyAway::
+	setflag FLAG_TEMP_1
+	setvar VAR_TEMP_1, 4
+	return
+
+Route117_EventScript_SkittyBolt1::
+	setvar VAR_TEMP_1, 1
+	lockall
+	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt1
+	waitmovement 0
+	waitmoncry
+	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
+	releaseall
+	end
+
+Route117_EventScript_SkittyBolt2::
+	setvar VAR_TEMP_1, 2
+	lockall
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt2
+	waitmovement 0
+	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
+	releaseall
+	end
+
+Route117_EventScript_SkittyBolt3::
+	setvar VAR_TEMP_1, 3
+	lockall
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt3
+	waitmovement 0
+	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
+	releaseall
+	end
+
+Route117_EventScript_Skitty::
+	lockall
+	faceplayer
+	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
+	goto_if_ne VAR_TEMP_1, 3, Route117_EventScript_SkittyNotYet
+	call_if_eq VAR_FACING, DIR_WEST, Route117_EventScript_SkittyNudgeRight
+	call_if_eq VAR_FACING, DIR_EAST, Route117_EventScript_SkittyNudgeLeft
+	call_if_eq VAR_FACING, DIR_NORTH, Route117_EventScript_SkittyNudgeDown
+	call_if_eq VAR_FACING, DIR_SOUTH, Route117_EventScript_SkittyNudgeUp
+	waitmoncry
+	call_if_eq VAR_FACING, DIR_EAST, Route117_EventScript_SkittyEscapeAround
+	call_if_ne VAR_FACING, DIR_EAST, Route117_EventScript_SkittyEscape
+	removeobject LOCALID_ROUTE117_SKITTY
+	setflag FLAG_ROUTE117_SKITTY_TAGGED
+	setvar VAR_TEMP_1, 4
+	releaseall
+	end
+
+Route117_EventScript_SkittyNotYet::
+	waitmoncry
+	releaseall
+	end
+
+Route117_EventScript_SkittyNudgeRight::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyNudgeRight
+	waitmovement 0
+	return
+
+Route117_EventScript_SkittyNudgeLeft::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyNudgeLeft
+	waitmovement 0
+	return
+
+Route117_EventScript_SkittyNudgeDown::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyNudgeDown
+	waitmovement 0
+	return
+
+Route117_EventScript_SkittyNudgeUp::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyNudgeUp
+	waitmovement 0
+	return
+
+Route117_EventScript_SkittyEscape::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyEscape
+	waitmovement 0
+	return
+
+@ The player stands on Skitty's west side, so it goes around them.
+Route117_EventScript_SkittyEscapeAround::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyEscapeAround
+	waitmovement 0
+	return
+
+Route117_Movement_SkittyBolt1:
+	emote_exclamation_mark
+	delay_16
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	delay_16
+	face_right
+	delay_16
+	step_end
+
+@ The long look back is the joke: never shorten it.
+Route117_Movement_SkittyBolt2:
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	delay_16
+	delay_16
+	face_right
+	delay_16
+	delay_16
+	step_end
+
+Route117_Movement_SkittyBolt3:
+	walk_faster_left
+	walk_faster_left
+	delay_16
+	face_right
+	jump_in_place_right
+	jump_in_place_right
+	step_end
+
+Route117_Movement_SkittyNudgeRight:
+	jump_in_place_right
+	jump_in_place_right
+	emote_heart
+	delay_16
+	delay_16
+	walk_in_place_faster_right
+	walk_in_place_faster_right
+	delay_16
+	step_end
+
+Route117_Movement_SkittyNudgeLeft:
+	jump_in_place_left
+	jump_in_place_left
+	emote_heart
+	delay_16
+	delay_16
+	walk_in_place_faster_left
+	walk_in_place_faster_left
+	delay_16
+	step_end
+
+Route117_Movement_SkittyNudgeDown:
+	jump_in_place_down
+	jump_in_place_down
+	emote_heart
+	delay_16
+	delay_16
+	walk_in_place_faster_down
+	walk_in_place_faster_down
+	delay_16
+	step_end
+
+Route117_Movement_SkittyNudgeUp:
+	jump_in_place_up
+	jump_in_place_up
+	emote_heart
+	delay_16
+	delay_16
+	walk_in_place_faster_up
+	walk_in_place_faster_up
+	delay_16
+	step_end
+
+@ 40,17 to the tall grass at 34,17
+Route117_Movement_SkittyEscape:
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	delay_8
+	step_end
+
+@ 40,17 to the tall grass at 34,18, passing under the player at 39,17
+Route117_Movement_SkittyEscapeAround:
+	walk_faster_down
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
+	delay_8
+	step_end
 
 Route117_EventScript_Woman::
 	msgbox Route117_Text_ArentTheseFlowersPretty, MSGBOX_NPC

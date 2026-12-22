@@ -1,0 +1,91 @@
+{
+  "name": "route117-skitty-from-verdanturf",
+  "checks": "C442 v3.22 Catch me: the chase only plays from the Mauville side. Loading Route 117 west of the lane (38,17), Skitty is absent and walking east over all three trigger columns plays no cry and never stops the player",
+  "scenario": {
+    "map": "MAP_ROUTE117",
+    "x": 38,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "markCries": "start"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 4
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 13
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 51,
+        "y": 17
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "start",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 4
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_TAGGED": false
+      }
+    },
+    {
+      "screenshot": "quiet-road"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

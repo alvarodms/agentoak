@@ -1,0 +1,282 @@
+{
+  "name": "route117-skitty-chase",
+  "checks": "C442 v3.22 Catch me: walking in from Mauville and down to the lower sand road, a Skitty stands at 49,17 facing the player. It bolts at 51,16 (cry, to 45,17), 47,17 (no cry, to 42,17) and 44,17 (no cry, to 40,17), looking back right each time, control back within 150 frames every time. Talked to from the east it cries, hops, shows a heart, and dashes into the tall grass at 34,17 for good: FLAG_ROUTE117_SKITTY_TAGGED set, object gone, control back, zero message boxes",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 16
+      }
+    },
+    {
+      "wait": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 49,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 0
+      }
+    },
+    {
+      "screenshot": "first-sight"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 45,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-1"
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17
+      }
+    },
+    {
+      "markCries": "after-bolt-1"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 42,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-2"
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 45,
+        "y": 17
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-3",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 40,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 3
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-3"
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-bolt-1",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 41,
+        "y": 17
+      }
+    },
+    {
+      "face": "left"
+    },
+    {
+      "screenshot": "caught-up"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 20
+      }
+    },
+    {
+      "wait": 44
+    },
+    {
+      "screenshot": "heart"
+    },
+    {
+      "arrive": {
+        "label": "skitty-tagged",
+        "maxFrames": 250
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_TAGGED": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 4
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "gone"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}
