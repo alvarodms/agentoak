@@ -1,6 +1,6 @@
 {
   "name": "route112-warm-grass-tiles",
-  "checks": "C440 v3.21: the scorched trail. Walking in from Route 111 2,71 to the trigger column's far end 37,51 (cry, control back), the screenshot from 37,51 shows the ash strip 34-36,46 leading to the tall grass at 33,46; metatiles 34,46 / 35,46 / 36,46 are METATILE_Lavaridge_AshGrass 0x207 (ON_LOAD setmetatile), and the player walks across all three into the grass at 33,46",
+  "checks": "C440 v3.21 / C441: the scorched trail survives a real Route 111 walk-in (connection, not warp). Booted on Route 111 2,71 (screenshot trail-from-route111-2-71, C441), walks in to the trigger column's far end 37,51 (cry, screenshot cry-just-played, control back); metatiles 34,46 / 35,46 / 36,46 are METATILE_Lavaridge_AshGrass 0x207 (baked into Route112 map.bin, C441) and 37,46 stays 0x001; the player walks across all three into the grass at 33,46 (screenshot in-the-grass is the only one with row 46 fully on screen; the screen shows rows y-4..y+5). Known C441 finding, not checked here: on this approach the three tiles draw as Mauville signboards (see memory v321-warm-grass.md)",
   "scenario": {
     "map": "MAP_ROUTE111",
     "x": 2,
@@ -27,6 +27,9 @@
       "seedRng": 1
     },
     {
+      "screenshot": "trail-from-route111-2-71"
+    },
+    {
       "walk": "left",
       "tiles": 5
     },
@@ -41,6 +44,9 @@
       "expectCry": {
         "species": "SPECIES_PINSIR"
       }
+    },
+    {
+      "screenshot": "cry-just-played"
     },
     {
       "expectControl": "right"

@@ -1,14 +1,8 @@
 Route112_MapScripts::
-	map_script MAP_SCRIPT_ON_LOAD, Route112_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, Route112_OnTransition
 	.byte 0
 
-Route112_OnLoad:
-	setmetatile 34, 46, METATILE_Lavaridge_AshGrass, FALSE
-	setmetatile 35, 46, METATILE_Lavaridge_AshGrass, FALSE
-	setmetatile 36, 46, METATILE_Lavaridge_AshGrass, FALSE
-	end
-
+@ C441 v3.21: the ash trail 34-36,46 (METATILE_Lavaridge_AshGrass) is baked into Route112 map.bin, not set ON_LOAD: a Route 111 walk-in pastes the saved view over ON_LOAD tiles (fieldmap.c CameraMove). It is ungated and permanent on purpose; it stays after PINSIR_HOENN is seen ("something was here"). Do not gate it on the dex flag.
 Route112_OnTransition:
 	clearflag FLAG_FORCE_MIRAGE_TOWER_VISIBLE
 	setvar VAR_JAGGED_PASS_ASH_WEATHER, 0

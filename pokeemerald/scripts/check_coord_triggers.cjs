@@ -891,8 +891,11 @@ function selftest() {
   // Fifth pass (C423): DEAD rules on synthetic tiles.
   const dead = deadSelftest();
   bad += dead.bad;
+  // Sixth pass (C441): W1 connection walk-in windows on fixtures.
+  const win = windowSelftest();
+  bad += win.bad;
   if (bad) process.exit(1);
-  console.log(`check_coord_triggers selftest OK (${cases.length + dead.total} cases: ${cases.length} walker, ${dead.total} DEAD)`);
+  console.log(`check_coord_triggers selftest OK (${cases.length + dead.total + win.total} cases: ${cases.length} walker, ${dead.total} DEAD, ${win.total} W1)`);
 }
 
 // ---- DEAD pass (C423) --------------------------------------------------------
@@ -1060,6 +1063,219 @@ function deadSelftest() {
   return { bad, total: cases.length };
 }
 
+// ---- W1 pass (C441): ON_LOAD setmetatile inside a connection walk-in window ----------
+//
+// CameraMove (src/fieldmap.c) on a connection step: SaveMapView copies the OLD map's 15x14 view
+// (MAP_OFFSET_W x MAP_OFFSET_H around the player, player x-7..x+7, y-7..y+6), then
+// LoadMapFromCameraTransition loads the new map (ON_LOAD setmetatile runs here), then
+// MoveMapViewToBackup pastes the saved view back over the new map, shifted one tile and trimmed by
+// one column/row on the side just revealed. The old map's view of the new map came from its raw
+// map.bin (the connection strip), so every ON_LOAD setmetatile inside that rectangle is erased
+// (C440: Route112's ash trail on the Route 111 walk-in). Windows in the new map's coordinates,
+// player on the entry tile (x, y), N = MAP_OFFSET:
+//   entering over this map's right edge (CONNECTION_WEST: x0 += 1, x2 = W-1): x-N+1..x+N,   y-N..y+N-1
+//   left edge  (CONNECTION_EAST: src col +1, x2 = W-1):                        x-N..x+N-1,   y-N..y+N-1
+//   bottom edge (CONNECTION_NORTH: y0 += 1, y2 = H-1):                         x-N..x+N,     y-N+1..y+N-1
+//   top edge   (CONNECTION_SOUTH: src row +1, y2 = H-1):                       x-N..x+N,     y-N..y+N-2
+// Entry tiles: this map's edge tiles inside the connected map's range (offset applied) that a
+// player can stand on or surf (map_reach classOf walkable or water). dive/emerge are warps, skipped.
+// Limits: setmetatile with literal coordinates only (VAR_ coordinates are counted, not checked);
+// the walk follows fall-through + goto/call/goto_if_*/call_if_* inside the map's own scripts.inc
+// only (an ON_LOAD root in a shared file, e.g. CableClub_OnLoad, is skipped and counted), and ignores gates (a gated tile is flagged like an ungated one).
+// Fix: bake an ungated trace into map.bin (scripts/set_metatile.cjs); move a gated one outside
+// every window. W1_ALLOWLIST ("<Map> x,y" -> reason): "vanilla" for pret maps only; a hack
+// script needs a written reason plus a creative-backlog / tech-debt row. Stale entries fail.
+const LILY = 'vanilla: pret LilycoveCity_EventScript_SetWailmerMetatiles (ON_LOAD while FLAG_TEAM_AQUA_ESCAPED_IN_SUBMARINE is unset); surfing in from Route 124 at 79,6-11 pastes plain water over them, an engine quirk we inherit';
+const W1_ALLOWLIST = {
+  'LilycoveCity 76,12': LILY,
+  'LilycoveCity 77,12': LILY,
+  'LilycoveCity 76,13': LILY,
+  'LilycoveCity 77,13': LILY,
+  'LilycoveCity 76,14': LILY,
+  'LilycoveCity 77,14': LILY,
+  'LilycoveCity 76,15': LILY,
+  'LilycoveCity 77,15': LILY,
+  'LilycoveCity 77,16': LILY,
+  'LilycoveCity 78,16': LILY,
+  'LilycoveCity 77,17': LILY,
+  'LilycoveCity 78,17': LILY,
+};
+// Fewer ON_LOAD setmetatile tiles than this means the ON_LOAD walker broke.
+const MIN_W1_TILES = 191; // C441: floor(0.8 x 239)
+
+// include/fieldmap.h -> { N, W, H }
+function windowConstants(text = fs.readFileSync(path.join(ROOT, 'include/fieldmap.h'), 'utf8')) {
+  const m = text.match(/#define\s+MAP_OFFSET\s+(\d+)/);
+  if (!m || !/MAP_OFFSET_W\s+\(MAP_OFFSET \* 2 \+ 1\)/.test(text) || !/MAP_OFFSET_H\s+\(MAP_OFFSET \* 2\)/.test(text)) throw new Error('check_coord_triggers: W1 cannot read MAP_OFFSET / MAP_OFFSET_W / MAP_OFFSET_H from include/fieldmap.h');
+  const N = Number(m[1]);
+  return { N, W: N * 2 + 1, H: N * 2 };
+}
+
+// side: this map's edge the player crosses ('up' | 'down' | 'left' | 'right') -> rectangle
+function entryWindow(side, x, y, k) {
+  const { N } = k;
+  const r = { x0: x - N, x1: x + N, y0: y - N, y1: y + N - 1 };
+  if (side === 'right') r.x0 += 1;
+  else if (side === 'left') r.x1 -= 1;
+  else if (side === 'down') r.y0 += 1;
+  else if (side === 'up') r.y1 -= 1;
+  return r;
+}
+
+function windowLine(k) {
+  return `W1 window: x-${k.N}..x+${k.N}, y-${k.N}..y+${k.N - 1} (MAP_OFFSET=${k.N}, MAP_OFFSET_W=${k.W}, MAP_OFFSET_H=${k.H}); trims: right-edge entry x-${k.N - 1}.., left-edge entry ..x+${k.N - 1}, bottom-edge entry y-${k.N - 1}.., top-edge entry ..y+${k.N - 2}`;
+}
+
+// Parsed scripts.inc + root label -> { tiles: [{x, y, line}], dynamic: n }
+function onLoadSetmetatiles(f, root) {
+  const tiles = [];
+  let dynamic = 0;
+  if (!f.labels.has(root)) return { tiles, dynamic, external: 1 }; // shared ON_LOAD (CableClub_OnLoad): no map setmetatile
+  const visited = new Set();
+  const queue = [f.labels.get(root)];
+  while (queue.length) {
+    for (let i = queue.shift(); i < f.lines.length; i++) {
+      if (visited.has(i)) break;
+      visited.add(i);
+      const l = f.lines[i];
+      if (!l.cmd) continue;
+      if (l.cmd === 'setmetatile') {
+        const [x, y] = l.args;
+        if (/^\d+$/.test(x || '') && /^\d+$/.test(y || '')) tiles.push({ x: Number(x), y: Number(y), line: l.line });
+        else dynamic++;
+      }
+      for (const t of targets(l)) if (f.labels.has(t)) queue.push(f.labels.get(t));
+      if (TERMINAL.has(l.cmd) || l.cmd.startsWith('.')) break;
+    }
+  }
+  return { tiles, dynamic };
+}
+
+// maps: [{name, json, scripts}]; geo: { dims(name) -> {width, height}, info(name, x, y) -> tileInfo }
+// -> { errors, checked, dynamic, entries, allowlisted }
+function windowPass(maps, geo, allow = W1_ALLOWLIST, k = windowConstants()) {
+  const errors = [];
+  const used = new Set();
+  const byId = new Map(maps.map((m) => [m.json.id, m]));
+  let checked = 0;
+  let dynamic = 0;
+  let entries = 0;
+  let external = 0;
+  for (const m of maps) {
+    if (m.scripts === undefined) continue;
+    const f = parseScript(m.scripts);
+    const roots = immediateRoots(f).filter((r) => r.type === 'ON_LOAD');
+    if (!roots.length) continue;
+    const tiles = [];
+    for (const r of roots) {
+      const got = onLoadSetmetatiles(f, r.root);
+      external += got.external || 0;
+      tiles.push(...got.tiles);
+      dynamic += got.dynamic;
+    }
+    if (!tiles.length) continue;
+    checked += tiles.length;
+    const me = geo.dims(m.name);
+    const wins = [];
+    for (const c of m.json.connections || []) {
+      if (!['up', 'down', 'left', 'right'].includes(c.direction)) continue;
+      const other = byId.get(c.map);
+      if (!other) continue;
+      const od = geo.dims(other.name);
+      const off = Number(c.offset) || 0;
+      const vertical = c.direction === 'left' || c.direction === 'right';
+      const lo = Math.max(0, off);
+      const hi = Math.min(vertical ? me.height : me.width, off + (vertical ? od.height : od.width)) - 1;
+      for (let s = lo; s <= hi; s++) {
+        const ex = c.direction === 'left' ? 0 : c.direction === 'right' ? me.width - 1 : s;
+        const ey = c.direction === 'up' ? 0 : c.direction === 'down' ? me.height - 1 : s;
+        const cls = mapReach.classOf(geo.info(m.name, ex, ey));
+        if (cls !== 'walkable' && cls !== 'water') continue;
+        entries++;
+        wins.push({ from: other.name, ex, ey, ...entryWindow(c.direction, ex, ey, k) });
+      }
+    }
+    for (const t of tiles) {
+      const w = wins.find((r) => t.x >= r.x0 && t.x <= r.x1 && t.y >= r.y0 && t.y <= r.y1);
+      if (!w) continue;
+      const key = `${m.name} ${t.x},${t.y}`;
+      if (allow[key]) {
+        used.add(key);
+        continue;
+      }
+      errors.push(`W1 FAIL ${m.name} ${t.x},${t.y} ON_LOAD setmetatile inside ${w.from} entry window (entry ${w.ex},${w.ey}; data/maps/${m.name}/scripts.inc:${t.line})`);
+    }
+  }
+  for (const key of Object.keys(allow)) if (!used.has(key)) errors.push(`W1 stale W1_ALLOWLIST entry ${key}: no ON_LOAD setmetatile inside an entry window there`);
+  return { errors, checked, dynamic, entries, external, allowlisted: used.size };
+}
+
+function realGeo() {
+  return {
+    dims: (name) => mapReach.loadMap(name).layout,
+    info: (name, x, y) => mapReach.tileInfo(name, x, y),
+  };
+}
+
+function windowSelftest() {
+  const k = windowConstants();
+  // C440 Route112_OnLoad: 34-36,46; Route 111 to the right, offset -20; walkable entries 39,46-51.
+  const geo = (entries) => ({
+    dims: (name) => (name === 'Route112' ? { width: 40, height: 60 } : { width: 40, height: 140 }),
+    info: (name, x, y) => (name === 'Route112' && x === 39 && entries.includes(y) ? { collision: 0, elevation: 3, behaviorName: 'MB_NORMAL' } : { collision: 1, elevation: 3, behaviorName: 'MB_NORMAL' }),
+  });
+  const r112 = (coords) => ({
+    name: 'Route112',
+    json: { id: 'MAP_ROUTE112', connections: [{ map: 'MAP_ROUTE111', offset: -20, direction: 'right' }] },
+    scripts: ['Route112_MapScripts::', '\tmap_script MAP_SCRIPT_ON_LOAD, Route112_OnLoad', '\t.byte 0', '', 'Route112_OnLoad:',
+      ...coords.map(([x, y]) => `\tsetmetatile ${x}, ${y}, METATILE_Lavaridge_AshGrass, FALSE`), '\tend', ''].join('\n'),
+  });
+  const r111 = { name: 'Route111', json: { id: 'MAP_ROUTE111', connections: [] }, scripts: undefined };
+  const gated = (coords) => {
+    const m = r112([]);
+    m.scripts = ['M_MapScripts::', '\tmap_script MAP_SCRIPT_ON_LOAD, M_OnLoad', '\t.byte 0', 'M_OnLoad:', '\tgoto_if_unset FLAG_X, M_End', '\tgoto M_Set', 'M_End:', '\tend', 'M_Set:',
+      ...coords.map(([x, y]) => `\tsetmetatile ${x}, ${y}, 1, FALSE`), '\tend', ''].join('\n');
+    return m;
+  };
+  const all = [46, 47, 48, 49, 50, 51];
+  // entry 39,46 only: right-edge window x 33..46, y 39..52
+  const cases = [
+    { name: 'C440 Route112_OnLoad trail 34-36,46 (planted FAIL)', r: windowPass([r112([[34, 46], [35, 46], [36, 46]]), r111], geo(all), {}, k), fails: 3, mention: 'W1 FAIL Route112 34,46 ON_LOAD setmetatile inside Route111 entry window (entry 39,46' },
+    { name: 'just inside the left edge of the window (33,46)', r: windowPass([r112([[33, 46]]), r111], geo([46]), {}, k), fails: 1, mention: 'W1 FAIL Route112 33,46' },
+    { name: 'just outside the left edge of the window (32,46)', r: windowPass([r112([[32, 46]]), r111], geo([46]), {}, k), fails: 0 },
+    { name: 'just inside the top of the window (35,39)', r: windowPass([r112([[35, 39]]), r111], geo([46]), {}, k), fails: 1, mention: 'W1 FAIL Route112 35,39' },
+    { name: 'just outside the top of the window (35,38)', r: windowPass([r112([[35, 38]]), r111], geo([46]), {}, k), fails: 0 },
+    { name: 'just inside the bottom of the window (35,52)', r: windowPass([r112([[35, 52]]), r111], geo([46]), {}, k), fails: 1, mention: 'W1 FAIL Route112 35,52' },
+    { name: 'just outside the bottom of the window (35,53)', r: windowPass([r112([[35, 53]]), r111], geo([46]), {}, k), fails: 0 },
+    { name: 'unwalkable edge tiles are not entries', r: windowPass([r112([[35, 46]]), r111], geo([]), {}, k), fails: 0 },
+    { name: 'setmetatile behind a gate (goto) is followed', r: windowPass([gated([[35, 46]]), r111], geo([46]), {}, k), fails: 1, mention: 'W1 FAIL Route112 35,46' },
+    { name: 'allowlisted hit passes', r: windowPass([r112([[35, 46]]), r111], geo([46]), { 'Route112 35,46': 'selftest' }, k), fails: 0 },
+    { name: 'stale W1_ALLOWLIST entry', r: windowPass([r112([[32, 46]]), r111], geo([46]), { 'Route112 32,46': 'selftest' }, k), fails: 1, mention: 'W1 stale W1_ALLOWLIST entry Route112 32,46' },
+  ];
+  // the four trims, entry at (10,10) with N=7
+  const trims = [
+    ['right', { x0: 4, x1: 17, y0: 3, y1: 16 }], ['left', { x0: 3, x1: 16, y0: 3, y1: 16 }],
+    ['down', { x0: 3, x1: 17, y0: 4, y1: 16 }], ['up', { x0: 3, x1: 17, y0: 3, y1: 15 }],
+  ];
+  let bad = 0;
+  for (const [side, want] of trims) {
+    const got = entryWindow(side, 10, 10, { N: 7 });
+    if (JSON.stringify(got) !== JSON.stringify(want)) {
+      bad++;
+      console.error(`check_coord_triggers selftest FAILED: W1 ${side}-edge window ${JSON.stringify(got)}, expected ${JSON.stringify(want)}`);
+    }
+  }
+  for (const c of cases) {
+    const ok = c.r.errors.length === c.fails && (!c.mention || c.r.errors[0].startsWith(c.mention));
+    if (!ok) {
+      bad++;
+      console.error(`check_coord_triggers selftest FAILED: W1 ${c.name} (expected ${c.fails} failure(s)${c.mention ? ` naming "${c.mention}"` : ''}); errors: ${JSON.stringify(c.r.errors)}`);
+    }
+  }
+  if (k.N !== 7) console.warn(`check_coord_triggers: warning: MAP_OFFSET is ${k.N}, not 7; W1 fixtures assume 7`);
+  return { bad, total: cases.length + trims.length };
+}
+
 function main() {
   if (process.argv.includes('--selftest')) {
     selftest();
@@ -1084,6 +1300,13 @@ function main() {
   if (dead.scanned < MIN_DEAD_ROWS) errors.push(`only ${dead.scanned} hack coord triggers found for the DEAD pass (< ${MIN_DEAD_ROWS}): the vanilla_scene_keys match is broken`);
   const dc = dead.counts;
   console.log(`check_coord_triggers: DEAD pass ${dead.scanned} hack triggers scanned (D1 ${dc.D1}, D2 ${dc.D2}, D3 ${dc.D3}, D4 ${dc.D4}, D5 ${dc.D5} failures; ${dead.allowlisted} allowlisted)`);
+  // Sixth pass (C441): ON_LOAD setmetatile inside a connection walk-in window (MoveMapViewToBackup).
+  const k = windowConstants();
+  console.log(`check_coord_triggers: ${windowLine(k)}`);
+  const win = windowPass(inputs.maps, realGeo(), W1_ALLOWLIST, k);
+  errors.push(...win.errors);
+  if (win.checked < MIN_W1_TILES) errors.push(`only ${win.checked} ON_LOAD setmetatile tiles found for W1 (< ${MIN_W1_TILES}): the ON_LOAD walker is broken`);
+  console.log(`check_coord_triggers: W1 pass ${win.checked} ON_LOAD setmetatile tiles against ${win.entries} connection entry tiles (${win.dynamic} with variable coordinates and ${win.external} ON_LOAD roots outside the map's scripts.inc not checked; ${win.allowlisted} vanilla allowlisted)`);
   if (coordRows < MIN_COORD_ROWS) errors.push(`only ${coordRows} var-gated coord triggers found (< ${MIN_COORD_ROWS}): the map.json coord_events scan is broken`);
   for (const w of warnings) console.warn(`check_coord_triggers: warning: ${w}`);
   if (errors.length) {

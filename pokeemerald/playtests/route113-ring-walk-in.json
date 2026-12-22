@@ -1,0 +1,117 @@
+{
+  "name": "route113-ring-walk-in",
+  "checks": "C441: T1 ring in the ash survives a real Fallarbor walk-in (connection, not warp); six tiles are METATILE_Fallarbor_NormalGrass 0x212 after GAME_CLEAR + ASH_CAMPER defeated. Walks in from Fallarbor 17,12 to Route 113 0,12, along row 12 and up to 37,9 (screenshot ring-from-walk-in). SOPHIE, COBY and DILLON are marked defeated only so they do not stop the walk",
+  "scenario": {
+    "map": "MAP_FALLARBOR_TOWN",
+    "x": 17,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 200
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 60
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_ROUTE113_ASH_CAMPER",
+      "TRAINER_SOPHIE",
+      "TRAINER_COBY",
+      "TRAINER_DILLON"
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "walk": "right",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE113",
+        "x": 0,
+        "y": 12
+      }
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 9
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE113",
+        "x": 37,
+        "y": 9
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "screenshot": "ring-from-walk-in"
+    },
+    {
+      "expectMetatile": {
+        "x": 38,
+        "y": 4,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 37,
+        "y": 5,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 39,
+        "y": 5,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 37,
+        "y": 6,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 39,
+        "y": 6,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 38,
+        "y": 7,
+        "id": "0x212"
+      }
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}
