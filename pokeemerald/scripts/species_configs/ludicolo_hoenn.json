@@ -21,7 +21,7 @@
     "trainerOffset": -1
   },
   "evolution": [],
-  "baseSpeciesCry": "SPECIES_LUDICOLO",
+  "baseSpeciesCry": "285",
   "graphics": {
     "frontAnimId": "ANIM_BOUNCE_ROTATE_TO_SIDES_SLOW",
     "iconPaletteIndex": 1,

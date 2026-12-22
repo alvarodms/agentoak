@@ -149,6 +149,7 @@ function genEvolution(N, cfg) {
   return `    [SPECIES_${N.NAME}] = {${evos}},\n`;
 }
 
+// baseSpeciesCry must be a 0-based gCryTable row: SPECIES_X - 1 for Kanto/Johto bases, the base's literal row for Hoenn bases (make check_cry_ids).
 function genCryId(N, cfg) {
   return `    [SPECIES_${N.NAME} - 277] = ${cfg.baseSpeciesCry},\n`;
 }

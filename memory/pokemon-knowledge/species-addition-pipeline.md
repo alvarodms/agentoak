@@ -40,11 +40,12 @@ type: reference
 
 - `sound/direct_sound_data.inc` + `sound/cry_tables.inc` — only for UNIQUE cries
 - `src/data/pokemon/cry_ids.h` — ALL custom species need this (maps species to base cry)
-- Gen 3+: `gSpeciesIdToCryId[species - 276]` — without entry, defaults to cry 0 (Growlithe)
+- Gen 3+: `gSpeciesIdToCryId[species - 277]`; the value is a 0-based gCryTable row (C440): `SPECIES_X - 1` for a Kanto/Johto base, the base's own literal row for a Hoenn base (gCryTable's Hoenn rows are not in dex order). A bare `SPECIES_X` is one row late. Config field `baseSpeciesCry` (scripts/generate_species.cjs) follows the same rule
+- `make check_cry_ids` FAILs a new species until it has a CUSTOM_BASE entry in scripts/check_cry_ids.cjs (`{ base: 'X' }` or `{ cry: 'Cry_Name' }` for a dedicated row)
 
 ## Gotchas
 
 1. SPECIES_EGG must always be last ID
-2. Cry tables are position-indexed — order must match species.h
+2. Cry tables are position-indexed — a dedicated cry row is appended to gCryTable AND gCryTable_Reverse; cry_ids.h points at its row number
 3. `NATIONAL_DEX_COUNT` must update to last new species
 4. Use `fetch_pokemon_sprites` then verify 7 files exist before proceeding

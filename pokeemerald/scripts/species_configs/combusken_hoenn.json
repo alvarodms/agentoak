@@ -27,7 +27,7 @@
       "target": "SPECIES_BLAZIKEN_HOENN"
     }
   ],
-  "baseSpeciesCry": "SPECIES_COMBUSKEN",
+  "baseSpeciesCry": "271",
   "graphics": {
     "frontAnimId": "ANIM_V_JUMPS_H_JUMPS",
     "iconPaletteIndex": 0,

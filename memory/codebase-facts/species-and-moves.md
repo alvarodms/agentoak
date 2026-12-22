@@ -8,7 +8,7 @@ Moved verbatim from memory/codebase-facts.md in C380 (index: [../codebase-facts.
 
 **Per-species file count**: 27 generator files + 6 manual entries (`pokemon.c`: Hoenn dex, National dex, Hoenn→National order, front anim ID; `pokemon_icon.c`: 2). ~33 total.
 
-**Cry system**: Custom species MUST add cry_ids.h entry `[SPECIES_X - 277] = <base_cry_id>`. Without it, defaults to cry ID 0 (Growlithe).
+**Cry system (C440)**: every species from TREECKO on needs a cry_ids.h row `[SPECIES_X - 277] = <row>`; without one it reads 0. The VALUE is a 0-based gCryTable row (sound/cry_tables.inc, 399 rows), not a species id: PlayCryInternal (src/sound.c) does `species--` before SpeciesToCryId (src/pokemon.c). gCryTable is dex-ordered only for Kanto/Johto (row = id - 1, so a Kanto/Johto base is written `SPECIES_X - 1`); the Hoenn rows are scrambled (Treecko 273, Torchic 270, Kecleon 251, Nosepass 306), so a Hoenn base copies that base's own row literal (`= 270, // TORCHIC`). Rows 387-398 are dedicated (Chimecho, Riolu, Lucario, Weavile, Gible, Gabite, Garchomp, then Corsola/Growlithe/Arcanine/Dusclops/Murkrow copies nothing points at). Battle send-out/faint, dens, `playmoncry` and ambient overworld cries (PlayAmbientCry on GetLocalWildMon) all go through this table. The harness's expectCry resolves through the same table, so only `make check_cry_ids` (scripts/check_cry_ids.cjs, in check_all) can catch a wrong row; C439 found 30 rows written `= SPECIES_X` (PINSIR_HOENN played TAUROS, DEOXYS_HOENN read past the table).
 
 ## Physical/Special Split & Move System (Cycle 43-44, 75, 128, 293, 300)
 

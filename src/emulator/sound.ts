@@ -98,6 +98,26 @@ export function cryId(species: number, ids: { celebi: number; treecko: number; u
   return { hoennIndex: s - (ids.treecko - 1) };
 }
 
+/**
+ * expectNoCry (C440): the cry players on which a cry started between a mark and now, with the tone it
+ * started. A start is findSoundStart's rule per player: a new non-zero tone (it stays after the cry ends,
+ * so a finished cry still counts), or the same tone going from stopped to playing. `tones` keeps only
+ * starts of those tones (one species); omit it for any cry. Blind spot: the mark's own tone replayed and
+ * finished again in between.
+ */
+export function cryStartsSince(
+  mark: readonly CryPlayerSample[],
+  now: readonly CryPlayerSample[],
+  tones?: readonly number[],
+): { player: number; tone: number }[] {
+  const out: { player: number; tone: number }[] = [];
+  for (const [i, cur] of now.entries()) {
+    if (cur.tone === 0 || (tones && !tones.includes(cur.tone))) continue;
+    if (findCryStart([mark[i]], [cur], [cur.tone]) === 0) out.push({ player: i, tone: cur.tone });
+  }
+  return out;
+}
+
 /** Reads the tone pointer and status of each cry player (stride from the symbol's size). */
 export async function sampleCryPlayers(s: EmulatorSession): Promise<CryPlayerSample[]> {
   const players = s.symbols.get("gPokemonCryMusicPlayers");

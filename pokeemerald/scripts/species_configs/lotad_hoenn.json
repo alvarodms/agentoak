@@ -27,7 +27,7 @@
       "target": "SPECIES_LOMBRE_HOENN"
     }
   ],
-  "baseSpeciesCry": "SPECIES_LOTAD",
+  "baseSpeciesCry": "283",
   "graphics": {
     "frontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",
     "iconPaletteIndex": 1,

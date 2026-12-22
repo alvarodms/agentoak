@@ -1,0 +1,85 @@
+{
+  "name": "route112-warm-grass-reenter",
+  "checks": "C440 v3.21: PINSIR_HOENN unseen, the cry plays on every entry: cross onto the Route 112 trigger at 37,47 (Pinsir cry, control back), walk back east two tiles into Route 111, walk west again, and the cry plays again with control back (VAR_TEMP_1 clears on the connection map load)",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 200
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_PINSIR"
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 36,
+        "y": 47
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 6
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE111",
+        "x": 2,
+        "y": 67
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_PINSIR"
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

@@ -1,10 +1,33 @@
 Route112_MapScripts::
+	map_script MAP_SCRIPT_ON_LOAD, Route112_OnLoad
 	map_script MAP_SCRIPT_ON_TRANSITION, Route112_OnTransition
 	.byte 0
+
+Route112_OnLoad:
+	setmetatile 34, 46, METATILE_Lavaridge_AshGrass, FALSE
+	setmetatile 35, 46, METATILE_Lavaridge_AshGrass, FALSE
+	setmetatile 36, 46, METATILE_Lavaridge_AshGrass, FALSE
+	end
 
 Route112_OnTransition:
 	clearflag FLAG_FORCE_MIRAGE_TOWER_VISIBLE
 	setvar VAR_JAGGED_PASS_ASH_WEATHER, 0
+	end
+
+Route112_EventScript_WarmGrass::
+	setvar VAR_TEMP_1, 1
+	setvar VAR_0x8004, SPECIES_PINSIR_HOENN
+	specialvar VAR_RESULT, ScriptCheckPokedexSeen
+	goto_if_ne VAR_RESULT, FALSE, Route112_EventScript_WarmGrassQuiet
+	lockall
+	delay 30
+	playmoncry SPECIES_PINSIR_HOENN, CRY_MODE_NORMAL
+	waitmoncry
+	delay 20
+	releaseall
+	end
+
+Route112_EventScript_WarmGrassQuiet:
 	end
 
 Route112_EventScript_MagmaGrunts::

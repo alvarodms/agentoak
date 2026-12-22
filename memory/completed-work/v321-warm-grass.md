@@ -28,3 +28,11 @@ Route112/scripts.inc uses no VAR_TEMP_*; no Route 112 script in data/scripts/ do
 
 ## Harness gaps for C440
 No `expectNoCry` (playtest 2) and no `expectMetatile` (playtest 4) step exists; C440 adds them in src/emulator/ with unit tests, or falls back to a screenshot for 4.
+
+## As built C440 (build SUCCESS; 3 of 4 v3.21 playtests PASS, the trail one FAILS)
+- **Cry fix**: 30 cry_ids.h rows corrected; `make check_cry_ids` (scripts/check_cry_ids.cjs, `--selftest`, in check_all; planted `PINSIR_HOENN = SPECIES_PINSIR` → FAIL R1). baseSpeciesCry in 18 species configs now written as a 0-based row (`SPECIES_X - 1`). DEOXYS_HOENN plays the real Deoxys cry (it read past gCryTable), which shifted RNG before sky-pillar-top-cosmic-arrival-releases' escape roll: pinned with seedRng 1.
+- **Beat**: Route112 coord events 37,46-51 (VAR_TEMP_1 0) → Route112_EventScript_WarmGrass (setvar first, ScriptCheckPokedexSeen, lockall/delay 30/cry/waitmoncry/delay 20/releaseall). Measured: framesToControl 90, 0 boxes, sound "CRY SPECIES_PINSIR".
+- **Harness**: `markCries` + `expectNoCry {sinceMark, species?, frames?}`, `expectMetatile {x, y, id}` (reads gBackupMapLayout RAM).
+- **Playtests**: -cry PASS, -seen PASS (no cry, VAR_TEMP_1 = 1, never stopped), -reenter PASS (cry on each entry), **-tiles FAIL** step 8: "expectMetatile 34,46: metatile 0x1, expected 0x207".
+- **Why -tiles fails (engine, vanilla)**: CameraMove (src/fieldmap.c:649) calls SaveMapView on the OLD map, then LoadMapFromCameraTransition (InitMap → ON_LOAD setmetatile runs), then `MoveMapViewToBackup(direction)` pastes the saved 15×14 view (player x-7..x+7, y-7..y+6) back over the new grid. Entering at 39,46-51 puts 34-36,46 inside that window, so the trail is erased on every Route 111 walk-in, the beat's main path. A warped boot onto Route 112 shows 0x207 (verified by direct RAM read). Screenshot artifacts/pt-b/route112-warm-grass-tiles/trail-from-37-51.png shows no ash.
+- **Fix for C441 (pick one)**: (1) bake 0x207 into data/layouts/Route112/map.bin at the 3 tiles (the trail is ungated, so ON_LOAD is unneeded; also correct in Route 111's connection strip) and delete Route112_OnLoad; or (2) move the trail outside every entry's window. (1) is preferred. Re-run route112-warm-grass-tiles.

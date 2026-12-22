@@ -1111,5 +1111,26 @@
     ],
     "speaker": "stranger",
     "seeFirst": "Coming home, Mom is standing out in the front yard beside the house, two tiles from the fly landing, glancing down the path."
+  },
+  {
+    "id": "v321-warm-grass",
+    "arc": "v3.21 Something warm in the grass (C439 spec, C440 build): entering Route 112 from Route 111 across the trigger column 37,46-51 (VAR_TEMP_1), a Hoenn Pinsir cries from the grass once per map entry while SPECIES_PINSIR_HOENN is not seen in the Pokédex (ScriptCheckPokedexSeen; no text, camera, object or new flag); three ash-grass tiles (METATILE_Lavaridge_AshGrass 0x207, ON_LOAD, ungated, so no metatiles trace row: W2 wants a gate) lead from the path into the tall grass at 33,46",
+    "register": "trace",
+    "map": "Route112",
+    "gate": {
+      "none": true
+    },
+    "labels": [
+      "Route112_EventScript_WarmGrass",
+      "Route112_OnLoad"
+    ],
+    "playtests": [
+      "route112-warm-grass-cry",
+      "route112-warm-grass-seen",
+      "route112-warm-grass-reenter",
+      "route112-warm-grass-tiles"
+    ],
+    "speaker": "none",
+    "seeFirst": "Just past the Route 111 edge, a short strip of grey ash runs west from the path into the tall grass."
   }
 ]

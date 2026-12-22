@@ -62,7 +62,7 @@
   "evolution": [
     { "method": "EVO_LEVEL", "param": "36", "target": "SPECIES_SWAMPERT_HOENN" }
   ],
-  "baseSpeciesCry": "SPECIES_MARSHTOMP",
+  "baseSpeciesCry": "277",
   "graphics": {
     "iconPaletteIndex": 0,
     "frontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",

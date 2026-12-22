@@ -60,7 +60,7 @@
   "evolution": [
     { "method": "EVO_LEVEL", "param": "16", "target": "SPECIES_MARSHTOMP_HOENN" }
   ],
-  "baseSpeciesCry": "SPECIES_MUDKIP",
+  "baseSpeciesCry": "276",
   "graphics": {
     "iconPaletteIndex": 0,
     "frontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",

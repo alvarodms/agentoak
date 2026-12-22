@@ -27,7 +27,7 @@
       "target": "SPECIES_SCEPTILE_HOENN"
     }
   ],
-  "baseSpeciesCry": "SPECIES_GROVYLE",
+  "baseSpeciesCry": "274",
   "graphics": {
     "frontAnimId": "ANIM_V_STRETCH",
     "iconPaletteIndex": 0,

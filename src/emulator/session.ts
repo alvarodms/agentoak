@@ -144,6 +144,8 @@ export class EmulatorSession {
   seSamples: SePlayerSample[] | undefined;
   /** Cry players at the last expectCry (or when the field appeared at boot): sound.ts. */
   crySamples: CryPlayerSample[] | undefined;
+  /** Cry players at each named markCries step, for expectNoCry's sinceMark (C440). */
+  readonly cryMarks = new Map<string, CryPlayerSample[]>();
   /** Sounds that started during the last `warp` (SE/music header or cry tone), for the next `arrive` (C433). */
   warpStarts: { player: "se" | "cry" | "bgm"; id: number }[] | undefined;
   /** The ROM file this session loaded (a scenario's patched copy): saveSegment copies it. */

@@ -21,7 +21,7 @@
     "trainerOffset": 4
   },
   "evolution": [],
-  "baseSpeciesCry": "SPECIES_BLAZIKEN",
+  "baseSpeciesCry": "272",
   "graphics": {
     "frontAnimId": "ANIM_H_SHAKE",
     "iconPaletteIndex": 0,

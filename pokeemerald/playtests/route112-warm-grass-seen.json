@@ -1,0 +1,71 @@
+{
+  "name": "route112-warm-grass-seen",
+  "checks": "C440 v3.21: PINSIR_HOENN already seen (caught), the same walk-in across the Route 112 trigger at 37,47 is silent: no cry of any species from the step onto the trigger through two more steps west (expectNoCry since the mark), the script still ran (VAR_TEMP_1 = 1), and the player never stopped",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 200
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ],
+    "caught": [
+      "SPECIES_PINSIR_HOENN"
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "walk": "left",
+      "tiles": 4
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 38,
+        "y": 47
+      }
+    },
+    {
+      "markCries": "edge"
+    },
+    {
+      "walk": "left",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 35,
+        "y": 47
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "edge"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

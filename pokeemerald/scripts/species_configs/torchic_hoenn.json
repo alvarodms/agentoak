@@ -27,7 +27,7 @@
       "target": "SPECIES_COMBUSKEN_HOENN"
     }
   ],
-  "baseSpeciesCry": "SPECIES_TORCHIC",
+  "baseSpeciesCry": "270",
   "graphics": {
     "frontAnimId": "ANIM_H_STRETCH",
     "iconPaletteIndex": 0,

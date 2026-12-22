@@ -33,7 +33,7 @@
   "safariZoneFleeRate": 0,
   "bodyColor": "BODY_COLOR_PURPLE",
   "noFlip": false,
-  "baseSpeciesCry": "SPECIES_AIPOM",
+  "baseSpeciesCry": "SPECIES_AIPOM - 1",
   "levelUpMoves": [
     [1, "MOVE_SCRATCH"],
     [1, "MOVE_TAIL_WHIP"],

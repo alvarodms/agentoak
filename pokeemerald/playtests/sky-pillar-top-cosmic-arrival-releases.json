@@ -107,6 +107,12 @@
       }
     },
     {
+      "comment": "C440: DEOXYS_HOENN now plays the real Deoxys cry (it read past gCryTable before), so the field frames before the battle and the escape roll moved; pin the roll"
+    },
+    {
+      "seedRng": 1
+    },
+    {
       "comment": "action menu: RUN is bottom right"
     },
     {

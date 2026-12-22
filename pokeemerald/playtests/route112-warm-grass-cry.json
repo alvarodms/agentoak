@@ -1,0 +1,59 @@
+{
+  "name": "route112-warm-grass-cry",
+  "checks": "C440 v3.21 Something warm in the grass + cry_ids fix: PINSIR_HOENN unseen, walking west from Route 111 2,67 across the Route 112 edge onto the trigger at 37,47 plays the Hoenn Pinsir cry with no text. expectCry SPECIES_PINSIR (the Kanto row 126) passes only if cry_ids.h maps PINSIR_HOENN to SPECIES_PINSIR - 1; before C440 it played TAUROS. The arrival record gives framesToControl (C440 dial: over 180 drops lockall). One more step west proves control comes back (C419)",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 200
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "arrive": {
+        "label": "warm-grass"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_PINSIR"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

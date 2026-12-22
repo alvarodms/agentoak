@@ -272,7 +272,62 @@
       "dest_warp_id": "1"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 46,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    },
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 47,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    },
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 48,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    },
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 49,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    },
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 50,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    },
+    {
+      "type": "trigger",
+      "x": 37,
+      "y": 51,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route112_EventScript_WarmGrass"
+    }
+  ],
   "bg_events": [
     {
       "type": "sign",

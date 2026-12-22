@@ -25,6 +25,7 @@ import { ARTIFACTS_DIR } from "../utils/paths.js";
 import { BUTTONS, EmulatorSession, segmentFiles, type Button, type MapObject, type PartyMember, type RomBuild, type StartOptions } from "./session.js";
 import {
   SE_PLAYERS,
+  cryStartsSince,
   cryToneAddresses,
   findCryStart,
   findSoundStart,
@@ -274,6 +275,33 @@ const StepSchema = z.union([
      * expectCry (or since the field appeared at boot) counts too, so it can follow the `talk` that played it.
      */
     expectCry: z.strictObject({ species: z.string().regex(/^SPECIES_[A-Z0-9_]+$/), maxFrames: z.number().int().positive().optional() }),
+  }),
+  /** Remember the cry players now under this name, for a later expectNoCry's sinceMark (C440). Put it right before the steps to watch. */
+  z.strictObject({ markCries: z.string().regex(/^[\w-]+$/) }),
+  z.strictObject({
+    /**
+     * C440: fails if a Pokémon cry started (any species, or only `species`) between the markCries step named
+     * `sinceMark` and now; without sinceMark, since the last cry check (or boot). Then watches `frames` more
+     * frames (default 0), failing on any start. Ambient wild cries count too, so keep the window to the steps
+     * that matter. The mark compares samples, not every frame: a replay of the mark's own cry that also
+     * finished before this step is not seen.
+     */
+    expectNoCry: z.strictObject({
+      species: z.string().regex(/^SPECIES_[A-Z0-9_]+$/).optional(),
+      sinceMark: z.string().regex(/^[\w-]+$/).optional(),
+      frames: z.number().int().positive().optional(),
+    }),
+  }),
+  /**
+   * C440: the metatile id at map tile x,y of the loaded map (gBackupMapLayout, so a setmetatile shows) equals
+   * `id`: a number, or a hex string like "0x207" (METATILE_Lavaridge_AshGrass).
+   */
+  z.strictObject({
+    expectMetatile: z.strictObject({
+      x: z.number().int().min(0),
+      y: z.number().int().min(0),
+      id: z.union([z.number().int().min(0).max(0x3ff), z.string().regex(/^0x[0-9A-Fa-f]{1,3}$/)]),
+    }),
   }),
   z.strictObject({
     /** Advance `frames` frames (default 240); fails if the SE starts, or started since the last sound check. */
@@ -973,6 +1001,51 @@ async function runStep(
       prev = cur;
       await s.run(1);
     }
+  }
+
+  if ("markCries" in step) {
+    s.cryMarks.set(step.markCries, await sampleCryPlayers(s));
+    return;
+  }
+
+  if ("expectNoCry" in step) {
+    const { species, sinceMark, frames = 0 } = step.expectNoCry;
+    const tones = species ? await cryToneAddresses(s, species) : undefined;
+    const what = species ?? "any cry";
+    let base: CryPlayerSample[];
+    let since = "since the last cry check";
+    if (sinceMark !== undefined) {
+      const mark = s.cryMarks.get(sinceMark);
+      if (!mark) fail(`expectNoCry: no markCries "${sinceMark}" step before this one`);
+      base = mark;
+      since = `since markCries "${sinceMark}"`;
+    } else base = s.crySamples ?? (await sampleCryPlayers(s));
+    const names = await soundNames(s, fs.readFileSync(s.sourcePath("include/constants/songs.h"), "utf8"));
+    for (let f = 0; f <= frames; f++) {
+      if (f > 0) await s.run(1);
+      const cur = await sampleCryPlayers(s);
+      const started = cryStartsSince(base, cur, tones);
+      s.crySamples = cur;
+      if (started.length > 0) {
+        const { player, tone } = started[0];
+        const when = f === 0 ? since : `at +${f} frames`;
+        fail(`expectNoCry ${what}: ${names.cry(tone)} started ${when} on gPokemonCryMusicPlayers[${player}]`);
+      }
+      base = cur;
+    }
+    result.transcripts.push([`[no cry: ${what} ${since}${frames ? ` + ${frames} frames` : ""}]`]);
+    return;
+  }
+
+  if ("expectMetatile" in step) {
+    const { x, y, id } = step.expectMetatile;
+    const want = typeof id === "number" ? id : Number(id);
+    const layout = s.symbols.address("gBackupMapLayout");
+    const width = await s.readU32(layout);
+    const map = await s.readU32(layout + BACKUP_MAP_LAYOUT_MAP);
+    const got = (await s.readU16(metatileAddress(map, width, x, y))) & MAPGRID_METATILE_ID_MASK;
+    if (got !== want) fail(`expectMetatile ${x},${y}: metatile 0x${got.toString(16)}, expected 0x${want.toString(16)}`);
+    return;
   }
 
   if ("expectNoSound" in step) {
@@ -1908,6 +1981,18 @@ async function rideLegs(s: EmulatorSession, legs: readonly Partial<Record<z.infe
   if (last.x !== end.x || last.y !== end.y) {
     fail(`ride: rolled past ${end.x},${end.y} to ${last.x},${last.y} (end a fast ride against a wall)`);
   }
+}
+
+/** struct BackupMapLayout (include/global.fieldmap.h): s32 width, s32 height, u16 *map. */
+const BACKUP_MAP_LAYOUT_MAP = 8;
+/** include/fieldmap.h MAP_OFFSET: the backup grid has a 7-tile border on every side. */
+export const MAP_OFFSET = 7;
+/** include/global.fieldmap.h MAPGRID_METATILE_ID_MASK: the low 10 bits of a grid cell. */
+export const MAPGRID_METATILE_ID_MASK = 0x3ff;
+
+/** Address of map tile x,y's u16 cell in the gBackupMapLayout grid (MapGridGetMetatileIdAt, src/fieldmap.c). */
+export function metatileAddress(map: number, width: number, x: number, y: number): number {
+  return map + ((y + MAP_OFFSET) * width + (x + MAP_OFFSET)) * 2;
 }
 
 export interface ControlSnapshot {

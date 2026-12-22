@@ -1,0 +1,109 @@
+{
+  "name": "route112-warm-grass-tiles",
+  "checks": "C440 v3.21: the scorched trail. Walking in from Route 111 2,71 to the trigger column's far end 37,51 (cry, control back), the screenshot from 37,51 shows the ash strip 34-36,46 leading to the tall grass at 33,46; metatiles 34,46 / 35,46 / 36,46 are METATILE_Lavaridge_AshGrass 0x207 (ON_LOAD setmetatile), and the player walks across all three into the grass at 33,46",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 71,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 200
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 51
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_PINSIR"
+      }
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 51
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "screenshot": "trail-from-37-51"
+    },
+    {
+      "expectMetatile": {
+        "x": 34,
+        "y": 46,
+        "id": "0x207"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 35,
+        "y": 46,
+        "id": "0x207"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 36,
+        "y": 46,
+        "id": "0x207"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 37,
+        "y": 46,
+        "id": "0x001"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 33,
+        "y": 46,
+        "yFirst": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 33,
+        "y": 46
+      }
+    },
+    {
+      "screenshot": "in-the-grass"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

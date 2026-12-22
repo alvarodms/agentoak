@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { cryId, findCryStart, findSoundStart, markStarts, sePlayerActive, startedIds, type CryPlayerSample, type SePlayerSample } from "./sound.js";
-import { messageBoxes, parsePlaytest } from "./playtest.js";
+import { cryId, cryStartsSince, findCryStart, findSoundStart, markStarts, sePlayerActive, startedIds, type CryPlayerSample, type SePlayerSample } from "./sound.js";
+import { MAP_OFFSET, messageBoxes, metatileAddress, parsePlaytest } from "./playtest.js";
 
 const SKETCH = 0x086f0000;
 const OTHER = 0x086e0000;
@@ -143,5 +143,55 @@ describe("startedIds (arrive, C433)", () => {
   });
   it("ignores a song still playing, a stopped one and an empty player", () => {
     expect(startedIds([playing(5), playing(7), stopped(0)], [playing(5), stopped(8), playing(0)], (p) => p.header)).toEqual([undefined, undefined, undefined]);
+  });
+});
+
+describe("expectNoCry (C440)", () => {
+  const PINSIR = 0x086c30a8 + 126 * 12;
+  const TAUROS = 0x086c30a8 + 127 * 12;
+  const idleCry: CryPlayerSample = { tone: 0, status: 0 };
+  const playingCry = (tone: number): CryPlayerSample => ({ tone, status: 0x3 });
+  const doneCry = (tone: number): CryPlayerSample => ({ tone, status: 0 });
+
+  it("passes a window where no cry started (idle, or the same cry still playing or finished)", () => {
+    expect(cryStartsSince([idleCry, idleCry], [idleCry, idleCry])).toEqual([]);
+    expect(cryStartsSince([playingCry(TAUROS), idleCry], [doneCry(TAUROS), idleCry])).toEqual([]);
+    expect(cryStartsSince([doneCry(TAUROS), idleCry], [doneCry(TAUROS), idleCry])).toEqual([]);
+  });
+
+  it("fails a window where a cry started, even one that already finished", () => {
+    expect(cryStartsSince([idleCry, idleCry], [playingCry(PINSIR), idleCry])).toEqual([{ player: 0, tone: PINSIR }]);
+    expect(cryStartsSince([doneCry(TAUROS), idleCry], [idleCry, doneCry(PINSIR)])).toEqual([{ player: 1, tone: PINSIR }]);
+    expect(cryStartsSince([doneCry(PINSIR), idleCry], [playingCry(PINSIR), idleCry])).toEqual([{ player: 0, tone: PINSIR }]);
+  });
+
+  it("with a species, ignores other cries (an ambient wild cry)", () => {
+    expect(cryStartsSince([idleCry, idleCry], [playingCry(TAUROS), idleCry], [PINSIR])).toEqual([]);
+    expect(cryStartsSince([idleCry, idleCry], [playingCry(TAUROS), playingCry(PINSIR)], [PINSIR])).toEqual([{ player: 1, tone: PINSIR }]);
+  });
+
+  it("parses markCries + expectNoCry, and rejects a bad mark name", () => {
+    const scenario = { map: "MAP_ROUTE112", x: 1, y: 1 };
+    const steps = [{ markCries: "edge" }, { expectNoCry: { sinceMark: "edge" } }, { expectNoCry: { species: "SPECIES_PINSIR_HOENN", frames: 30 } }];
+    expect(parsePlaytest({ name: "n", checks: "x", scenario, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ name: "n", checks: "x", scenario, steps: [{ markCries: "a b" }] })).toThrow();
+    expect(() => parsePlaytest({ name: "n", checks: "x", scenario, steps: [{ expectNoCry: { species: "pinsir" } }] })).toThrow();
+  });
+});
+
+describe("expectMetatile (C440)", () => {
+  it("indexes the backup grid with the 7-tile border, 2 bytes a cell", () => {
+    expect(MAP_OFFSET).toBe(7);
+    // Route 112 is 40 wide, so the backup grid is 54 wide; tile 34,46 is cell (46+7)*54 + (34+7) = 2903.
+    expect(metatileAddress(0x02031000, 54, 34, 46)).toBe(0x02031000 + 2903 * 2);
+    expect(metatileAddress(0x02031000, 54, 0, 0)).toBe(0x02031000 + (7 * 54 + 7) * 2);
+  });
+
+  it("parses a number or a hex string id, and rejects others", () => {
+    const scenario = { map: "MAP_ROUTE112", x: 1, y: 1 };
+    const steps = [{ expectMetatile: { x: 34, y: 46, id: "0x207" } }, { expectMetatile: { x: 35, y: 46, id: 519 } }];
+    expect(parsePlaytest({ name: "m", checks: "x", scenario, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ name: "m", checks: "x", scenario, steps: [{ expectMetatile: { x: 1, y: 1, id: "AshGrass" } }] })).toThrow();
+    expect(() => parsePlaytest({ name: "m", checks: "x", scenario, steps: [{ expectMetatile: { x: 1, y: 1, id: 0x400 } }] })).toThrow();
   });
 });

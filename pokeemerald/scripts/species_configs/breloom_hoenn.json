@@ -21,7 +21,7 @@
     "trainerOffset": 0
   },
   "evolution": [],
-  "baseSpeciesCry": "SPECIES_BRELOOM",
+  "baseSpeciesCry": "373",
   "graphics": {
     "frontAnimId": "ANIM_V_SQUISH_AND_BOUNCE",
     "iconPaletteIndex": 1,
