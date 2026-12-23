@@ -269,74 +269,66 @@ Route111_EventScript_Victor::
 	release
 	end
 
+@ Each loser goes home and shuts the door before anybody speaks: the Inside lines are heard through it.
 Route111_EventScript_BattleWinstrates::
 	msgbox Route111_Text_VictorIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_VICTOR, Route111_Text_VictorDefeat
-	applymovement LOCALID_ROUTE111_VICTOR, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	msgbox Route111_Text_VictorPostBattle, MSGBOX_DEFAULT
+	setvar VAR_0x8008, LOCALID_ROUTE111_VICTOR
+	call Route111_EventScript_WinstrateGoesHome
+	msgbox Route111_Text_VictorInside, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_ROUTE111_VICTOR, Route111_Movement_WinstrateEnterHouse
-	waitmovement 0
-	removeobject LOCALID_ROUTE111_VICTOR
-	call Route111_EventScript_CloseWinstrateDoor
-	applymovement LOCALID_PLAYER, Route111_Movement_WaitForNextWinstrate
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	addobject LOCALID_ROUTE111_VICTORIA
-	applymovement LOCALID_ROUTE111_VICTORIA, Route111_Movement_WinstrateExitHouse
-	waitmovement 0
-	call Route111_EventScript_CloseWinstrateDoor
+	delay 24
+	setvar VAR_0x8008, LOCALID_ROUTE111_VICTORIA
+	call Route111_EventScript_WinstrateComesOut
 	msgbox Route111_Text_VictoriaIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_VICTORIA, Route111_Text_VictoriaDefeat
-	applymovement LOCALID_ROUTE111_VICTORIA, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	msgbox Route111_Text_VictoriaPostBattle, MSGBOX_DEFAULT
+	setvar VAR_0x8008, LOCALID_ROUTE111_VICTORIA
+	call Route111_EventScript_WinstrateGoesHome
+	msgbox Route111_Text_VictoriaInside, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_ROUTE111_VICTORIA, Route111_Movement_WinstrateEnterHouse
-	waitmovement 0
-	removeobject LOCALID_ROUTE111_VICTORIA
-	call Route111_EventScript_CloseWinstrateDoor
-	applymovement LOCALID_PLAYER, Route111_Movement_WaitForNextWinstrate
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	addobject LOCALID_ROUTE111_VIVI
-	applymovement LOCALID_ROUTE111_VIVI, Route111_Movement_WinstrateExitHouse
-	waitmovement 0
-	call Route111_EventScript_CloseWinstrateDoor
+	delay 24
+	setvar VAR_0x8008, LOCALID_ROUTE111_VIVI
+	call Route111_EventScript_WinstrateComesOut
 	msgbox Route111_Text_ViviIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_VIVI, Route111_Text_ViviDefeat
-	applymovement LOCALID_ROUTE111_VIVI, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	msgbox Route111_Text_ViviPostBattle, MSGBOX_DEFAULT
+	setvar VAR_0x8008, LOCALID_ROUTE111_VIVI
+	call Route111_EventScript_WinstrateGoesHome
+	msgbox Route111_Text_ViviInside, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_ROUTE111_VIVI, Route111_Movement_WinstrateEnterHouse
-	waitmovement 0
-	removeobject LOCALID_ROUTE111_VIVI
-	call Route111_EventScript_CloseWinstrateDoor
-	applymovement LOCALID_PLAYER, Route111_Movement_WaitForNextWinstrate
-	waitmovement 0
+	delay 120 @ the silence before Grandma is the joke: keep it long
 	call Route111_EventScript_OpenWinstrateDoor
 	addobject LOCALID_ROUTE111_VICKY
-	applymovement LOCALID_ROUTE111_VICKY, Route111_Movement_WinstrateExitHouse
+	applymovement LOCALID_ROUTE111_VICKY, Route111_Movement_VickyExitHouse
 	waitmovement 0
 	call Route111_EventScript_CloseWinstrateDoor
 	msgbox Route111_Text_VickyIntro, MSGBOX_DEFAULT
 	trainerbattle_no_intro TRAINER_VICKY, Route111_Text_VickyDefeat
-	msgbox Route111_Text_VickyPostBattle, MSGBOX_DEFAULT
+	setvar VAR_0x8008, LOCALID_ROUTE111_VICKY
+	call Route111_EventScript_WinstrateGoesHome
+	msgbox Route111_Text_VickyInside, MSGBOX_DEFAULT
 	closemessage
-	applymovement LOCALID_ROUTE111_VICKY, Common_Movement_WalkInPlaceFasterUp
-	waitmovement 0
-	call Route111_EventScript_OpenWinstrateDoor
-	applymovement LOCALID_ROUTE111_VICKY, Route111_Movement_WinstrateEnterHouse
-	waitmovement 0
-	removeobject LOCALID_ROUTE111_VICKY
-	call Route111_EventScript_CloseWinstrateDoor
 	release
 	end
+
+@ VAR_0x8008: the relative. Set it right before the call; it is not kept through a battle.
+Route111_EventScript_WinstrateGoesHome::
+	applymovement VAR_0x8008, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	call Route111_EventScript_OpenWinstrateDoor
+	applymovement VAR_0x8008, Route111_Movement_WinstrateEnterHouse
+	waitmovement 0
+	removeobject VAR_0x8008
+	call Route111_EventScript_CloseWinstrateDoor
+	delay 32
+	return
+
+Route111_EventScript_WinstrateComesOut::
+	call Route111_EventScript_OpenWinstrateDoor
+	addobject VAR_0x8008
+	applymovement VAR_0x8008, Route111_Movement_WinstrateExitHouse
+	waitmovement 0
+	call Route111_EventScript_CloseWinstrateDoor
+	return
 
 Route111_EventScript_OpenWinstrateDoor::
 	opendoor 13, 113
@@ -355,12 +347,12 @@ Route111_Movement_WinstrateEnterHouse:
 
 Route111_Movement_WinstrateExitHouse:
 	walk_down
+	face_player
 	step_end
 
-Route111_Movement_WaitForNextWinstrate:
-	delay_16
-	delay_16
-	delay_16
+Route111_Movement_VickyExitHouse:
+	walk_slow_down
+	face_player
 	step_end
 
 Route111_EventScript_RouteSignMauville::
@@ -585,49 +577,41 @@ Route111_Text_VictorDefeat:
 	.string "Aiyah!\n"
 	.string "You're a lot tougher than I expected!$"
 
-Route111_Text_VictorPostBattle:
-	.string "Hey, all!\n"
-	.string "I've found a pretty strong TRAINER!$"
+Route111_Text_VictorInside:
+	.string "VICTOR: Honey? HONEY!$"
 
 Route111_Text_VictoriaIntro:
-	.string "Oh, my goodness! Aren't you young?\p"
-	.string "You must be quite the TRAINER to beat\n"
-	.string "my husband, though.\p"
-	.string "It's my turn to battle now!$"
+	.string "He's under the table.\n"
+	.string "What did you do?$"
 
 Route111_Text_VictoriaDefeat:
 	.string "Oh, gosh!\n"
 	.string "I can't get over how strong you are!$"
 
-Route111_Text_VictoriaPostBattle:
-	.string "There's a strong TRAINER here!\n"
-	.string "This one's really strong!$"
+Route111_Text_VictoriaInside:
+	.string "VICTORIA: Vivi? Your turn.\n"
+	.string "Mommy's fine.$"
 
 Route111_Text_ViviIntro:
-	.string "You're stronger than Mommy? Wow!\p"
-	.string "But I'm strong, too!\n"
-	.string "Really! Honestly!$"
+	.string "Mommy said a bad word!\n"
+	.string "Are you a monster?$"
 
 Route111_Text_ViviDefeat:
 	.string "Huh? Did I just lose?$"
 
-Route111_Text_ViviPostBattle:
-	.string "This stinks…\p"
-	.string "…Snivel… Grandma!$"
+Route111_Text_ViviInside:
+	.string "VIVI: …Snivel…\n"
+	.string "GRANDMAAA!$"
 
 Route111_Text_VickyIntro:
-	.string "How dare you make my granddaughter\n"
-	.string "cry!\p"
-	.string "For that, I'm going to smack you!\n"
-	.string "Prepare to lose!$"
+	.string "So you're the noise.$"
 
 Route111_Text_VickyDefeat:
 	.string "Kwah! You are strong…\n"
 	.string "My granddaughter was right…$"
 
-Route111_Text_VickyPostBattle:
-	.string "If you're not in any hurry,\n"
-	.string "visit with us awhile.$"
+Route111_Text_VickyInside:
+	.string "VICKY: Set another plate.$"
 
 Route111_Text_ToughToKeepWinningUpTheRanks:
 	.string "If you don't raise your POKéMON some\n"
@@ -638,12 +622,8 @@ Route111_Text_ToughToKeepWinningUpTheRanks:
 	.string "any GYM LEADER.$"
 
 Route111_Text_WinstrateFamilyDestroyedMe:
-	.string "MAGMA wants more land for migrants.\n"
-	.string "AQUA wants more sea.\l"
-	.string "Both say they're protecting nature.\p"
-	.string "But ask the POKéMON -- do they want\n"
-	.string "volcanoes or floods? Or just a\l"
-	.string "world wide enough for all of them?$"
+	.string "There are four of them. FOUR.\n"
+	.string "The little one laughed.$"
 
 Route111_Text_RouteSignMauville:
 	.string "ROUTE 111\n"

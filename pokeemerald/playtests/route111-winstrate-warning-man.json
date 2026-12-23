@@ -1,0 +1,37 @@
+{
+  "name": "route111-winstrate-warning-man",
+  "checks": "C444 v3.23: the man wandering by 20,114, east of the WINSTRATE house, warns about the four of them. seedRng before the warp fixes his wandering, so he is still on his start tile when spoken to.",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 13,
+    "y": 115,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SNORLAX",
+        "level": 70,
+        "ability": 1,
+        "moves": [
+          "MOVE_BODY_SLAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {"waitFor":"overworld","maxFrames":120},
+    {"seedRng":1},
+    {"warp":{"map":"MAP_ROUTE111","x":19,"y":114}},
+    {"expectObject":{"id":34,"x":20,"y":114}},
+    {"face":"right"},
+    {"talk":true},
+    {"expectText":"There are four of them. FOUR. The little one laughed."},
+    {"expectNoText":"MAGMA"},
+    {"expectBoxCount":1}
+  ]
+}

@@ -1,5 +1,4 @@
 # v3.0 Opener — Trainer Cap Raise & In-Game Notebook Key Items
-
 **Cycle**: 416 (trimmed C390; last research C416) | **Date**: December 2026
 
 ---

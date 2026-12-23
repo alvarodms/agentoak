@@ -7,6 +7,11 @@ happened. Run them with `npm run playtest` from the repo root
 (`-- --filter skeptic` for some); the report and screenshots go to
 `artifacts/playtests/`.
 
+The suite runs one playtest per CPU core at once (`-- --jobs 1` for one at a
+time), so ✓ lines appear in finishing order; the report keeps the usual order.
+`report.json` only exists for a complete run. A run that is still going, or was
+cut off, leaves `report.partial.json` with the results so far.
+
 After every cycle's build the runner replays the whole suite; each failing
 playtest gets one `playtest-failure` issue, closed automatically once it passes
 again. The cycle run's `playtests` artifact (kept 14 days) has the report and

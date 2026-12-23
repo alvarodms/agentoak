@@ -1,0 +1,44 @@
+{
+  "name": "route111-winstrate-decline",
+  "checks": "C444 v3.23: answering NO to VICTOR gives 'Is that so?', leaves him on the step at 13,114 with nobody else out, and hands control back.",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 13,
+    "y": 115,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SNORLAX",
+        "level": 70,
+        "ability": 1,
+        "moves": [
+          "MOVE_BODY_SLAM"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {"waitFor":"overworld","maxFrames":120},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICTOR","x":13,"y":114,"facing":"down","visible":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICTORIA","absent":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VIVI","absent":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICKY","absent":true}},
+    {"face":"up"},
+    {"talk":{"answers":["no"]}},
+    {"expectText":["on our family of four","Is that so? Drop in, if you change your mind!"]},
+    {"expectNoText":"That's the spirit!"},
+    {"expectControl":"down"},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICTOR","x":13,"y":114,"facing":"down","visible":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICTORIA","absent":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VIVI","absent":true}},
+    {"expectObject":{"id":"LOCALID_ROUTE111_VICKY","absent":true}},
+    {"walkTo":{"x":13,"y":116}},
+    {"expectPlayer":{"map":"MAP_ROUTE111","x":13,"y":116}}
+  ]
+}

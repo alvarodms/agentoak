@@ -4,22 +4,32 @@
  *   npm run playtest                          # every file in pokeemerald/playtests/
  *   npm run playtest -- path/a.json dir/      # chosen files or directories
  *   npm run playtest -- --filter skeptic      # names containing "skeptic"
+ *   npm run playtest -- --jobs 1              # one at a time, in this process
+ *
+ * Runs one playtest per CPU core at once unless --jobs says otherwise
+ * (pool.ts orders them, workers.ts runs them in worker processes).
  *
  * Needs a built ROM (make in pokeemerald/) and mgba-driver (on PATH in the
  * runner image, or MGBA_DRIVER=...). Writes report.md, report.json and
  * per-test screenshots to artifacts/playtests/ (gitignored; CI uploads it as
- * a short-lived artifact). Exits 1 if any playtest failed.
+ * a short-lived artifact). While it runs, report.partial.json holds the
+ * results so far; report.json only ever describes a complete run. Exits 1 if
+ * any playtest failed, 2 if nothing could run.
  */
 
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { ARTIFACTS_DIR, POKEEMERALD_DIR } from "../utils/paths.js";
 import { loadPlaytestFiles, runPlaytest, type LoadedPlaytest, type PlaytestResult } from "./playtest.js";
-import { orderBySegments, savedSegments, segmentProducers, withSegmentProducers } from "./segments.js";
+import { runPool } from "./pool.js";
+import { orderBySegments, segmentProducers, withSegmentProducers } from "./segments.js";
 import { driverBinary } from "./driver.js";
 import { defaultBuild, type RomBuild } from "./session.js";
 import { SymbolTable } from "./symbols.js";
+import { serveWorker, WORKER_FLAG, WorkerPool } from "./workers.js";
 
 export const PLAYTESTS_DIR = path.join(POKEEMERALD_DIR, "playtests");
 export const PLAYTEST_OUT_DIR = path.join(ARTIFACTS_DIR, "playtests");
@@ -77,7 +87,9 @@ export interface SuiteOptions {
   filter?: string;
   outDir?: string;
   build?: RomBuild;
-  /** Called as each playtest finishes. */
+  /** Playtests to run at once. 1 (the default) runs them in this process, more in worker processes. */
+  jobs?: number;
+  /** Called as each playtest finishes: heaviest chains start first, so not in the report's order. */
   onResult?: (result: PlaytestResult) => void;
 }
 
@@ -114,7 +126,6 @@ export async function runSuite(opts: SuiteOptions = {}): Promise<SuiteRun> {
   const problems = preflight(build);
   if (problems.length) return { problems, results: [] };
 
-  const symbols = SymbolTable.load(build.elf, build.map);
   fs.rmSync(outDir, { recursive: true, force: true });
   fs.mkdirSync(outDir, { recursive: true });
 
@@ -125,44 +136,61 @@ export async function runSuite(opts: SuiteOptions = {}): Promise<SuiteRun> {
   } catch (err) {
     orderError ??= (err as Error).message;
   }
-  /** Segment name → whether its producer passed in this run. */
-  const produced = new Map<string, boolean>();
-  const results: PlaytestResult[] = [];
-  for (const entry of loaded) {
-    const { file, name, test, error } = entry;
-    const from = test?.fromSegment;
-    const producer = from ? producers.get(from) : undefined;
-    const blocked = from && !produced.get(from)
-      ? `segment "${from}" missing: ${producer ? `producer ${producer.name} did not pass` : "no producer playtest"}${orderError ? ` (${orderError})` : ""}`
-      : undefined;
-    const result: PlaytestResult = !test
-      ? { name, checks: "(invalid playtest file)", passed: false, failedStep: -1, error, transcripts: [], screenshots: [], frames: 0, ms: 0 }
-      : blocked
-        ? { name, checks: test.checks, passed: false, failedStep: -1, error: blocked, transcripts: [], screenshots: [], frames: 0, ms: 0 }
-        : await runPlaytest(test, build, { symbols, outDir: path.join(outDir, test.name), segmentsDir });
-    for (const seg of savedSegments(entry)) produced.set(seg, result.passed);
-    result.file = path.relative(process.cwd(), file);
-    results.push(result);
-    opts.onResult?.(result);
+  const jobs = opts.jobs ?? 1;
+  const workers = jobs > 1 ? new WorkerPool(fileURLToPath(import.meta.url)) : undefined;
+  const symbols = workers ? undefined : SymbolTable.load(build.elf, build.map);
+  const partial = path.join(outDir, "report.partial.json");
+  let results: PlaytestResult[];
+  try {
+    results = await runPool(loaded, {
+      jobs,
+      producers,
+      orderError,
+      exec: (entry) => {
+        const testOutDir = path.join(outDir, entry.name);
+        return workers
+          ? workers.run(entry, { build, outDir: testOutDir, segmentsDir })
+          : runPlaytest(entry.test!, build, { symbols, outDir: testOutDir, segmentsDir });
+      },
+      onResult: (result, soFar) => {
+        writeJson(partial, soFar);
+        opts.onResult?.(result);
+      },
+    });
+  } finally {
+    workers?.close();
   }
 
-  fs.writeFileSync(path.join(outDir, "report.json"), JSON.stringify(results, null, 2));
+  writeJson(path.join(outDir, "report.json"), results);
   fs.writeFileSync(path.join(outDir, "report.md"), formatReport(results));
+  fs.rmSync(partial, { force: true });
   return { problems: [], results };
 }
 
+/** Writes the whole file or nothing, so a run killed mid-write leaves the previous one readable. */
+function writeJson(file: string, value: unknown): void {
+  fs.writeFileSync(`${file}.tmp`, JSON.stringify(value, null, 2));
+  fs.renameSync(`${file}.tmp`, file);
+}
+
 async function main(): Promise<void> {
+  const started = Date.now();
   const args = process.argv.slice(2);
   let filter: string | undefined;
+  let jobs = os.availableParallelism();
   const inputs: string[] = [];
   for (let i = 0; i < args.length; i++) {
     if (args[i] === "--filter") filter = args[++i];
-    else inputs.push(args[i]);
+    else if (args[i] === "--jobs") {
+      jobs = Number(args[++i]);
+      if (!Number.isInteger(jobs) || jobs < 1) throw new Error("--jobs needs a whole number, 1 or more");
+    } else inputs.push(args[i]);
   }
 
   const { problems, results } = await runSuite({
     inputs,
     filter,
+    jobs,
     onResult: (r) => {
       const where = r.passed ? "" : ` — step ${r.failedStep}: ${r.error}`;
       console.log(`${r.passed ? "✓" : "✗"} ${r.name} (${r.frames} frames, ${r.ms} ms)${where}`);
@@ -179,12 +207,14 @@ async function main(): Promise<void> {
     return;
   }
   const failed = results.filter((r) => !r.passed).length;
-  console.log(`\n${results.length - failed}/${results.length} passed. Report: ${path.relative(process.cwd(), PLAYTEST_OUT_DIR)}/report.md`);
+  const seconds = ((Date.now() - started) / 1000).toFixed(1);
+  console.log(`\n${results.length - failed}/${results.length} passed in ${seconds} s (${jobs} job${jobs === 1 ? "" : "s"}). Report: ${path.relative(process.cwd(), PLAYTEST_OUT_DIR)}/report.md`);
   process.exitCode = failed ? 1 : 0;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  main().catch((err) => {
+  if (process.argv[2] === WORKER_FLAG) serveWorker();
+  else main().catch((err) => {
     console.error(err instanceof Error ? err.message : err);
     process.exitCode = 2;
   });
