@@ -341,8 +341,8 @@
     {
       "local_id": "LOCALID_ROUTE117_SKITTY",
       "graphics_id": "OBJ_EVENT_GFX_SKITTY",
-      "x": 49,
-      "y": 17,
+      "x": 52,
+      "y": 8,
       "elevation": 3,
       "movement_type": "MOVEMENT_TYPE_FACE_RIGHT",
       "movement_range_x": 0,
@@ -365,44 +365,71 @@
   "coord_events": [
     {
       "type": "trigger",
-      "x": 51,
+      "x": 56,
+      "y": 6,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 7,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 8,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 9,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 10,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 11,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "0",
+      "script": "Route117_EventScript_SkittyBolt1"
+    },
+    {
+      "type": "trigger",
+      "x": 56,
       "y": 13,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 51,
-      "y": 14,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 51,
-      "y": 15,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 51,
-      "y": 16,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 51,
-      "y": 17,
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "0",
@@ -411,20 +438,83 @@
     {
       "type": "trigger",
       "x": 50,
-      "y": 14,
+      "y": 11,
       "elevation": 3,
       "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 51,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 50,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
     },
     {
       "type": "trigger",
       "x": 49,
-      "y": 14,
+      "y": 11,
       "elevation": 3,
       "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 51,
+      "y": 11,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 52,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 51,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 49,
+      "y": 13,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
+    },
+    {
+      "type": "trigger",
+      "x": 48,
+      "y": 12,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "1",
+      "script": "Route117_EventScript_SkittyBolt2"
     },
     {
       "type": "trigger",
@@ -432,93 +522,12 @@
       "y": 14,
       "elevation": 3,
       "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 14,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "0",
-      "script": "Route117_EventScript_SkittyBolt1"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 13,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 14,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 15,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 16,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 17,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 47,
-      "y": 18,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "1",
-      "script": "Route117_EventScript_SkittyBolt2"
-    },
-    {
-      "type": "trigger",
-      "x": 44,
-      "y": 13,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
       "var_value": "2",
       "script": "Route117_EventScript_SkittyBolt3"
     },
     {
       "type": "trigger",
-      "x": 44,
-      "y": 14,
-      "elevation": 3,
-      "var": "VAR_TEMP_1",
-      "var_value": "2",
-      "script": "Route117_EventScript_SkittyBolt3"
-    },
-    {
-      "type": "trigger",
-      "x": 44,
+      "x": 47,
       "y": 15,
       "elevation": 3,
       "var": "VAR_TEMP_1",
@@ -527,7 +536,16 @@
     },
     {
       "type": "trigger",
-      "x": 44,
+      "x": 49,
+      "y": 15,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 48,
       "y": 16,
       "elevation": 3,
       "var": "VAR_TEMP_1",
@@ -536,8 +554,8 @@
     },
     {
       "type": "trigger",
-      "x": 44,
-      "y": 17,
+      "x": 48,
+      "y": 13,
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "2",
@@ -545,8 +563,53 @@
     },
     {
       "type": "trigger",
-      "x": 44,
-      "y": 18,
+      "x": 47,
+      "y": 14,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 49,
+      "y": 14,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 46,
+      "y": 15,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 50,
+      "y": 15,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 47,
+      "y": 16,
+      "elevation": 3,
+      "var": "VAR_TEMP_1",
+      "var_value": "2",
+      "script": "Route117_EventScript_SkittyBolt3"
+    },
+    {
+      "type": "trigger",
+      "x": 49,
+      "y": 16,
       "elevation": 3,
       "var": "VAR_TEMP_1",
       "var_value": "2",

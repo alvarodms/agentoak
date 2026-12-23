@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-dylan-midway",
-  "checks": "C442 v3.22 Catch me: DYLAN, who runs along row 16 beside the lane, can challenge the player in the middle of the chase (he loads after the second bolt). After the battle Skitty is still at 42,17 where that bolt left it, VAR_TEMP_1 is still 2, and the third bolt plays as usual",
+  "checks": "C443 v3.22 Catch me: DYLAN, who runs along row 16, can challenge the player in the middle of the chase and use up the very step that should have started the third bolt (48,16, coming up from 48,17). After the battle Skitty is still at 48,15, VAR_TEMP_1 is still 2, and pressing A on it plays the third bolt as a leap: no dead response",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -50,14 +50,8 @@
     },
     {
       "walkTo": {
-        "x": 52,
+        "x": 57,
         "y": 8
-      }
-    },
-    {
-      "walkTo": {
-        "x": 52,
-        "y": 16
       }
     },
     {
@@ -75,8 +69,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -86,28 +80,34 @@
       }
     },
     {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
       "expectControl": "left"
     },
     {
       "walkTo": {
-        "x": 50,
-        "y": 16
+        "x": 52,
+        "y": 8
       }
     },
     {
       "walkTo": {
-        "x": 48,
-        "y": 16
+        "x": 52,
+        "y": 11,
+        "yFirst": true
       }
     },
     {
-      "walkTo": {
-        "x": 48,
-        "y": 17
-      }
-    },
-    {
-      "walk": "left"
+      "walk": "down"
     },
     {
       "arrive": {
@@ -121,8 +121,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 42,
-        "y": 17,
+        "x": 48,
+        "y": 15,
         "facing": "right"
       }
     },
@@ -132,7 +132,40 @@
       }
     },
     {
-      "expectControl": "left"
+      "expectControl": "down"
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 13,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 13
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 16,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 17,
+        "yFirst": true
+      }
     },
     {
       "walkTo": {
@@ -141,13 +174,27 @@
       }
     },
     {
+      "comment": "close enough for him to load at 38,16"
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "comment": "waits until he runs right along row 16 into sight of 48,16"
+    },
+    {
+      "wait": 41
+    },
+    {
       "walk": "up"
-    },
-    {
-      "comment": "stands in his row until he runs up; his intro box then waits for A"
-    },
-    {
-      "wait": 600
     },
     {
       "talk": {
@@ -181,10 +228,17 @@
       "waitFor": "overworld"
     },
     {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 42,
-        "y": 17,
+        "x": 48,
+        "y": 15,
         "facing": "right"
       }
     },
@@ -197,19 +251,13 @@
       "screenshot": "after-dylan"
     },
     {
-      "walkTo": {
-        "x": 46,
-        "y": 17
-      }
+      "markCries": "after-dylan"
     },
     {
-      "walkTo": {
-        "x": 45,
-        "y": 17
-      }
+      "face": "up"
     },
     {
-      "walk": "left"
+      "press": "A"
     },
     {
       "arrive": {
@@ -223,7 +271,7 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 40,
+        "x": 46,
         "y": 17,
         "facing": "right"
       }
@@ -234,7 +282,19 @@
       }
     },
     {
-      "expectControl": "left"
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-3-talk"
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-dylan",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectControl": "up"
     }
   ]
 }

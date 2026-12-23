@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-tag-from-west",
-  "checks": "C442 v3.22 Catch me: the chase entered from the north, past the sign, over the row trigger 48,14; the other bolts start from 47,14 and 44,15. The player then walks round to Skitty's west side (39,17) and talks: it faces them, shows the heart, goes around them (down to row 18, west to the tall grass at 34,18) and is gone; the whole ending returns control within 260 frames, zero message boxes",
+  "checks": "C443 v3.22 Catch me: the chase entered from the north: the second bolt starts from 50,11 and the third from 49,14. The player then walks round to Skitty's west side (45,17), in its way, and talks: it faces them, shows the heart, leaps over them, runs off the screen along row 17 and is gone; the whole ending returns control within 260 frames, zero message boxes",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -47,45 +47,12 @@
     },
     {
       "walkTo": {
-        "x": 50,
+        "x": 57,
         "y": 8
       }
     },
     {
-      "walkTo": {
-        "x": 50,
-        "y": 11,
-        "yFirst": true
-      }
-    },
-    {
-      "walkTo": {
-        "x": 48,
-        "y": 11
-      }
-    },
-    {
-      "walkTo": {
-        "x": 48,
-        "y": 12
-      }
-    },
-    {
-      "walk": "down"
-    },
-    {
-      "expectObject": {
-        "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 49,
-        "y": 17,
-        "facing": "right"
-      }
-    },
-    {
-      "screenshot": "seen-from-north"
-    },
-    {
-      "walk": "down"
+      "walk": "left"
     },
     {
       "arrive": {
@@ -99,8 +66,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -110,19 +77,34 @@
       }
     },
     {
-      "wait": 20
-    },
-    {
-      "screenshot": "after-bolt-1-from-north"
-    },
-    {
       "expectCry": {
         "species": "SPECIES_SKITTY",
         "maxFrames": 1
       }
     },
     {
-      "walk": "left"
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 10,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "down"
     },
     {
       "arrive": {
@@ -136,8 +118,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 42,
-        "y": 17,
+        "x": 48,
+        "y": 15,
         "facing": "right"
       }
     },
@@ -153,12 +135,13 @@
       "screenshot": "after-bolt-2-from-north"
     },
     {
-      "walk": "down"
+      "expectControl": "down"
     },
     {
       "walkTo": {
-        "x": 45,
-        "y": 15
+        "x": 50,
+        "y": 14,
+        "yFirst": true
       }
     },
     {
@@ -176,7 +159,7 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 40,
+        "x": 46,
         "y": 17,
         "facing": "right"
       }
@@ -187,14 +170,37 @@
       }
     },
     {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-3-from-north"
+    },
+    {
+      "expectControl": "down"
+    },
+    {
       "walkTo": {
-        "x": 39,
+        "x": 49,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 44,
         "y": 15
       }
     },
     {
       "walkTo": {
-        "x": 39,
+        "x": 44,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 45,
         "y": 17
       }
     },
@@ -211,9 +217,33 @@
       }
     },
     {
+      "wait": 44
+    },
+    {
+      "screenshot": "heart-from-west"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "screenshot": "escape-leap-a"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "screenshot": "escape-leap-b"
+    },
+    {
+      "wait": 8
+    },
+    {
+      "screenshot": "escape-leap-c"
+    },
+    {
       "arrive": {
         "label": "skitty-tagged-from-west",
-        "maxFrames": 270
+        "maxFrames": 150
       }
     },
     {

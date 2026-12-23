@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-ignored",
-  "checks": "C442 v3.22 Catch me: optional and never in the way. After the third bolt the player walks round Skitty along row 18, on past it and up to the main road until it is unloaded, then comes back: it still waits at 40,17 facing right, nothing stopped the player, the tagged flag is not set",
+  "checks": "C443 v3.22 Catch me: optional and never in the way. After the third bolt the player walks on past Skitty and up to the main road until it is unloaded, then comes back: it still waits at 46,17 facing right, nothing stopped the player, the tagged flag is not set",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -47,14 +47,8 @@
     },
     {
       "walkTo": {
-        "x": 52,
+        "x": 57,
         "y": 8
-      }
-    },
-    {
-      "walkTo": {
-        "x": 52,
-        "y": 16
       }
     },
     {
@@ -72,8 +66,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -89,31 +83,31 @@
       }
     },
     {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
       "expectControl": "left"
     },
     {
       "walkTo": {
-        "x": 50,
-        "y": 16
+        "x": 52,
+        "y": 8
       }
     },
     {
       "walkTo": {
-        "x": 48,
-        "y": 16
-      }
-    },
-    {
-      "walkTo": {
-        "x": 48,
-        "y": 17
+        "x": 52,
+        "y": 11,
+        "yFirst": true
       }
     },
     {
       "markCries": "after-bolt-1"
     },
     {
-      "walk": "left"
+      "walk": "down"
     },
     {
       "arrive": {
@@ -127,8 +121,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 42,
-        "y": 17,
+        "x": 48,
+        "y": 15,
         "facing": "right"
       }
     },
@@ -138,12 +132,19 @@
       }
     },
     {
-      "expectControl": "left"
+      "expectControl": "down"
     },
     {
       "walkTo": {
-        "x": 45,
-        "y": 17
+        "x": 52,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 15
       }
     },
     {
@@ -161,7 +162,7 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 40,
+        "x": 46,
         "y": 17,
         "facing": "right"
       }
@@ -182,20 +183,8 @@
     },
     {
       "walkTo": {
-        "x": 43,
-        "y": 17
-      }
-    },
-    {
-      "walkTo": {
-        "x": 43,
-        "y": 18
-      }
-    },
-    {
-      "walkTo": {
         "x": 37,
-        "y": 18
+        "y": 15
       }
     },
     {
@@ -210,6 +199,7 @@
     },
     {
       "expectPlayer": {
+        "map": "MAP_ROUTE117",
         "x": 37,
         "y": 7
       }
@@ -226,20 +216,27 @@
     {
       "walkTo": {
         "x": 37,
-        "y": 18,
+        "y": 15,
         "yFirst": true
       }
     },
     {
       "walkTo": {
-        "x": 38,
-        "y": 18
+        "x": 43,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 43,
+        "y": 17,
+        "yFirst": true
       }
     },
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 40,
+        "x": 46,
         "y": 17,
         "facing": "right"
       }
@@ -253,6 +250,9 @@
       "expectFlag": {
         "FLAG_ROUTE117_SKITTY_TAGGED": false
       }
+    },
+    {
+      "wait": 20
     },
     {
       "screenshot": "still-waiting"

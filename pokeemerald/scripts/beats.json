@@ -1134,40 +1134,42 @@
   },
   {
     "id": "v322-catch-me",
-    "arc": "v3.22 Catch me (C442): walking into Route 117 from Mauville, a playful Skitty on the lower sand road bolts three times (49,17 to 45,17 to 42,17 to 40,17), looking back each time; pressing A on it at the end gives a cry, hops, a heart and a dash into the tall grass, once ever (FLAG_ROUTE117_SKITTY_TAGGED; VAR_TEMP_1 stages 0-4). No text, battle, item or explanation, and it never blocks the road",
+    "arc": "v3.22 Catch me (C442, restaged C443): walking into Route 117 from Mauville, a playful Skitty on the main road (52,8) bolts down past the sign (50,12); that bolt takes control on the main road once ever (FLAG_ROUTE117_SKITTY_SEEN), later visits from any entrance find it by the sign. Coming up to it from any side, or pressing A, plays the next, shorter dash (48,15, then 46,17), leaping over a player who stands in its path and looking back each time; pressing A on it at the end gives a cry, hops, a heart and a dash off the screen, once ever (FLAG_ROUTE117_SKITTY_TAGGED; VAR_TEMP_1 stages 0-4). No text, battle, item or explanation, and it never blocks the road",
     "register": "place",
     "map": "Route117",
     "object": "LOCALID_ROUTE117_SKITTY",
     "tiles": [
       [
-        49,
-        17,
+        52,
+        8,
         "right"
       ],
       [
-        45,
-        17,
+        50,
+        12,
         "right"
       ],
       [
-        42,
-        17,
+        48,
+        15,
         "right"
       ],
       [
-        40,
+        46,
         17,
         "right"
       ]
     ],
     "labels": [
       "Route117_EventScript_SkittySetup",
+      "Route117_EventScript_SkittyBySign",
       "Route117_EventScript_SkittyAway",
       "Route117_EventScript_SkittyBolt1",
       "Route117_EventScript_SkittyBolt2",
+      "Route117_EventScript_SkittyBolt2Run",
       "Route117_EventScript_SkittyBolt3",
-      "Route117_EventScript_Skitty",
-      "Route117_EventScript_SkittyNotYet"
+      "Route117_EventScript_SkittyBolt3Run",
+      "Route117_EventScript_Skitty"
     ],
     "playtests": [
       "route117-skitty-chase",
@@ -1176,7 +1178,13 @@
       "route117-skitty-ignored",
       "route117-skitty-not-again",
       "route117-skitty-from-verdanturf",
-      "route117-skitty-dylan-midway"
+      "route117-skitty-from-verdanturf-seen",
+      "route117-skitty-dylan-midway",
+      "route117-skitty-west-loop",
+      "route117-skitty-leap-south",
+      "route117-skitty-upper-road",
+      "route117-skitty-bike-once",
+      "route117-skitty-talk-early"
     ],
     "speaker": "none",
     "seeFirst": "A Skitty sits on the road ahead, facing the player."

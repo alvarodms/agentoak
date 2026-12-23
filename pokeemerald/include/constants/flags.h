@@ -77,7 +77,7 @@
 #define FLAG_MAUVILLE_BLACKOUT_ENDED 0x3F // C418 v3.19: red switch pressed after the postgame surge; never cleared (check_intent I8)
 #define FLAG_MAUVILLE_BLACKOUT_ARMED 0x40 // C418 v3.19: set on the first postgame NewMauville_Inside load; re-arms the three Voltorb balls
 #define FLAG_ROUTE117_SKITTY_TAGGED  0x41 // C442 v3.22: Skitty was tagged on Route 117; it never appears again
-#define FLAG_UNUSED_0x042    0x42 // Unused Flag
+#define FLAG_ROUTE117_SKITTY_SEEN    0x42 // C443 v3.22: Skitty's first bolt on the main road was seen; later visits start it by the sign
 #define FLAG_UNUSED_0x043    0x43 // Unused Flag
 #define FLAG_UNUSED_0x044    0x44 // Unused Flag
 #define FLAG_UNUSED_0x045    0x45 // Unused Flag

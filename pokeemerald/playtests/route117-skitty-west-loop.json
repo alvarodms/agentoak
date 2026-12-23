@@ -1,0 +1,191 @@
+{
+  "name": "route117-skitty-west-loop",
+  "checks": "C443 v3.22 Catch me: a player who stays on the main road after the first bolt, drops down at column 37 and comes back east on row 15 reaches Skitty (50,12, by the sign) from the south. The step onto 50,13, right in its path, still plays the second bolt: it leaps over the player and ends at 48,15, zero message boxes, control back within 150 frames. In C442 this way round met a Skitty that only cried",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 57,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 8
+      }
+    },
+    {
+      "comment": "nothing on the way round stops the player; Skitty has not moved on"
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "walkTo": {
+        "x": 37,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 15
+      }
+    },
+    {
+      "markCries": "from-the-south"
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 14
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "mid-leap-2"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 160
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 48,
+        "y": 15,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-2-leap"
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "from-the-south",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 50,
+        "y": 13
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

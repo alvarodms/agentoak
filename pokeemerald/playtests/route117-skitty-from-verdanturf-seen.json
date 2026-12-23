@@ -1,0 +1,127 @@
+{
+  "name": "route117-skitty-from-verdanturf-seen",
+  "checks": "C443 v3.22 Catch me: once the first bolt was seen (FLAG_ROUTE117_SKITTY_SEEN), Skitty waits by the sign (50,12, VAR_TEMP_1 = 1) for a player coming from Verdanturf too, and the second bolt plays when they come up to it from the west side of the sign corner",
+  "scenario": {
+    "map": "MAP_VERDANTURF_TOWN",
+    "x": 18,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_ROUTE117_SKITTY_SEEN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1",
+      "TRAINER_LYDIA_1",
+      "TRAINER_DEREK"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
+      "markCries": "start"
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "walkTo": {
+        "x": 46,
+        "y": 8
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "screenshot": "seen-from-the-west"
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "start",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 10,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 48,
+        "y": 15,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}

@@ -1,36 +1,41 @@
-# v3.22 "Catch me" (built C442, Route 117)
+# v3.22 "Catch me" (built C442, restaged and CLOSED C443, Route 117)
 
 Wordless, optional chase with a playful Skitty. Vision, hypothesis, miss condition: strategy-notes.md "v3.22 Catch me".
 
-## Where, and why row 17
-- Scan (rows 0-19, shifts -2..+2). Rows 7 and 12: lane blocked (Anna and Meg's sight tiles 42-43,7; trees). **Row 8: the lane is clear, but no tall grass is reachable within 8 steps** (nearest is 34,17, at least 17 steps from 42,8). Row 15: grass in 8 steps, but no path B without walking down Dylan's patrol row. Row 17 at shift -2 satisfies every rule.
-- Row 17 is the bottom of the lower sand road: the sand forks near the 49,12 sign and runs back west on rows 15-17 to x 34. **Limit:** a player who stays on the upper road (rows 7-10) never sees Skitty; the screen shows rows y-4..y+5, so it appears from row 12 down.
-- **Second gap (reflection probe C442, ROM-confirmed):** upper road to 37,8, down to 37,15, east on row 15 to 48,17 crosses no T1 tile. Skitty is still at 49,17, VAR_TEMP_1 = 0; A plays the cry and nothing else (SkittyNotYet), flag stays unset, control returns. Crossing column 51 eastward afterwards does start the chase. None of the 7 playtests covers this route. Fix planned C443 (strategy-notes roadmap).
-- Elevation 3, all sand/grass, c0. Dylan (TRAINER_DYLAN_1) patrols row 16, x 30-46: beside the lane, never on it. Row 18 is the way past; its tiles (0x00F) are drawn under tree tops.
-
-## Tiles
-| | Tile | Trigger |
-|---|---|---|
-| W0 | 49,17 | T1 (VAR_TEMP_1 = 0): column 51, y 13-17, **plus row 14, x 47-50** |
-| W1 | 45,17 | T2 (= 1): column 47, y 13-18 |
-| W2 | 42,17 | T3 (= 2): column 44, y 13-18 |
-| W3 | 40,17 | waits (= 3); 4 = no chase |
-- The row-14 tiles are an addition to the plan: the natural way in comes down past the sign at x 48-50, west of column 51, and would have reached Skitty without a bolt.
-- Path A (player north, south or east): left x6 to 34,17. Path B (player on 39,17, VAR_FACING DIR_EAST): down, left x6 to 34,18.
-- OnTransition: chase only if player x >= 57 (walk-in from Mauville) and FLAG_ROUTE117_SKITTY_TAGGED (0x41) is unset; else FLAG_TEMP_1 hides it and VAR_TEMP_1 = 4.
+## Stages
+| VAR_TEMP_1 | Skitty stands at (always facing right) | Trigger tiles (elevation 3) | Dash that follows |
+|---|---|---|---|
+| 0 | W0 52,8 on the main road | T1: column 56, y 6-13 (full cut of the way in) | down 4, left 2 |
+| 1 | W1 50,12 beside the sign | T2: 50,11 51,12 50,13 + staging 49,11 51,11 52,12 51,13 49,13 48,12 | down 3, left 2 |
+| 2 | W2 48,15 on the lower sand road | T3: 48,14 47,15 49,15 48,16 + staging 48,13 47,14 49,14 46,15 50,15 47,16 49,16 | down 2, left 2 |
+| 3 | W3 46,17, waits to be tagged | none | ending: left 9 to 37,17, off screen |
+| 4 | gone / no chase | none | none |
+- 28 coord events. 50,14 and 48,17 are in the dash paths: never triggers. No T2 tile on rows 6-10 (main road stays free).
+- Player in the dash path (50,13 / 48,16) or on Skitty's west side at the end (45,17): it leaps over them (`jump_2_*`, `...Bolt2Leap`, `...Bolt3Leap`, `SkittyEscapeOver`).
+- Talk script plays the next bolt in states 0-2, so no A press is dead (a trainer battle can use up the step onto a trigger).
 - `copyobjectxytoperm` after each bolt keeps the position when Skitty unloads and respawns.
 
-## Measured (frames to control, limits 150 / 260)
-Bolt 1: 70. Bolt 2: 79. Bolt 3: 59. Ending from the west: 124 after the cry starts (under 150 from the A press). 0 boxes everywhere. No delay was shortened.
+## Flags and entrances (SkittySetup, ON_TRANSITION)
+- FLAG_ROUTE117_SKITTY_TAGGED 0x41 set: never appears again.
+- FLAG_ROUTE117_SKITTY_SEEN 0x42 (set by bolt 1): from every entrance it waits at W1 with VAR_TEMP_1 = 1. Bolt 1 on the main road therefore happens once ever.
+- Neither: only a walk-in from Mauville shows it (pos.x 57-60).
+- **Bug found and fixed C443**: walking in from Verdanturf, pos.x is -1 during the connection load and reads as 65535, so `goto_if_lt x, 57` alone let the chase start from the west. The C442 playtest booted at 38,17 and could not see it. Fix: also `goto_if_gt x, 60`. The two -from-verdanturf playtests now walk in over the connection.
 
-## Playtests (7)
--chase (east), -tag-from-west (enters from the north over 48,14; T2 at 47,14, T3 at 44,15; path B), -leave-midway, -ignored (unloads at 37,7, still at 40,17 after), -not-again, -from-verdanturf (boots at 38,17), **-dylan-midway** (added: Dylan loads only after bolt 2 and can fight the player mid-chase; Skitty is still at 42,17 afterwards and bolt 3 plays). The other six mark Dylan, Isaac and Maria defeated.
+## Coverage proof (one-off, map_reach.cjs, C443)
+With T1 blocked, a search from 59,8 reaches 22 tiles, lowest x = 57. All standable neighbours of W1 (3; 49,12 is the sign) and W2 (4) are triggers. All triggers and path tiles are standable, elevation 3, reachable.
 
-## Screenshots (all opened C442)
-Skitty is on screen after every dash, on sand, correct pink colours, facing right. The heart reads clearly above it. From the north (48,14) it is near the bottom of the screen but whole. At 52,16 and on row 18 the player is mostly hidden by tree tops (vanilla tiles), not Skitty. On path B Skitty runs row 18, so it is hidden by the same tree tops: it reads as diving into the trees.
+## Measured (frames to control; limits 150 per bolt, 260 ending)
+Bolt 1: 78 (77 on the Acro Bike). Bolt 2: 87 (leap 91, by A press 105). Bolt 3: 67 (leap 69, by A press 85). Ending from the A press: about 135 from the east, about 160 from the west. 0 boxes everywhere.
+
+## Playtests (13, all pass; full suite C443: 332/332)
+-chase (east), -tag-from-west (north side, leap ending), -leave-midway (once only, Mauville + Day Care), -ignored, -not-again, -from-verdanturf, -from-verdanturf-seen, -dylan-midway, -west-loop, -leap-south, -upper-road, -bike-once, -talk-early.
+- -west-loop in its final form FAILED on the C442 tree at step 8 (Skitty x 49, expected 50: no bolt on the main road). It stops there, so the C442 dead response itself was shown by the C442 probe, not by this run.
+- -dylan-midway: he loads (38,16) only once the player has been near 46,17, and sees 48,16 for about 48 frames of each patrol. `wait 41` sits mid-window (waits 17-65 worked). If an upstream change shifts the timing and bolt 3 plays instead of the battle, rescan that wait.
+
+## Screenshots (all opened C443)
+Whole and in the right colours at 52,8 from 57,8, after every bolt, at the heart and in the escape. No flicker or landing on the player. Mid-leap it passes in front of the player's sprite with its shadow on the ground, which reads as a jump. From 56,7 after bolt 1 only its ears and head show at the bottom edge (accepted); from row 6 it is off screen.
 
 ## Harness notes
-- `arrive {maxFrames: N + 30}` enforces "control within N frames" (it needs 30 idle frames to call it control).
+- `arrive {maxFrames: N + 30}` enforces "control within N frames" (it needs 30 idle frames to call it control). Waits spent on mid-scene screenshots come off that limit.
 - Put `expectCry` right after the `press A`, before `arrive`: a cry already finished with the same tone as the last one is not seen as new.
 - `expectBoxCount` counts the `[no cry: ...]` note of a preceding `expectNoCry`, so check boxes first.
-- An object that patrols from off-screen (Dylan) loads at its start tile only when the player comes near.

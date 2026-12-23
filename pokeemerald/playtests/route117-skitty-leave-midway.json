@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-leave-midway",
-  "checks": "C442 v3.22 Catch me: leaving resets the chase. After the first bolt the player walks back into Mauville and in again: Skitty is back at 49,17 facing right, VAR_TEMP_1 is 0, the tagged flag is not set, and it bolts again",
+  "checks": "C443 v3.22 Catch me: the bolt on the main road happens only once ever. After it the player walks back into Mauville and in again: Skitty already waits by the sign (50,12, VAR_TEMP_1 = 1, FLAG_ROUTE117_SKITTY_SEEN set) and crossing column 56 on row 8 neither plays a cry nor stops the player. The same after going in and out of the Day Care, and the chase goes on from there: the second bolt plays at 50,11",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -47,14 +47,8 @@
     },
     {
       "walkTo": {
-        "x": 52,
+        "x": 57,
         "y": 8
-      }
-    },
-    {
-      "walkTo": {
-        "x": 52,
-        "y": 16
       }
     },
     {
@@ -72,8 +66,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -83,20 +77,18 @@
       }
     },
     {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
       "expectControl": "right"
-    },
-    {
-      "walkTo": {
-        "x": 52,
-        "y": 16
-      }
-    },
-    {
-      "walkTo": {
-        "x": 52,
-        "y": 8,
-        "yFirst": true
-      }
     },
     {
       "walkTo": {
@@ -127,55 +119,112 @@
       }
     },
     {
+      "markCries": "second-visit"
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
       "walkTo": {
         "x": 52,
         "y": 8
       }
     },
     {
-      "walkTo": {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
         "x": 52,
-        "y": 16
+        "y": 8
       }
     },
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 49,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
     {
+      "expectNoCry": {
+        "sinceMark": "second-visit",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
       "expectVar": {
-        "VAR_TEMP_1": 0
+        "VAR_TEMP_1": 1
       }
     },
     {
-      "expectFlag": {
-        "FLAG_ROUTE117_SKITTY_TAGGED": false
+      "wait": 20
+    },
+    {
+      "screenshot": "second-visit-by-the-sign"
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 8
       }
     },
     {
-      "screenshot": "back-at-the-start"
-    },
-    {
-      "walk": "left"
-    },
-    {
-      "arrive": {
-        "label": "skitty-bolt-1",
-        "maxFrames": 180
+      "walkTo": {
+        "x": 51,
+        "y": 6,
+        "yFirst": true
       }
     },
     {
-      "expectBoxCount": 0
+      "walk": "up"
+    },
+    {
+      "waitFor": "overworld"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117_POKEMON_DAY_CARE"
+      }
+    },
+    {
+      "comment": "back out over the exit mat"
+    },
+    {
+      "press": "DOWN",
+      "hold": 20
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 51,
+        "y": 6
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 8,
+        "yFirst": true
+      }
     },
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -185,7 +234,56 @@
       }
     },
     {
-      "expectControl": "left"
+      "expectNoCry": {
+        "sinceMark": "second-visit",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 10,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 48,
+        "y": 15,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_TAGGED": false
+      }
+    },
+    {
+      "expectControl": "down"
     }
   ]
 }

@@ -1,10 +1,10 @@
 {
   "name": "route117-skitty-from-verdanturf",
-  "checks": "C442 v3.22 Catch me: the chase only plays from the Mauville side. Loading Route 117 west of the lane (38,17), Skitty is absent and walking east over all three trigger columns plays no cry and never stops the player",
+  "checks": "C443 v3.22 Catch me: before the first bolt was ever seen the chase only starts from the Mauville side. Walking in from Verdanturf and east along the main road over every tile of the first bolt and the sign corner, Skitty is absent, no cry plays and nothing stops the player",
   "scenario": {
-    "map": "MAP_ROUTE117",
-    "x": 38,
-    "y": 17,
+    "map": "MAP_VERDANTURF_TOWN",
+    "x": 18,
+    "y": 8,
     "flags": [
       "FLAG_SYS_POKEMON_GET",
       "FLAG_SYS_POKEDEX_GET",
@@ -17,7 +17,9 @@
     "defeatedTrainers": [
       "TRAINER_DYLAN_1",
       "TRAINER_ISAAC_1",
-      "TRAINER_MARIA_1"
+      "TRAINER_MARIA_1",
+      "TRAINER_LYDIA_1",
+      "TRAINER_DEREK"
     ],
     "party": [
       {
@@ -35,7 +37,36 @@
       "maxFrames": 120
     },
     {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 0,
+        "y": 8
+      }
+    },
+    {
       "markCries": "start"
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 4
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 8
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 50,
+        "y": 8
+      }
     },
     {
       "expectObject": {
@@ -44,19 +75,36 @@
       }
     },
     {
-      "expectVar": {
-        "VAR_TEMP_1": 4
+      "walkTo": {
+        "x": 50,
+        "y": 13,
+        "yFirst": true
       }
     },
     {
-      "walk": "right",
-      "tiles": 13
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 57,
+        "y": 8
+      }
     },
     {
       "expectPlayer": {
         "map": "MAP_ROUTE117",
-        "x": 51,
-        "y": 17
+        "x": 57,
+        "y": 8
       }
     },
     {
@@ -74,6 +122,11 @@
     {
       "expectVar": {
         "VAR_TEMP_1": 4
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": false
       }
     },
     {

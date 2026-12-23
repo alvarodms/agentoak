@@ -1,0 +1,179 @@
+{
+  "name": "route117-skitty-bike-once",
+  "checks": "C443 v3.22 Catch me: on the Acro Bike the first bolt plays like on foot (cry, control back within 150 frames, still riding). After a trip into Mauville the player rides along row 8 over column 56 without letting go to 45,8: the main road never stops them a second time",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "bag": {
+      "ITEM_ACRO_BIKE": 1
+    },
+    "registeredItem": "ITEM_ACRO_BIKE",
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "useKeyItem": {
+        "item": "ITEM_ACRO_BIKE",
+        "register": false,
+        "script": false
+      }
+    },
+    {
+      "expectBike": "acro"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "expectBike": "acro"
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walkTo": {
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAUVILLE_CITY",
+        "x": 1,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "markCries": "second-ride"
+    },
+    {
+      "ride": [
+        {
+          "left": 14
+        }
+      ]
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 45,
+        "y": 8
+      }
+    },
+    {
+      "expectBike": "acro"
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "second-ride",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

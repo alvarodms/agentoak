@@ -13,13 +13,24 @@ Route117_EventScript_TryMoveDayCareMan::
 Route117_EventScript_StopMoveDayCareMan::
 	return
 
-@ C442 v3.22 "Catch me": Skitty plays only when the player walks in from Mauville
-@ (pos.x is 60 during a connection load, 59 after). Leaving the map resets the chase.
-@ VAR_TEMP_1: 0 waiting at 49,17; 1-3 bolts done (45,17 / 42,17 / 40,17); 4 no chase.
+@ C442, restaged C443: v3.22 "Catch me". Skitty waits on the main road and leads the player down past the sign.
+@ The first bolt takes control on the main road once ever (FLAG_ROUTE117_SKITTY_SEEN); on every later visit,
+@ from any entrance, Skitty already waits by the sign. Before that it is only there when the player walks in
+@ from Mauville (pos.x is 60 during that connection load, 59 after; from Verdanturf it is -1, read as 65535).
+@ VAR_TEMP_1: 0 waiting at 52,8; 1-3 bolts done (50,12 / 48,15 / 46,17); 4 no chase.
+@ Every free tile next to Skitty at 50,12 and 48,15 is a trigger, and talking to it plays the next bolt
+@ (a trainer battle can use up the step that should have fired a trigger): no approach gets a dead response.
 Route117_EventScript_SkittySetup::
 	goto_if_set FLAG_ROUTE117_SKITTY_TAGGED, Route117_EventScript_SkittyAway
+	goto_if_set FLAG_ROUTE117_SKITTY_SEEN, Route117_EventScript_SkittyBySign
 	getplayerxy VAR_0x8004, VAR_0x8005
 	goto_if_lt VAR_0x8004, 57, Route117_EventScript_SkittyAway
+	goto_if_gt VAR_0x8004, 60, Route117_EventScript_SkittyAway
+	return
+
+Route117_EventScript_SkittyBySign::
+	setobjectxyperm LOCALID_ROUTE117_SKITTY, 50, 12
+	setvar VAR_TEMP_1, 1
 	return
 
 Route117_EventScript_SkittyAway::
@@ -29,6 +40,7 @@ Route117_EventScript_SkittyAway::
 
 Route117_EventScript_SkittyBolt1::
 	setvar VAR_TEMP_1, 1
+	setflag FLAG_ROUTE117_SKITTY_SEEN
 	lockall
 	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
 	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt1
@@ -38,9 +50,20 @@ Route117_EventScript_SkittyBolt1::
 	releaseall
 	end
 
+@ A player standing in its path (50,13 / 48,16) is leapt over.
 Route117_EventScript_SkittyBolt2::
 	setvar VAR_TEMP_1, 2
 	lockall
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ne VAR_0x8004, 50, Route117_EventScript_SkittyBolt2Run
+	goto_if_ne VAR_0x8005, 13, Route117_EventScript_SkittyBolt2Run
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt2Leap
+	waitmovement 0
+	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
+	releaseall
+	end
+
+Route117_EventScript_SkittyBolt2Run::
 	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt2
 	waitmovement 0
 	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
@@ -50,6 +73,16 @@ Route117_EventScript_SkittyBolt2::
 Route117_EventScript_SkittyBolt3::
 	setvar VAR_TEMP_1, 3
 	lockall
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_ne VAR_0x8004, 48, Route117_EventScript_SkittyBolt3Run
+	goto_if_ne VAR_0x8005, 16, Route117_EventScript_SkittyBolt3Run
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt3Leap
+	waitmovement 0
+	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
+	releaseall
+	end
+
+Route117_EventScript_SkittyBolt3Run::
 	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyBolt3
 	waitmovement 0
 	copyobjectxytoperm LOCALID_ROUTE117_SKITTY
@@ -59,23 +92,20 @@ Route117_EventScript_SkittyBolt3::
 Route117_EventScript_Skitty::
 	lockall
 	faceplayer
+	goto_if_eq VAR_TEMP_1, 0, Route117_EventScript_SkittyBolt1
+	goto_if_eq VAR_TEMP_1, 1, Route117_EventScript_SkittyBolt2
+	goto_if_eq VAR_TEMP_1, 2, Route117_EventScript_SkittyBolt3
 	playmoncry SPECIES_SKITTY, CRY_MODE_NORMAL
-	goto_if_ne VAR_TEMP_1, 3, Route117_EventScript_SkittyNotYet
 	call_if_eq VAR_FACING, DIR_WEST, Route117_EventScript_SkittyNudgeRight
 	call_if_eq VAR_FACING, DIR_EAST, Route117_EventScript_SkittyNudgeLeft
 	call_if_eq VAR_FACING, DIR_NORTH, Route117_EventScript_SkittyNudgeDown
 	call_if_eq VAR_FACING, DIR_SOUTH, Route117_EventScript_SkittyNudgeUp
 	waitmoncry
-	call_if_eq VAR_FACING, DIR_EAST, Route117_EventScript_SkittyEscapeAround
+	call_if_eq VAR_FACING, DIR_EAST, Route117_EventScript_SkittyEscapeOver
 	call_if_ne VAR_FACING, DIR_EAST, Route117_EventScript_SkittyEscape
 	removeobject LOCALID_ROUTE117_SKITTY
 	setflag FLAG_ROUTE117_SKITTY_TAGGED
 	setvar VAR_TEMP_1, 4
-	releaseall
-	end
-
-Route117_EventScript_SkittyNotYet::
-	waitmoncry
 	releaseall
 	end
 
@@ -104,17 +134,20 @@ Route117_EventScript_SkittyEscape::
 	waitmovement 0
 	return
 
-@ The player stands on Skitty's west side, so it goes around them.
-Route117_EventScript_SkittyEscapeAround::
-	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyEscapeAround
+@ The player stands on Skitty's west side (45,17), so it leaps over them.
+Route117_EventScript_SkittyEscapeOver::
+	applymovement LOCALID_ROUTE117_SKITTY, Route117_Movement_SkittyEscapeOver
 	waitmovement 0
 	return
 
+@ 52,8 to 50,12
 Route117_Movement_SkittyBolt1:
 	emote_exclamation_mark
 	delay_16
-	walk_faster_left
-	walk_faster_left
+	walk_faster_down
+	walk_faster_down
+	walk_faster_down
+	walk_faster_down
 	walk_faster_left
 	walk_faster_left
 	delay_16
@@ -122,9 +155,11 @@ Route117_Movement_SkittyBolt1:
 	delay_16
 	step_end
 
-@ The long look back is the joke: never shorten it.
+@ 50,12 to 48,15. The long look back is the joke: never shorten it (both versions).
 Route117_Movement_SkittyBolt2:
-	walk_faster_left
+	walk_faster_down
+	walk_faster_down
+	walk_faster_down
 	walk_faster_left
 	walk_faster_left
 	delay_16
@@ -134,7 +169,32 @@ Route117_Movement_SkittyBolt2:
 	delay_16
 	step_end
 
+Route117_Movement_SkittyBolt2Leap:
+	jump_2_down
+	walk_faster_down
+	walk_faster_left
+	walk_faster_left
+	delay_16
+	delay_16
+	face_right
+	delay_16
+	delay_16
+	step_end
+
+@ 48,15 to 46,17
 Route117_Movement_SkittyBolt3:
+	walk_faster_down
+	walk_faster_down
+	walk_faster_left
+	walk_faster_left
+	delay_16
+	face_right
+	jump_in_place_right
+	jump_in_place_right
+	step_end
+
+Route117_Movement_SkittyBolt3Leap:
+	jump_2_down
 	walk_faster_left
 	walk_faster_left
 	delay_16
@@ -187,8 +247,11 @@ Route117_Movement_SkittyNudgeUp:
 	delay_16
 	step_end
 
-@ 40,17 to the tall grass at 34,17
+@ 46,17 to 37,17, off the screen
 Route117_Movement_SkittyEscape:
+	walk_faster_left
+	walk_faster_left
+	walk_faster_left
 	walk_faster_left
 	walk_faster_left
 	walk_faster_left
@@ -198,9 +261,10 @@ Route117_Movement_SkittyEscape:
 	delay_8
 	step_end
 
-@ 40,17 to the tall grass at 34,18, passing under the player at 39,17
-Route117_Movement_SkittyEscapeAround:
-	walk_faster_down
+@ 46,17 to 37,17, over the player at 45,17
+Route117_Movement_SkittyEscapeOver:
+	jump_2_left
+	walk_faster_left
 	walk_faster_left
 	walk_faster_left
 	walk_faster_left

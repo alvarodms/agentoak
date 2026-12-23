@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-chase",
-  "checks": "C442 v3.22 Catch me: walking in from Mauville and down to the lower sand road, a Skitty stands at 49,17 facing the player. It bolts at 51,16 (cry, to 45,17), 47,17 (no cry, to 42,17) and 44,17 (no cry, to 40,17), looking back right each time, control back within 150 frames every time. Talked to from the east it cries, hops, shows a heart, and dashes into the tall grass at 34,17 for good: FLAG_ROUTE117_SKITTY_TAGGED set, object gone, control back, zero message boxes",
+  "checks": "C443 v3.22 Catch me: walking in from Mauville, a Skitty stands on the main road at 52,8 in plain view, facing the player, who is still free one step before the trigger. At 56,8 it bolts (cry, to 50,12 by the sign, FLAG_ROUTE117_SKITTY_SEEN set), at 52,12 again (no cry, to 48,15), at 50,15 again (no cry, to 46,17), looking back right each time, control back within 150 frames every time. Talked to from the east (47,17) it cries, hops, shows a heart, and dashes off the screen for good: FLAG_ROUTE117_SKITTY_TAGGED set, object gone, control back within 260 frames, zero message boxes",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -47,30 +47,39 @@
     },
     {
       "walkTo": {
-        "x": 52,
+        "x": 58,
         "y": 8
       }
     },
     {
-      "walkTo": {
-        "x": 52,
-        "y": 16
+      "expectControl": "left"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 57,
+        "y": 8
       }
     },
     {
-      "wait": 120
+      "wait": 20
     },
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 49,
-        "y": 17,
+        "x": 52,
+        "y": 8,
         "facing": "right"
       }
     },
     {
       "expectVar": {
         "VAR_TEMP_1": 0
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": false
       }
     },
     {
@@ -91,8 +100,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 45,
-        "y": 17,
+        "x": 50,
+        "y": 12,
         "facing": "right"
       }
     },
@@ -102,43 +111,43 @@
       }
     },
     {
-      "wait": 20
-    },
-    {
-      "screenshot": "after-bolt-1"
-    },
-    {
       "expectCry": {
         "species": "SPECIES_SKITTY",
         "maxFrames": 1
       }
     },
     {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-1"
+    },
+    {
       "expectControl": "left"
     },
     {
       "walkTo": {
-        "x": 50,
-        "y": 16
+        "x": 52,
+        "y": 8
       }
     },
     {
       "walkTo": {
-        "x": 48,
-        "y": 16
-      }
-    },
-    {
-      "walkTo": {
-        "x": 48,
-        "y": 17
+        "x": 52,
+        "y": 11,
+        "yFirst": true
       }
     },
     {
       "markCries": "after-bolt-1"
     },
     {
-      "walk": "left"
+      "walk": "down"
     },
     {
       "arrive": {
@@ -152,8 +161,8 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 42,
-        "y": 17,
+        "x": 48,
+        "y": 15,
         "facing": "right"
       }
     },
@@ -169,12 +178,19 @@
       "screenshot": "after-bolt-2"
     },
     {
-      "expectControl": "left"
+      "expectControl": "down"
     },
     {
       "walkTo": {
-        "x": 45,
-        "y": 17
+        "x": 52,
+        "y": 15,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 15
       }
     },
     {
@@ -192,7 +208,7 @@
     {
       "expectObject": {
         "id": "LOCALID_ROUTE117_SKITTY",
-        "x": 40,
+        "x": 46,
         "y": 17,
         "facing": "right"
       }
@@ -219,7 +235,20 @@
     },
     {
       "walkTo": {
-        "x": 41,
+        "x": 49,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 49,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 47,
         "y": 17
       }
     },
@@ -245,9 +274,15 @@
       "screenshot": "heart"
     },
     {
+      "wait": 56
+    },
+    {
+      "screenshot": "mid-escape"
+    },
+    {
       "arrive": {
         "label": "skitty-tagged",
-        "maxFrames": 250
+        "maxFrames": 170
       }
     },
     {

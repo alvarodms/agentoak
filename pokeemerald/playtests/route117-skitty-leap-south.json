@@ -1,0 +1,235 @@
+{
+  "name": "route117-skitty-leap-south",
+  "checks": "C443 v3.22 Catch me: the player comes round below Skitty (48,17) and up to 48,16, right in its path: the third bolt plays as a leap over the player and ends at 46,17, control back within 150 frames, zero message boxes",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 57,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 11,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-2",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 48,
+        "y": 15,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "walkTo": {
+        "x": 52,
+        "y": 13,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 13
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 16,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 16
+      }
+    },
+    {
+      "walkTo": {
+        "x": 50,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 2
+      }
+    },
+    {
+      "markCries": "below"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 22
+    },
+    {
+      "screenshot": "mid-leap-3"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-3",
+        "maxFrames": 158
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 46,
+        "y": 17,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 3
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-3-leap"
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "below",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 48,
+        "y": 16
+      }
+    },
+    {
+      "expectControl": "up"
+    }
+  ]
+}

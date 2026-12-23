@@ -1,6 +1,6 @@
 {
   "name": "route117-skitty-not-again",
-  "checks": "C442 v3.22 Catch me: once tagged (FLAG_ROUTE117_SKITTY_TAGGED) Skitty never comes back. Walking in from Mauville and along row 17 over all three trigger columns and every tile it used to stand on: no object, no Skitty cry, never stopped",
+  "checks": "C443 v3.22 Catch me: once tagged (FLAG_ROUTE117_SKITTY_TAGGED) Skitty never comes back. Walking in from Mauville over all three trigger areas and every tile it used to stand on: no object, no Skitty cry, never stopped",
   "scenario": {
     "map": "MAP_MAUVILLE_CITY",
     "x": 1,
@@ -10,6 +10,7 @@
       "FLAG_SYS_POKEDEX_GET",
       "FLAG_BADGE01_GET",
       "FLAG_BADGE02_GET",
+      "FLAG_ROUTE117_SKITTY_SEEN",
       "FLAG_ROUTE117_SKITTY_TAGGED"
     ],
     "vars": {
@@ -50,15 +51,21 @@
       "markCries": "walk-in"
     },
     {
+      "expectVar": {
+        "VAR_TEMP_1": 4
+      }
+    },
+    {
       "walkTo": {
         "x": 52,
         "y": 8
       }
     },
     {
-      "walkTo": {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
         "x": 52,
-        "y": 16
+        "y": 8
       }
     },
     {
@@ -68,30 +75,54 @@
       }
     },
     {
-      "expectVar": {
-        "VAR_TEMP_1": 4
+      "walkTo": {
+        "x": 50,
+        "y": 8
       }
     },
     {
       "walkTo": {
-        "x": 51,
-        "y": 16
+        "x": 50,
+        "y": 15,
+        "yFirst": true
       }
-    },
-    {
-      "walkTo": {
-        "x": 51,
-        "y": 17
-      }
-    },
-    {
-      "walk": "left",
-      "tiles": 12
     },
     {
       "expectPlayer": {
         "map": "MAP_ROUTE117",
-        "x": 39,
+        "x": 50,
+        "y": 15
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "absent": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 15
+      }
+    },
+    {
+      "walkTo": {
+        "x": 48,
+        "y": 17,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 45,
+        "y": 17
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 45,
         "y": 17
       }
     },

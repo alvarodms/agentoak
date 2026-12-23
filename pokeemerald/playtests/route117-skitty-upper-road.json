@@ -1,0 +1,180 @@
+{
+  "name": "route117-skitty-upper-road",
+  "checks": "C443 v3.22 Catch me: optional and never in the way. After the first bolt the player ignores Skitty and walks the main road west to 44,8: it stays by the sign (50,12), no other cry plays and nothing else stops the player",
+  "scenario": {
+    "map": "MAP_MAUVILLE_CITY",
+    "x": 1,
+    "y": 8,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "defeatedTrainers": [
+      "TRAINER_DYLAN_1",
+      "TRAINER_ISAAC_1",
+      "TRAINER_MARIA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 30
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 59,
+        "y": 8
+      }
+    },
+    {
+      "walkTo": {
+        "x": 57,
+        "y": 8
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "arrive": {
+        "label": "skitty-bolt-1",
+        "maxFrames": 180
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_SKITTY",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE117_SKITTY_SEEN": true
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-1"
+    },
+    {
+      "markCries": "after-bolt-1"
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 56,
+        "y": 8
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "after-bolt-1-row-7"
+    },
+    {
+      "walkTo": {
+        "x": 56,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 51,
+        "y": 8
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "passing-by"
+    },
+    {
+      "walkTo": {
+        "x": 44,
+        "y": 8
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE117",
+        "x": 44,
+        "y": 8
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE117_SKITTY",
+        "x": 50,
+        "y": 12,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-bolt-1",
+        "species": "SPECIES_SKITTY"
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}
