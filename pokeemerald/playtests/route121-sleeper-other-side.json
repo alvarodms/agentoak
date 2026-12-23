@@ -1,0 +1,175 @@
+{
+  "name": "route121-sleeper-other-side",
+  "checks": "C445 v3.24 Let it sleep: woken by a player standing in the other half of the bed (26,8), in its way out. It steps up and walks round them, over 26,7, and off west. Zero boxes, no freeze, control back within 420 frames",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 38,
+    "y": 87,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ROUTE121_STATE": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_CALE",
+      "TRAINER_TAMMY",
+      "TRAINER_JESSICA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 26,
+        "y": 7
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 26,
+        "y": 8
+      }
+    },
+    {
+      "face": "right"
+    },
+    {
+      "markCries": "bed"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "arrive": {
+        "label": "first-press",
+        "maxFrames": 150
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": false
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "press": "A"
+    },
+    {
+      "wait": 70
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "x": 27,
+        "y": 8,
+        "facing": "left",
+        "visible": true
+      }
+    },
+    {
+      "screenshot": "awake"
+    },
+    {
+      "wait": 110
+    },
+    {
+      "screenshot": "going-round"
+    },
+    {
+      "arrive": {
+        "label": "second-press",
+        "maxFrames": 260
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": true
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "bed",
+        "species": "SPECIES_POOCHYENA"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 26,
+        "y": 8
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 27,
+        "y": 8
+      }
+    }
+  ]
+}

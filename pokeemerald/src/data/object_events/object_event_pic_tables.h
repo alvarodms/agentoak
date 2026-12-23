@@ -835,12 +835,10 @@ static const struct SpriteFrameImage sPicTable_GraveLantern[] = {
     obj_frame_tiles(gObjectEventPic_GraveLantern),
 };
 
-static const struct SpriteFrameImage sPicTable_UnusedMagnemiteDoll[] = {
-    obj_frame_tiles(gObjectEventPic_UnusedMagnemiteDoll),
-};
-
-static const struct SpriteFrameImage sPicTable_UnusedSquirtleDoll[] = {
-    obj_frame_tiles(gObjectEventPic_UnusedSquirtleDoll),
+static const struct SpriteFrameImage sPicTable_SleepingPoochyena[] = {
+    obj_frame_tiles(gObjectEventPic_SleepingPoochyena0),
+    obj_frame_tiles(gObjectEventPic_SleepingPoochyena1),
+    obj_frame_tiles(gObjectEventPic_SleepingPoochyena2),
 };
 
 static const struct SpriteFrameImage sPicTable_UnusedWooperDoll[] = {

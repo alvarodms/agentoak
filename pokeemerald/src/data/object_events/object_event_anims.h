@@ -795,6 +795,49 @@ static const union AnimCmd sAnim_HoOhStayStill[] =
     ANIMCMD_JUMP(0),
 };
 
+// C445 v3.24: the sleeping Poochyena of Route 121. Facing any way but north it sleeps (breathing in and
+// out); facing north (turnobject) it lifts its head. Only the 4 facing animations exist, so never move it.
+// The mirrored one breathes a little slower, so a pair drifts out of step.
+static const union AnimCmd sAnim_SleepingPoochyenaBreathe[] =
+{
+    ANIMCMD_FRAME(0, 48),
+    ANIMCMD_FRAME(1, 32),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_SleepingPoochyenaStir[] =
+{
+    ANIMCMD_FRAME(2, 16),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_SleepingPoochyenaFlipBreathe[] =
+{
+    ANIMCMD_FRAME(0, 56, .hFlip = TRUE),
+    ANIMCMD_FRAME(1, 28, .hFlip = TRUE),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd sAnim_SleepingPoochyenaFlipStir[] =
+{
+    ANIMCMD_FRAME(2, 16, .hFlip = TRUE),
+    ANIMCMD_JUMP(0),
+};
+
+static const union AnimCmd *const sAnimTable_SleepingPoochyena[] = {
+    [ANIM_STD_FACE_SOUTH] = sAnim_SleepingPoochyenaBreathe,
+    [ANIM_STD_FACE_NORTH] = sAnim_SleepingPoochyenaStir,
+    [ANIM_STD_FACE_WEST] = sAnim_SleepingPoochyenaBreathe,
+    [ANIM_STD_FACE_EAST] = sAnim_SleepingPoochyenaBreathe,
+};
+
+static const union AnimCmd *const sAnimTable_SleepingPoochyenaFlip[] = {
+    [ANIM_STD_FACE_SOUTH] = sAnim_SleepingPoochyenaFlipBreathe,
+    [ANIM_STD_FACE_NORTH] = sAnim_SleepingPoochyenaFlipStir,
+    [ANIM_STD_FACE_WEST] = sAnim_SleepingPoochyenaFlipBreathe,
+    [ANIM_STD_FACE_EAST] = sAnim_SleepingPoochyenaFlipBreathe,
+};
+
 static const union AnimCmd *const sAnimTable_Inanimate[] = {
     [ANIM_STAY_STILL] = sAnim_StayStill,
 };

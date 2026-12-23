@@ -1188,5 +1188,44 @@
     ],
     "speaker": "none",
     "seeFirst": "A Skitty sits on the road ahead, facing the player."
+  },
+  {
+    "id": "v324-let-it-sleep",
+    "arc": "v3.24 Let it sleep (C445): on Route 121 by the Mt. Pyre turn a Poochyena sleeps in a bed of flattened grass with room for two (27,8). The first press only makes it stir; a second press on the same visit (VAR_TEMP_1) wakes it, and it looks at the player and walks off through the grass for good (FLAG_ROUTE121_SLEEPER_WOKEN): the bed stays empty. Left asleep, it has company from the Mt. Pyre theft on (VAR_MT_PYRE_STATE >= 1): a second one sleeps at 26,8, and neither can be woken any more. No text, cry, sound, item, battle or comment, either way",
+    "register": "place",
+    "map": "Route121",
+    "object": "LOCALID_ROUTE121_SLEEPER",
+    "tiles": [
+      [
+        27,
+        8,
+        "down"
+      ]
+    ],
+    "gate": {
+      "none": true
+    },
+    "labels": [
+      "Route121_EventScript_SleeperSetup",
+      "Route121_EventScript_SleeperGone",
+      "Route121_EventScript_SleeperPair",
+      "Route121_EventScript_Sleeper",
+      "Route121_EventScript_SleeperStirs",
+      "Route121_EventScript_SleeperFriend",
+      "Route121_EventScript_SleeperWakes",
+      "Route121_EventScript_SleeperLeavesAround",
+      "Route121_EventScript_SleeperLeft"
+    ],
+    "playtests": [
+      "route121-sleeper-wake",
+      "route121-sleeper-left-alone",
+      "route121-sleeper-walked-past",
+      "route121-sleeper-woken-after-theft",
+      "route121-sleeper-asks-again",
+      "route121-sleeper-other-side",
+      "route121-sleeper-with-grunts"
+    ],
+    "speaker": "none",
+    "seeFirst": "A POOCHYENA is asleep in a bed of flattened grass beside the road."
   }
 ]

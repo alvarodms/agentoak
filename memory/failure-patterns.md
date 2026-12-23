@@ -11,6 +11,7 @@ Build failures and errors encountered, their causes, and how they were (or could
 ## Boot Test Says a Visible NPC Is Absent (C367)
 `expectObject` reported Mauville's Wally "not on the map (hidden by its flag?)" though no flag hid him: the start tile 18,17 was 10 tiles from him, and objects outside the camera window (~x±7, y-4..y+5) are never spawned. Before blaming a hide flag, check the distance. Fix: keep the boot tile for the "no scene fired" checks, then `warp` next to the NPC (12,10 for Wally at 8,6) and assert there. **Mirror case (C430)**: `"absent": true` from far away passes for the wrong reason; walk next to the tile first (littleroot-laundry-not-before-sky checks from 4,10).
 
+- **A spec cannot judge a picture (C445)**: the Route 121 sleeper passed on paper, but the first screenshots showed a grey stone on open ground (the supplied grids and the two bed tiles both failed). For any new sprite or map trace, take a 1x screenshot from the road before writing the playtests, and expect one redraw.
 ## Crashed-cycle memory claims (C374)
 
 **Symptom**: C374 hit the 20-minute CLI timeout after writing memory but before anything reached the tree. strategy-notes (roadmap DONE row, "suite 100/100"), codebase-facts (reclaim mode, hpPercent/battleSwitch, MIN_ROWS 18), completed-work and v35-taken-north.md all described slot 486, the keeper scripts, harness steps and meteor-falls-chalk-copy as shipped; none existed (opponents.h still said GINA_AND_MIA_2).

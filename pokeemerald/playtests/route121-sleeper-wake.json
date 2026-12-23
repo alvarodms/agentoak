@@ -1,0 +1,367 @@
+{
+  "name": "route121-sleeper-wake",
+  "checks": "C445 v3.24 Let it sleep: a Poochyena sleeps in a bed of flattened grass (27,8) seen from the road. The first press only makes it stir. A second press wakes it: it stands, looks at the player, and walks off west through the tall grass for good (FLAG_ROUTE121_SLEEPER_WOKEN), zero boxes, no cry, control back within 420 frames. After leaving over the connection and coming back the bed is empty, two plain tiles inside the tall grass",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 38,
+    "y": 87,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ROUTE121_STATE": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_CALE",
+      "TRAINER_TAMMY",
+      "TRAINER_JESSICA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 21,
+        "y": 7
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "screenshot": "from-the-road"
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "face": "left"
+    },
+    {
+      "screenshot": "asleep-1"
+    },
+    {
+      "wait": 24
+    },
+    {
+      "screenshot": "asleep-2"
+    },
+    {
+      "wait": 24
+    },
+    {
+      "screenshot": "asleep-3"
+    },
+    {
+      "markCries": "bed"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "wait": 30
+    },
+    {
+      "screenshot": "stirring"
+    },
+    {
+      "arrive": {
+        "label": "first-press",
+        "maxFrames": 150
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": false
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_1": 1
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "screenshot": "asleep-again-1"
+    },
+    {
+      "wait": 24
+    },
+    {
+      "screenshot": "asleep-again-2"
+    },
+    {
+      "wait": 24
+    },
+    {
+      "screenshot": "asleep-again-3"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "wait": 70
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "x": 27,
+        "y": 8,
+        "facing": "right",
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "absent": true
+      }
+    },
+    {
+      "screenshot": "awake"
+    },
+    {
+      "wait": 90
+    },
+    {
+      "screenshot": "leaving"
+    },
+    {
+      "arrive": {
+        "label": "second-press",
+        "maxFrames": 280
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": true
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "bed",
+        "species": "SPECIES_POOCHYENA"
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 26,
+        "y": 8
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walkTo": {
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE120",
+        "x": 38,
+        "y": 87
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "face": "left"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 26,
+        "y": 8,
+        "id": "0x1"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 27,
+        "y": 8,
+        "id": "0x1"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 25,
+        "y": 8,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 26,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 27,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 28,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 28,
+        "y": 8,
+        "id": "0xD"
+      }
+    },
+    {
+      "screenshot": "empty-bed"
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 26,
+        "y": 8
+      }
+    }
+  ]
+}

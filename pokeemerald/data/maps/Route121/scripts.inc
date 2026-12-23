@@ -1,5 +1,114 @@
 Route121_MapScripts::
+	map_script MAP_SCRIPT_ON_TRANSITION, Route121_OnTransition
 	.byte 0
+
+Route121_OnTransition:
+	call Route121_EventScript_SleeperSetup
+	end
+
+@ C445: v3.24 "Let it sleep". A Poochyena sleeps in a bed of flattened grass with room for two (27,8; the two
+@ tiles are baked plain in map.bin). The first press only makes it stir; a second one on the same visit
+@ (VAR_TEMP_1) wakes it and it walks off for good (FLAG_ROUTE121_SLEEPER_WOKEN). If it was left alone, a second
+@ one sleeps at 26,8 from the theft on Mt. Pyre on, and neither can be woken any more.
+@ No text, cry, sound, reward or comment, ever. Never applymovement a sleeper: that leaves its breathing
+@ paused. turnobject only: north lifts the head, south sleeps on.
+Route121_EventScript_SleeperSetup::
+	setflag FLAG_TEMP_2
+	setflag FLAG_TEMP_3
+	goto_if_set FLAG_ROUTE121_SLEEPER_WOKEN, Route121_EventScript_SleeperGone
+	goto_if_ge VAR_MT_PYRE_STATE, 1, Route121_EventScript_SleeperPair
+	return
+
+Route121_EventScript_SleeperGone::
+	setflag FLAG_TEMP_1
+	return
+
+Route121_EventScript_SleeperPair::
+	clearflag FLAG_TEMP_2
+	return
+
+Route121_EventScript_Sleeper::
+	lockall
+	goto_if_ge VAR_MT_PYRE_STATE, 1, Route121_EventScript_SleeperStirs
+	goto_if_eq VAR_TEMP_1, 1, Route121_EventScript_SleeperWakes
+	setvar VAR_TEMP_1, 1
+	goto Route121_EventScript_SleeperStirs
+	end
+
+Route121_EventScript_SleeperStirs::
+	delay 8
+	turnobject LOCALID_ROUTE121_SLEEPER, DIR_NORTH
+	delay 56
+	turnobject LOCALID_ROUTE121_SLEEPER, DIR_SOUTH
+	delay 24
+	releaseall
+	end
+
+Route121_EventScript_SleeperFriend::
+	lockall
+	delay 8
+	turnobject LOCALID_ROUTE121_SLEEPER_FRIEND, DIR_NORTH
+	delay 56
+	turnobject LOCALID_ROUTE121_SLEEPER_FRIEND, DIR_SOUTH
+	delay 24
+	releaseall
+	end
+
+Route121_EventScript_SleeperWakes::
+	setflag FLAG_ROUTE121_SLEEPER_WOKEN
+	turnobject LOCALID_ROUTE121_SLEEPER, DIR_NORTH
+	delay 40
+	clearflag FLAG_TEMP_3
+	removeobject LOCALID_ROUTE121_SLEEPER
+	addobject LOCALID_ROUTE121_SLEEPER_AWAKE
+	applymovement LOCALID_ROUTE121_SLEEPER_AWAKE, Common_Movement_FacePlayer
+	waitmovement 0
+	delay 64
+	getplayerxy VAR_0x8004, VAR_0x8005
+	goto_if_eq VAR_0x8004, 26, Route121_EventScript_SleeperLeavesAround
+	applymovement LOCALID_ROUTE121_SLEEPER_AWAKE, Route121_Movement_SleeperLeaves
+	waitmovement 0
+	goto Route121_EventScript_SleeperLeft
+	end
+
+@ The player stands in the other half of the bed (26,8), on its way out: it goes round them.
+Route121_EventScript_SleeperLeavesAround::
+	applymovement LOCALID_ROUTE121_SLEEPER_AWAKE, Route121_Movement_SleeperLeavesAround
+	waitmovement 0
+	goto Route121_EventScript_SleeperLeft
+	end
+
+Route121_EventScript_SleeperLeft::
+	removeobject LOCALID_ROUTE121_SLEEPER_AWAKE
+	releaseall
+	end
+
+Route121_Movement_SleeperLeaves:
+	walk_slow_left
+	walk_slow_left
+	walk_slow_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	step_end
+
+Route121_Movement_SleeperLeavesAround:
+	walk_slow_up
+	walk_slow_left
+	walk_slow_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	walk_left
+	step_end
 
 Route121_EventScript_Woman::
 	msgbox Route121_Text_AheadLoomsMtPyre, MSGBOX_NPC

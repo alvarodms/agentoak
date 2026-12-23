@@ -1,0 +1,204 @@
+{
+  "name": "route121-sleeper-walked-past",
+  "checks": "C445 v3.24 Let it sleep: a player who never presses anything keeps the sleeper. Before the Mt. Pyre theft a second visit shows the one Poochyena again (27,8, nobody at 26,8); after it, two",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 38,
+    "y": 87,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ROUTE121_STATE": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_CALE",
+      "TRAINER_TAMMY",
+      "TRAINER_JESSICA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE120",
+        "x": 38,
+        "y": 87
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "walkTo": {
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "setVar": {
+        "VAR_MT_PYRE_STATE": 1
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "x": 26,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": false
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "two-now"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 29,
+        "y": 7
+      }
+    }
+  ]
+}

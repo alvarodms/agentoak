@@ -1,0 +1,157 @@
+{
+  "name": "route121-sleeper-woken-after-theft",
+  "checks": "C445 v3.24 Let it sleep: once it was woken nobody ever sleeps there again, not after the Mt. Pyre theft either. The empty bed (26-27,8, plain grass inside the tall grass) stays visible",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 38,
+    "y": 87,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS",
+      "FLAG_ROUTE121_SLEEPER_WOKEN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ROUTE121_STATE": 1,
+      "VAR_MT_PYRE_STATE": 1
+    },
+    "defeatedTrainers": [
+      "TRAINER_CALE",
+      "TRAINER_TAMMY",
+      "TRAINER_JESSICA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 28,
+        "y": 8,
+        "yFirst": true
+      }
+    },
+    {
+      "face": "left"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 26,
+        "y": 8,
+        "id": "0x1"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 27,
+        "y": 8,
+        "id": "0x1"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 25,
+        "y": 8,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 26,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 27,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 28,
+        "y": 7,
+        "id": "0xD"
+      }
+    },
+    {
+      "expectMetatile": {
+        "x": 28,
+        "y": 8,
+        "id": "0xD"
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "empty-bed"
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 26,
+        "y": 8
+      }
+    }
+  ]
+}

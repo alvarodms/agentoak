@@ -435,6 +435,48 @@
       "trainer_sight_or_berry_tree_id": "0",
       "script": "Route121_EventScript_BeastSighting",
       "flag": "0"
+    },
+    {
+      "local_id": "LOCALID_ROUTE121_SLEEPER",
+      "graphics_id": "OBJ_EVENT_GFX_SLEEPING_POOCHYENA",
+      "x": 27,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_NONE",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Route121_EventScript_Sleeper",
+      "flag": "FLAG_TEMP_1"
+    },
+    {
+      "local_id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+      "graphics_id": "OBJ_EVENT_GFX_SLEEPING_POOCHYENA_FLIP",
+      "x": 26,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_NONE",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "Route121_EventScript_SleeperFriend",
+      "flag": "FLAG_TEMP_2"
+    },
+    {
+      "local_id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+      "graphics_id": "OBJ_EVENT_GFX_POOCHYENA",
+      "x": 27,
+      "y": 8,
+      "elevation": 3,
+      "movement_type": "MOVEMENT_TYPE_FACE_DOWN",
+      "movement_range_x": 0,
+      "movement_range_y": 0,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "0x0",
+      "flag": "FLAG_TEMP_3"
     }
   ],
   "warp_events": [

@@ -1,0 +1,154 @@
+{
+  "name": "route121-sleeper-with-grunts",
+  "checks": "C445 v3.24 Let it sleep: on the first way in the Aqua grunts stand by the pier turn. Crossing column 25 plays their scene as before, they walk off down the pier, control returns, and the Poochyena sleeps through it",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 38,
+    "y": 87,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_ROUTE121_STATE": 0
+    },
+    "defeatedTrainers": [
+      "TRAINER_CALE",
+      "TRAINER_TAMMY",
+      "TRAINER_JESSICA_1"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walkTo": {
+        "x": 24,
+        "y": 7
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_GRUNT_1",
+        "x": 30,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "screenshot": "grunts-and-sleeper"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": "We're to move out to MT. PYRE!"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectVar": {
+        "VAR_ROUTE121_STATE": 1
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_GRUNT_1",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER",
+        "x": 27,
+        "y": 8,
+        "visible": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_FRIEND",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_ROUTE121_SLEEPER_AWAKE",
+        "absent": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_ROUTE121_SLEEPER_WOKEN": false
+      }
+    },
+    {
+      "screenshot": "still-asleep-1"
+    },
+    {
+      "wait": 40
+    },
+    {
+      "screenshot": "still-asleep-2"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE121",
+        "x": 27,
+        "y": 7
+      }
+    }
+  ]
+}
