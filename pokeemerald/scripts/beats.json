@@ -1227,5 +1227,42 @@
     ],
     "speaker": "none",
     "seeFirst": "A POOCHYENA is asleep in a bed of flattened grass beside the road."
+  },
+  {
+    "id": "v325-everybody-out",
+    "arc": "v3.25 Everybody out (C446): once MAXIE is beaten on 4F the Magma Hideout shakes and empties on the way out (VAR_MAGMA_HIDEOUT_EVACUATION 1-3, one state per scene, 0 again after). 3F_3R: a second shake, and two grunts run past the player and up the stairs. 2F_3R: a grunt on the stairs stops, turns, gets the \"!\" and runs. 1F: a third shake, and the grunt who is always late to roll call runs up behind the player, asks if everybody left already (the only text) and is gone. No battle, item, timer or block; leaving by ESCAPE ROPE and coming back by the front door ends it unseen",
+    "register": "place",
+    "map": "MagmaHideout_1F",
+    "object": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+    "tiles": [
+      [
+        10,
+        23,
+        "down"
+      ]
+    ],
+    "gate": {
+      "none": true
+    },
+    "labels": [
+      "MagmaHideout_1F_EventScript_LatecomerSetup",
+      "MagmaHideout_1F_EventScript_CameFromInside",
+      "MagmaHideout_1F_EventScript_LatecomerArm",
+      "MagmaHideout_1F_EventScript_Latecomer",
+      "MagmaHideout_1F_EventScript_LatecomerArrivesWest",
+      "MagmaHideout_1F_EventScript_LatecomerArrivesEast",
+      "MagmaHideout_1F_EventScript_LatecomerLeavesEast",
+      "MagmaHideout_1F_EventScript_LatecomerLeavesWest"
+    ],
+    "playtests": [
+      "magma-evacuation-walk-out",
+      "magma-evacuation-other-lane",
+      "magma-evacuation-once",
+      "magma-evacuation-escape-rope",
+      "magma-evacuation-long-way",
+      "magma-hideout-before-maxie"
+    ],
+    "speaker": "stranger",
+    "seeFirst": "The hideout shakes, and grunts run past the player for the exit without a look."
   }
 ]

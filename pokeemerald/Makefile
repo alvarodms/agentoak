@@ -177,7 +177,7 @@ MAKEFLAGS += --no-print-directory
 RULES_NO_SCAN += libagbsyscall clean clean-assets tidy tidymodern tidynonmodern generated clean-generated
 # playtest/playtest_coda only re-invoke make (PLAYTEST=1/2 rom), which does the scanning itself
 RULES_NO_SCAN += playtest playtest_coda check_playtest_build
-.PHONY: all rom modern compare playtest playtest_coda check_playtest_build check_trainers check_ascii check_scripts check_flags check_encounters check_e4_rematches check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_species check_evolution check_map_scan check_battle_weather report_partner_typing report_obj_gfx_slots report_memory_budget check_generate_trainer check_new_beat check_coord_triggers check_world_graph check_quest_chain check_scene_trainers check_intent check_memory check_cry_ids check_all check_all_quick gate
+.PHONY: all rom modern compare playtest playtest_coda check_playtest_build check_trainers check_ascii check_scripts check_flags check_encounters check_e4_rematches check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_species check_evolution check_map_scan check_battle_weather report_partner_typing report_obj_gfx_slots report_memory_budget check_generate_trainer check_new_beat check_coord_triggers check_world_graph check_quest_chain check_scene_trainers check_intent check_memory check_cry_ids check_switchin_abilities check_all check_all_quick gate
 .PHONY: $(RULES_NO_SCAN)
 
 # Trainer data validation
@@ -319,6 +319,10 @@ check_coord_triggers:
 check_cry_ids:
 	@node scripts/check_cry_ids.cjs --selftest && node scripts/check_cry_ids.cjs
 
+# Switch-in message guard (C446): an ability script pushed from ABILITYEFFECT_ON_SWITCHIN must test and set switchInMsgShown, or it repeats forever on a mid-battle switch
+check_switchin_abilities:
+	@node scripts/check_switchin_abilities.cjs --selftest && node scripts/check_switchin_abilities.cjs
+
 # World-graph guard (C424): W1 every map with hack content is reachable from Littleroot (warps, connections, script warps, setholewarp, fly, C warps), W2 every warp_event sits on a tile that can fire it
 check_world_graph:
 	@node scripts/check_world_graph.cjs --selftest && node scripts/check_world_graph.cjs
@@ -356,7 +360,7 @@ check_evolution:
 	@bash scripts/check_evolution_consistency.sh
 
 # Run all validation checks
-check_all: check_species check_encounters check_e4_rematches check_evolution check_trainers check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_flags check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_map_scan check_battle_weather check_generate_trainer check_new_beat check_coord_triggers check_cry_ids check_world_graph check_quest_chain check_scene_trainers check_intent check_memory
+check_all: check_species check_encounters check_e4_rematches check_evolution check_trainers check_palettes check_bosses check_dens check_gifts check_text_width check_doubles check_trainer_slots check_flag_values check_flags check_matchcall_len check_object_tiles check_object_reach check_encounter_odds check_playtest check_beat_visibility check_beats check_map_scan check_battle_weather check_generate_trainer check_new_beat check_coord_triggers check_cry_ids check_switchin_abilities check_world_graph check_quest_chain check_scene_trainers check_intent check_memory
 	@echo ""
 	@echo "=== All validation checks passed ==="
 

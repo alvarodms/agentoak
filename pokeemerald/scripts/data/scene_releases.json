@@ -103,5 +103,12 @@
   {"scene":"Route117 46,15 VAR_TEMP_1 2 Route117_EventScript_SkittyBolt3","playtest":"route117-skitty-chase.json"},
   {"scene":"Route117 50,15 VAR_TEMP_1 2 Route117_EventScript_SkittyBolt3","playtest":"route117-skitty-chase.json"},
   {"scene":"Route117 47,16 VAR_TEMP_1 2 Route117_EventScript_SkittyBolt3","playtest":"route117-skitty-chase.json"},
-  {"scene":"Route117 49,16 VAR_TEMP_1 2 Route117_EventScript_SkittyBolt3","playtest":"route117-skitty-chase.json"}
+  {"scene":"Route117 49,16 VAR_TEMP_1 2 Route117_EventScript_SkittyBolt3","playtest":"route117-skitty-chase.json"},
+  {"scene":"MagmaHideout_3F_3R 16,18 VAR_MAGMA_HIDEOUT_EVACUATION 1 MagmaHideout_3F_3R_EventScript_RunnersPass","playtest":"magma-evacuation-walk-out.json"},
+  {"scene":"MagmaHideout_3F_3R 15,18 VAR_MAGMA_HIDEOUT_EVACUATION 1 MagmaHideout_3F_3R_EventScript_RunnersPass","playtest":"magma-evacuation-other-lane.json"},
+  {"scene":"MagmaHideout_2F_3R 16,12 VAR_MAGMA_HIDEOUT_EVACUATION 2 MagmaHideout_2F_3R_EventScript_RunnerLooksBack","playtest":"magma-evacuation-walk-out.json"},
+  {"scene":"MagmaHideout_2F_3R 15,13 VAR_MAGMA_HIDEOUT_EVACUATION 2 MagmaHideout_2F_3R_EventScript_RunnerLooksBack","playtest":"magma-evacuation-other-lane.json"},
+  {"scene":"MagmaHideout_2F_3R 17,13 VAR_MAGMA_HIDEOUT_EVACUATION 2 MagmaHideout_2F_3R_EventScript_RunnerLooksBack","playtest":"magma-evacuation-once.json"},
+  {"scene":"MagmaHideout_1F 10,29 VAR_MAGMA_HIDEOUT_EVACUATION 3 MagmaHideout_1F_EventScript_Latecomer","playtest":"magma-evacuation-walk-out.json"},
+  {"scene":"MagmaHideout_1F 11,29 VAR_MAGMA_HIDEOUT_EVACUATION 3 MagmaHideout_1F_EventScript_Latecomer","playtest":"magma-evacuation-other-lane.json"}
 ]

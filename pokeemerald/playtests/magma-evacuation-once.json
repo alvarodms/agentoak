@@ -1,0 +1,375 @@
+{
+  "name": "magma-evacuation-once",
+  "checks": "C446 v3.25 the runners pass once: after the 3F_3R scene the player goes back down to 4F and up again, crosses 16,18 and 15,18 with no runner, no shake and no lock. Then 2F_3R from 17,13 (the third trigger tile), up the stairs a little and back: nobody there a second time, and 1F is still armed (3) at the top",
+  "scenario": {
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 100,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_STRENGTH",
+          "MOVE_ICE_BEAM",
+          "MOVE_EARTHQUAKE"
+        ]
+      }
+    ],
+    "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+    "x": 16,
+    "y": 21,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS",
+      "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+      "FLAG_HIDE_MAGMA_HIDEOUT_4F_GROUDON_ASLEEP"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_MAGMA_HIDEOUT_EVACUATION": 1
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+        "x": 16,
+        "y": 18
+      }
+    },
+    {
+      "wait": 54
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_1",
+        "x": 15
+      }
+    },
+    {
+      "wait": 6
+    },
+    {
+      "screenshot": "runners-level-with-player"
+    },
+    {
+      "arrive": {
+        "label": "3f-runners-pass-first",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_STRENGTH",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 2
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_1",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_2",
+        "absent": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+        "x": 16,
+        "y": 18
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "press": "DOWN",
+      "hold": 8
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_4F",
+        "x": 20,
+        "y": 21
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 2
+      }
+    },
+    {
+      "press": "DOWN",
+      "hold": 8
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+        "x": 16,
+        "y": 21
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_1",
+        "absent": true
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_2",
+        "absent": true
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_3F_3R_RUNNER_1",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 2
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+        "x": 16,
+        "y": 18
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 17
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_2F_3R",
+        "x": 16,
+        "y": 13
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 2
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+        "x": 16,
+        "y": 9,
+        "facing": "up"
+      }
+    },
+    {
+      "screenshot": "runner-ahead"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "wait": 48
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+        "x": 16,
+        "y": 7,
+        "facing": "down"
+      }
+    },
+    {
+      "screenshot": "runner-sees-player"
+    },
+    {
+      "arrive": {
+        "label": "2f-runner-looks-back-east",
+        "maxFrames": 152
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 1
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 3
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+        "absent": true
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_2F_3R",
+        "x": 17,
+        "y": 13
+      }
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 3
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "press": "DOWN",
+      "hold": 8
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_3F_3R",
+        "x": 16,
+        "y": 2
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_2F_3R",
+        "x": 16,
+        "y": 13
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+        "absent": true
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 3
+      }
+    },
+    {
+      "expectControl": "up"
+    },
+    {
+      "walk": "up",
+      "tiles": 10
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F",
+        "x": 20,
+        "y": 23
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 3
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "expectControl": "right"
+    }
+  ]
+}

@@ -1,5 +1,4 @@
 # Sprite Knowledge
-
 > **Budget**: ~60 lines. Trim obsolete techniques when exceeded.
 
 ## Palette Design Reference

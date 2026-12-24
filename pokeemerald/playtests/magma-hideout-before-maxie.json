@@ -1,0 +1,116 @@
+{
+  "name": "magma-hideout-before-maxie",
+  "checks": "C446 v3.25 nothing before MAXIE is beaten (var 0, grunts still there): in by the front door, up over 10,29 and back down over 11,29: no shake, no latecomer, no lock",
+  "scenario": {
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 100,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_STRENGTH",
+          "MOVE_ICE_BEAM",
+          "MOVE_EARTHQUAKE"
+        ]
+      }
+    ],
+    "map": "MAP_JAGGED_PASS",
+    "x": 16,
+    "y": 19,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_JAGGED_PASS_MAGMA_GUARD"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_JAGGED_PASS_STATE": 2
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_JAGGED_PASS",
+        "x": 16,
+        "y": 19
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 150
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F",
+        "x": 10,
+        "y": 34
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS": false
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 0
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 5
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 0
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "screenshot": "nobody-here"
+    }
+  ]
+}

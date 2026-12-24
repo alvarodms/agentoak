@@ -13,7 +13,22 @@
   "show_map_name": true,
   "battle_scene": "MAP_BATTLE_SCENE_NORMAL",
   "connections": null,
-  "object_events": [],
+  "object_events": [
+    {
+      "local_id": "LOCALID_MAGMA_HIDEOUT_2F_3R_RUNNER",
+      "graphics_id": "OBJ_EVENT_GFX_MAGMA_MEMBER_M",
+      "x": 16,
+      "y": 9,
+      "elevation": 0,
+      "movement_type": "MOVEMENT_TYPE_FACE_UP",
+      "movement_range_x": 1,
+      "movement_range_y": 1,
+      "trainer_type": "TRAINER_TYPE_NONE",
+      "trainer_sight_or_berry_tree_id": "0",
+      "script": "0x0",
+      "flag": "FLAG_TEMP_1"
+    }
+  ],
   "warp_events": [
     {
       "x": 16,
@@ -30,6 +45,34 @@
       "dest_warp_id": "0"
     }
   ],
-  "coord_events": [],
+  "coord_events": [
+    {
+      "type": "trigger",
+      "x": 16,
+      "y": 12,
+      "elevation": 0,
+      "var": "VAR_MAGMA_HIDEOUT_EVACUATION",
+      "var_value": "2",
+      "script": "MagmaHideout_2F_3R_EventScript_RunnerLooksBack"
+    },
+    {
+      "type": "trigger",
+      "x": 15,
+      "y": 13,
+      "elevation": 0,
+      "var": "VAR_MAGMA_HIDEOUT_EVACUATION",
+      "var_value": "2",
+      "script": "MagmaHideout_2F_3R_EventScript_RunnerLooksBack"
+    },
+    {
+      "type": "trigger",
+      "x": 17,
+      "y": 13,
+      "elevation": 0,
+      "var": "VAR_MAGMA_HIDEOUT_EVACUATION",
+      "var_value": "2",
+      "script": "MagmaHideout_2F_3R_EventScript_RunnerLooksBack"
+    }
+  ],
   "bg_events": []
 }

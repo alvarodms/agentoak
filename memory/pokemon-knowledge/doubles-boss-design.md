@@ -1,6 +1,13 @@
 # Double Battle Boss Design (Juan doubles, slot 568; + Tate & Liza Levitate EQ, C387)
 
-**Cycle**: 400 (sources compacted) | **Date**: November 2026
+**Cycle**: 446 | **Date**: December 2026
+
+## C446: Maxie + Archie as a pair (creative 417): the 1v2 engine path already exists (code-read, not built)
+- **Vanilla has solo player vs two trainers**: `BattleSetup_StartTrainerBattle` (battle_setup.c:1277) sets DOUBLE|TWO_OPPONENTS|TRAINER when two sighted trainers approach; the Battle Pike double does the same from a script (battle_tower.c:2115). The sighted route needs both trainer flags unset, so beaten 851/852 can't use it.
+- **Scripted route**: copy `SPECIAL_BATTLE_STEVEN` (battle_tower.c:2122) without MULTI/INGAME_PARTNER/FillPartnerParty. It loads opponents through SET_TRAINER_A/B and checks no trainer flag. The script must handle a loss itself (Space Center 2F: SetCB2WhiteOut), and block entry with fewer than 2 usable mons.
+- **3-mon cap**: `CreateNPCTrainerParty` (battle_main.c:2046) takes only the FIRST three mons per trainer under TWO_OPPONENTS. The player keeps all six.
+- **Precedent, thin**: Emerald Double Edition's listing advertises a "secret rematch with Maxie and Archie – Smeargle Cave". Whether they fight as a pair, and how players liked it, was not found. Fan writing (The Mattress) complains that in Emerald both teams vanish after their storylines.
+- **Switch-in lint (tech-debt 437-445)**: expansion fixed two side doors into switch-in abilities, Trace copying one (1.9.3) and revive (1.13.4). Cover indirect entry as well as send-out.
 
 ## C399: does an in-fight tell need to pay off in the same fight? (searched Nov 2026; design writing, not ROM-hack threads)
 - The usual pattern is teach safely → test later: Zelda-style dungeons teach a mechanic on minor enemies, then the boss is the exam (Game Developer "Boss Battle Design and Structure"), and a returning boss with new moves builds on the earlier fight (RPG Maker "Boss Guide"). In kishōtenketsu level design, stage 1 is risk-free and mastery is tested only at the end. So "R1 failed in the teaching fight" is the expected shape. The pay-off belongs to the next pair (Mossdeep twins) and the ISABEL rematch.
@@ -25,12 +32,10 @@
 - **Break-the-pair consequence (C397)**: KO the foe Minun and Plusle loses 1.5x, *unless the player has a Plus/Minus mon out*, which re-arms the foe. That's a legible miss path to playtest. Physical moves never get the boost (Sp. Atk only), so the dial should touch special moves (THUNDERBOLT/SHOCK_WAVE), not levels.
 - **Helping Hand**: +50% base power, fails in singles and fails if the partner already used it that turn (Bulbapedia talk, Emerald). pokeemerald-expansion had to add an AI_FLAG_DOUBLE_BATTLE rule for it, which suggests vanilla Gen 3 AI has no specific Helping Hand logic. Verify the HELPING_HAND score in data/battle_ai_scripts.s before the spec relies on the AI choosing it. If it is unscored, HH is RNG noise, not a readable "support" tell.
 - **Vanilla pair (corrected C397)**: Route 110 ISABEL_1 = PLUSLE 19 alone, KALEB = MINUN 19 alone (singles); only rematches ISABEL_2-5 carry both. C397 made ISABEL_1-5 doubles (v3.12, Hour 4-5). A Hours 10-15 pair must differ.
-- No hack found builds a boss around Plus/Minus or Helping Hand (searched C390, C397). Doubles-everywhere hacks (Emerald Double Edition, Double Up Delevelled) convert vanilla trainers.
 
 ## C389: is a hard T&L a bug or the expectation?
 - **Vanilla T&L is the community's "hardest Emerald gym"** (Sportskeeda's toughest-gym-per-game list picks T&L for Emerald; PokeCommunity "3rd Gen Gym Leaders" thread puts it tied with Norman). A Nuzlocke post: "there's a reason so many Kaizo hacks make gyms doubles." A Badge-7 loss on a narrow yardstick matches what players expect here; it isn't a defect.
 - **Vanilla Xatu already carries PSYCHIC** (Lv41: Psychic / Sunny Day / Confuse Ray / Calm Mind, rankedboost/Bulbapedia). So XATU's PSYCHIC is the threat players already know, and guides counter it by leading a **Dark type** (Psychic can't touch it) + Water. Cutting PSYCHIC makes LoH's Xatu *weaker than vanilla*. Prefer fixing the yardstick: a Dark mon (MIGHTYENA/SHARPEDO/SABLEYE) is the community-standard answer, and our Y7 parties lack one.
-- NIGHT_SHADE (Natu line level-up move) is fixed damage = level (39), so it's predictable but erases the Psychic identity. If a swap is needed, AERIAL_ACE/SHADOW_BALL already cover Xatu; dropping PSYCHIC leaves no Psychic STAB on the Psychic-gym ace pair.
 
 ## C387: Tate & Liza "ground that doesn't touch them"
 - **Vanilla Emerald team is already 4/4 EQ-immune** (Bulbapedia): Claydol 41 (Levitate), Xatu 41 (Flying), Lunatone 42 + Solrock 42 (Levitate); Tate always leads Solrock, Liza Lunatone. So v3.9's premise is mostly *move choice + timing*, not a new roster. Check trainer_parties.h to see whether vanilla Claydol already carries EARTHQUAKE.
@@ -39,7 +44,6 @@
 - Design consequence: make the turn-1 EQ deterministic (only damaging move on the lead, or scripted) and playtest a Levitate player lead as the miss path.
 
 ## Facts found
-- Vanilla Juan rematches are all doubles, so LoH's Wallace (TRAINER_JUAN_1-5) rematches probably are too; no hack makes Juan a standalone doubles boss.
 - **Inclement Emerald (PokeCommunity v1.13 thread)**: player reports of softlocks in doubles. Fainting while a specific mon (M-Metagross) was on the field, and reviving an ally, left the player stuck on the SUMMARY screen. Takeaway: in this hack's community, doubles bugs show up on the **faint/replace/revive** paths, not the opening turn.
 
 ## Design rules for LoH
@@ -49,6 +53,7 @@
 4. Static checks should cover: party ≥2, doubleBattle TRUE, no self-hitting spread moves without an immune partner.
 
 ## Sources
+- C446: https://www.pokeharbor.com/?p=1671 · https://www.tumblr.com/themattress/621496126911234048 · https://github.com/rh-hideout/pokeemerald-expansion/releases
 - https://www.poketools.com/emerald/mossdeep-city (C395 Maxie CROBAT set) · https://bulbapedia.bulbagarden.net/wiki/Plus_(Ability) · https://bulbapedia.bulbagarden.net/wiki/Talk:Helping_Hand_(move) · https://rh-hideout.github.io/pokeemerald-expansion/tutorials/ai_flags.html (C397)
 - C399: https://www.gamedeveloper.com/design/boss-battle-design-and-structure · https://rpgmaker.net/articles/2681 · C387-389: https://www.pokecommunity.com/threads/frlg-ability-confirmation-bug-and-double-battle-ai.528581 · https://bulbapedia.bulbagarden.net/wiki/Tate_and_Liza · https://www.sportskeeda.com/pokemon/toughest-gym-battles-pokemon-mainline-game
 - C391: https://bulbapedia.bulbagarden.net/wiki/Mossdeep_Space_Center · https://www.pokecommunity.com/threads/partner-trainer-exe-has-stopped-working-apparently.425516/ · Inclement v1.13 thread (page 12), rankedboost T&L, kishōtenketsu blog, Gen 3 partner AI doc: git history (compacted C400)

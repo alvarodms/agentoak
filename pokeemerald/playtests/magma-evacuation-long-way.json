@@ -1,0 +1,271 @@
+{
+  "name": "magma-evacuation-long-way",
+  "checks": "C446 v3.25 the ordinary stairs: MAXIE beaten and both upper scenes missed (var 1), the player comes down from 2F_1R onto 1F at 25,34, which arms the latecomer (3). He still plays at 10,29, once: walking back up and over both trigger tiles again does nothing",
+  "scenario": {
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 100,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_STRENGTH",
+          "MOVE_ICE_BEAM",
+          "MOVE_EARTHQUAKE"
+        ]
+      }
+    ],
+    "map": "MAP_MAGMA_HIDEOUT_2F_1R",
+    "x": 8,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS",
+      "FLAG_GROUDON_AWAKENED_MAGMA_HIDEOUT",
+      "FLAG_HIDE_MAGMA_HIDEOUT_4F_GROUDON_ASLEEP"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250,
+      "VAR_MAGMA_HIDEOUT_EVACUATION": 1
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 150
+    },
+    {
+      "comment": "2F_1R 8,2 leads to the 1F stairs at 25,34"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 3
+      }
+    },
+    {
+      "walkTo": {
+        "x": 25,
+        "y": 28,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "up",
+      "tiles": 18
+    },
+    {
+      "walk": "left",
+      "tiles": 17
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "left",
+      "tiles": 3
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "down",
+      "tiles": 8
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F",
+        "x": 5,
+        "y": 21
+      }
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "expectText": "made it possible"
+    },
+    {
+      "press": "DOWN",
+      "hold": 12
+    },
+    {
+      "wait": 40
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "press": "RIGHT",
+      "hold": 12
+    },
+    {
+      "wait": 40
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "right",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F",
+        "x": 10,
+        "y": 23
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 6
+    },
+    {
+      "wait": 78
+    },
+    {
+      "expectSound": {
+        "song": "SE_M_STRENGTH",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "x": 10,
+        "y": 28,
+        "facing": "down"
+      }
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_MAGMA_HIDEOUT_1F",
+        "x": 10,
+        "y": 29,
+        "facing": "up"
+      }
+    },
+    {
+      "wait": 24
+    },
+    {
+      "talk": {
+        "start": false,
+        "until": [
+          "always late"
+        ]
+      }
+    },
+    {
+      "expectText": "Did everybody leave already? I'm always late!"
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "screenshot": "latecomer-box"
+    },
+    {
+      "arrive": {
+        "label": "1f-latecomer-long-way",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectSound": {
+        "song": "SE_EXIT",
+        "maxFrames": 1
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 0
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectNoSound": {
+        "song": "SE_M_STRENGTH",
+        "frames": 30
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_MAGMA_HIDEOUT_1F_LATECOMER",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_MAGMA_HIDEOUT_EVACUATION": 0
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}
