@@ -1,0 +1,77 @@
+{
+  "name": "magma-hideout-late-for-roll-call",
+  "checks": "C447 v3.25 setup: on the direct way in (1F stairs 25,34, 2F_1R 8,2 to 17,33) the grunt at 21,11 spots the player on 21,8, takes them for the man who is always late to roll call, then battles. The walk goes on to 3F_1R without a detour, so his sight line is on the way",
+  "scenario": {
+    "party": [
+      {
+        "species": "SPECIES_SWAMPERT",
+        "level": 100,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_STRENGTH",
+          "MOVE_ICE_BEAM",
+          "MOVE_EARTHQUAKE"
+        ]
+      }
+    ],
+    "map": "MAP_MAGMA_HIDEOUT_1F",
+    "x": 25,
+    "y": 33,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_BADGE04_GET"
+    ],
+    "defeatedTrainers": [
+      "TRAINER_GRUNT_MAGMA_HIDEOUT_4",
+      "TRAINER_GRUNT_MAGMA_HIDEOUT_5",
+      "TRAINER_GRUNT_MAGMA_HIDEOUT_14"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    }
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectFlag": { "FLAG_HIDE_MAGMA_HIDEOUT_GRUNTS": false } },
+    { "expectVar": { "VAR_MAGMA_HIDEOUT_EVACUATION": 0 } },
+    { "comment": "25,34 is an exit mat: step on it, then press DOWN" },
+    { "walk": "down" },
+    { "press": "DOWN", "hold": 16 },
+    { "wait": 150 },
+    { "expectPlayer": { "map": "MAP_MAGMA_HIDEOUT_2F_1R", "x": 8, "y": 3 } },
+    { "comment": "The other three grunts on this floor are already beaten, so only the grunt at 21,11 can stop the walk. Path from scripts/plan_walk.cjs; he sees 21,8 to 21,10, the whole width of the corridor" },
+    { "walk": "down", "tiles": 3 },
+    { "walk": "right", "tiles": 14 },
+    { "walk": "down", "tiles": 2 },
+    { "walk": "left" },
+    { "talk": { "start": false } },
+    { "expectText": [
+        "You there! Late for roll call again!",
+        "Oh. You're not him. He's never this early.",
+        "Then you're an intruder! Battle with me!"
+      ]
+    },
+    { "waitFor": "battle" },
+    { "waitForBattleText": "What will" },
+    { "expectBattle": { "opponent": "SPECIES_PINSIR_HOENN", "level": 33 } },
+    { "battleTurns": { "move": 1, "until": ["I concede!"], "maxTurns": 6 } },
+    { "talk": { "start": false } },
+    { "waitFor": "overworld" },
+    { "comment": "On from 21,8 to the stairs down at 17,33" },
+    { "walk": "left", "tiles": 5 },
+    { "walk": "down", "tiles": 3 },
+    { "walk": "left", "tiles": 6 },
+    { "walk": "down", "tiles": 9 },
+    { "walk": "right", "tiles": 10 },
+    { "walk": "down", "tiles": 4 },
+    { "walk": "left", "tiles": 3 },
+    { "walk": "down", "tiles": 3 },
+    { "walk": "left", "tiles": 5 },
+    { "walk": "down", "tiles": 6 },
+    { "walk": "right", "tiles": 5 },
+    { "comment": "17,33 is a mat too" },
+    { "press": "DOWN", "hold": 16 },
+    { "wait": 150 },
+    { "expectPlayer": { "map": "MAP_MAGMA_HIDEOUT_3F_1R" } }
+  ]
+}

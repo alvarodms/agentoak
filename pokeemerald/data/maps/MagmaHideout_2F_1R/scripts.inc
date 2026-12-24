@@ -39,9 +39,12 @@ MagmaHideout_2F_1R_Text_Grunt14PostBattle:
 	.string "join TEAM MAGMA.$"
 
 MagmaHideout_2F_1R_Text_Grunt3Intro:
-	.string "Hold it right there!\p"
-	.string "You don't really expect me to keep\n"
-	.string "my trap shut and let you waltz by me?$"
+	.string "You there!\n"
+	.string "Late for roll call again!\p"
+	.string "…Oh. You're not him.\n"
+	.string "He's never this early.\p"
+	.string "Then you're an intruder!\n"
+	.string "Battle with me!$"
 
 MagmaHideout_2F_1R_Text_Grunt3Defeat:
 	.string "Ooh wow!\n"

@@ -1260,7 +1260,8 @@
       "magma-evacuation-once",
       "magma-evacuation-escape-rope",
       "magma-evacuation-long-way",
-      "magma-hideout-before-maxie"
+      "magma-hideout-before-maxie",
+      "magma-hideout-late-for-roll-call"
     ],
     "speaker": "stranger",
     "seeFirst": "The hideout shakes, and grunts run past the player for the exit without a look."
