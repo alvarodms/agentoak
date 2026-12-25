@@ -1,6 +1,6 @@
 {
   "name": "route132-elder-current-set-down",
-  "checks": "C431 (scene release, R7): the Route 132 Elder's Current dive spot (17,5) fires on a surfer the westward current sets down. A warp onto surfable water spawns the player surfing (overworld.c GetAdjustedInitialTransitionFlags); from the calm pool tile 40,10 one step north onto 40,9 (MB_WESTWARD_CURRENT) and no more input: the current carries 40,9 → 37,9 → 36,8 → 35,7 → 33,6 → 31,5 and west along row 5 onto the calm tile 17,5. Arrival by the westward current from 40,9; the land-to-water leg is the vanilla Pacifidlog crossing (world_graph edge MAP_PACIFIDLOG_TOWN -> MAP_ROUTE132 connection left, data/maps/PacifidlogTown/map.json), surfing in at 79,15 and riding the row-15/row-12 currents into the 37-50 pool (map_reach carry BFS, C431). Three boxes, FLAG_QUEST_ELDER_INVESTIGATED, the player still surfing on 17,5 with control. Stepping off west to 16,5 and back onto 17,5 is quiet: no box, control",
+  "checks": "C431 (scene release, R7): the Route 132 Elder's Current dive spot (17,5) fires on a surfer the westward current sets down. A warp onto surfable water spawns the player surfing (overworld.c GetAdjustedInitialTransitionFlags); from the calm pool tile 40,10 one step north onto 40,9 (MB_WESTWARD_CURRENT) and no more input: the current carries 40,9 → 37,9 → 36,8 → 35,7 → 33,6 → 31,5 and west along row 5 onto the calm tile 17,5. Arrival by the westward current from 40,9; the land-to-water leg is the vanilla Pacifidlog crossing (world_graph edge MAP_PACIFIDLOG_TOWN -> MAP_ROUTE132 connection left, data/maps/PacifidlogTown/map.json), surfing in at 79,15 and riding the row-15/row-12 currents into the 37-50 pool (map_reach carry BFS, C431). C449: the scene locks the player on 17,5 (178 frames after the step north), the music fades, MUS_ABNORMAL_WEATHER starts in a still sea and one box (one page) opens 173 frames after the lock; screenshots -still-a and -still-b fall inside that stillness and must show the surf mount at different heights. One box, none of the old narration, MUS_SURF again at the end, FLAG_QUEST_ELDER_INVESTIGATED, the player still surfing on 17,5 with control. Stepping off west to 16,5 and back onto 17,5 is quiet: no box, control",
   "scenario": {
     "map": "MAP_PACIFIDLOG_TOWN",
     "x": 18,
@@ -66,7 +66,28 @@
       "walk": "up"
     },
     {
-      "wait": 300
+      "comment": "180 frames lands 20 frames after the lock, 153 before the box: inside the stillness"
+    },
+    {
+      "wait": 180
+    },
+    {
+      "screenshot": "route132-still-a"
+    },
+    {
+      "wait": 30
+    },
+    {
+      "screenshot": "route132-still-b"
+    },
+    {
+      "talk": {
+        "start": false,
+        "until": "The coral below is stone."
+      }
+    },
+    {
+      "screenshot": "route132-one-box"
     },
     {
       "talk": {
@@ -75,16 +96,27 @@
       }
     },
     {
-      "expectText": "The water here feels strange..."
+      "expectText": "The coral below is stone."
     },
     {
-      "expectText": "The coral below has gone pale."
+      "expectText": "Something in it moved."
     },
     {
-      "expectText": "it's circling something that's still alive."
+      "expectBoxCount": 1
     },
     {
-      "expectBoxCount": 3
+      "expectNoText": "The water here feels strange"
+    },
+    {
+      "expectNoText": "petrified"
+    },
+    {
+      "expectNoText": "someone to notice"
+    },
+    {
+      "expectMusic": {
+        "song": "MUS_SURF"
+      }
     },
     {
       "expectFlag": {

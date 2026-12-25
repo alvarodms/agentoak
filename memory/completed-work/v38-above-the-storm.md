@@ -33,7 +33,7 @@ Common setup: checkpoint fortree_arrival, MAP_FORTREE_CITY_GYM 15,3 (below Winon
 | c rock lead | LOSS | 8 | 3 | 3 | 0,0,0 |
 | control JARED | WIN | 3 | 0 | 3 | — |
 - a: Overheat KOs TROPIUS (it used AERIAL ACE) and SKARMORY; PUPITAR KOs SWELLOW; ALTARIA's DRAGON CLAW KOs PUPITAR, a resisted Overheat and sun FLAMETHROWER take HOUNDOOM and MANECTRIC. **PASS** (≥1 faint).
-- b: TROPIUS used GROWTH turn 1 and fell to Overheat; PUPITAR survives two DRAGON CLAWs at 2% and wins with two ROCK SLIDEs (the second a crit). **PASS**, but the margin is a 2% HP sliver: any change that adds damage to Altaria's line flips it (the guard catches that).
+- b: TROPIUS used GROWTH turn 1 and fell to Overheat; PUPITAR survives two DRAGON CLAWs at 2% and wins with two ROCK SLIDEs (the second a crit). **PASS**, on a 2% HP sliver (C449 sweep: only 4 of 45 wins are that close, 45/50 wins, [c449-winona-sweep.md](c449-winona-sweep.md)): any change that adds damage to Altaria's line flips it (the guard catches that).
 - c: **"Foe TROPIUS used SOLARBEAM!" turn 1, OHKO on PUPITAR** (as designed). HOUNDOOM's second Overheat missed and SKARMORY TOXICed it; MANECTRIC KOs SWELLOW, then a crit sun FLAMETHROWER from ALTARIA ends it.
 - Verdict for the C385+ retrospective: PASS on both hypothesis legs; the Designer predicted 1 faint at full HP, measured 0.
 - Unchanged by the C change (same suite run): wi-shelly-full-party WIN 11 turns / 2 faints; wi-shelly-worn-party LOSS 8 turns / 3 faints (= C382).

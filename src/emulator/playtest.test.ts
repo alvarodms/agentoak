@@ -48,6 +48,7 @@ import {
   parsePlaytest,
   PARTY_MENU_SLOT_ID,
   pickMoveSlot,
+  slotWithPp,
   pickSwitch,
   pickSendOutIndex,
   pickTargetBattler,
@@ -70,6 +71,8 @@ import {
 } from "./playtest.js";
 import { PLAYTESTS_DIR, formatReport, preflight } from "./run-playtests.js";
 import type { MapObject } from "./session.js";
+import { POKEEMERALD_DIR } from "../utils/paths.js";
+import { BATTLE_POKEMON_PP_OFFSET } from "./state.js";
 
 describe("preflight", () => {
   it("says how to fix a missing ROM and a missing emulator", () => {
@@ -790,6 +793,26 @@ describe("battleTurns step and waitForBattleText forbid", () => {
     expect(pickMoveSlot(moveFor, "SPECIES_DRAGONAIR", 1)).toBe(1);
     expect(pickMoveSlot(moveFor, undefined, 4)).toBe(4);
     expect(pickMoveSlot(undefined, "SPECIES_BRELOOM", 2)).toBe(2);
+  });
+
+  it("slotWithPp keeps a slot that has PP, else takes the lowest one that has some (skipEmpty, C449)", () => {
+    expect(slotWithPp(1, [5, 25, 25, 20])).toBe(1);
+    expect(slotWithPp(1, [0, 25, 25, 20])).toBe(2);
+    expect(slotWithPp(1, [0, 0, 0, 20])).toBe(4);
+    expect(slotWithPp(3, [5, 25, 0, 20])).toBe(1);
+    expect(slotWithPp(1, [0, 0, 0, 0])).toBe(1); // every slot empty: the turn fails as before
+  });
+
+  it("the PP offset matches struct BattlePokemon (include/pokemon.h)", () => {
+    const header = fs.readFileSync(path.join(POKEEMERALD_DIR, "include/pokemon.h"), "utf8");
+    const at = /struct BattlePokemon\s*\{[\s\S]*?\/\*(0x[0-9A-F]+)\*\/ u8 pp\[MAX_MON_MOVES\]/.exec(header);
+    expect(Number(at?.[1])).toBe(BATTLE_POKEMON_PP_OFFSET);
+  });
+
+  it("battleTurns takes skipEmpty as true or false only", () => {
+    const step = (skipEmpty: unknown) => () => parsePlaytest({ name: "s", checks: "x", scenario: { map: "MAP_ROUTE112", x: 1, y: 2 }, steps: [{ battleTurns: { move: 1, until: "x", skipEmpty } }] });
+    expect(step(true)).not.toThrow();
+    expect(step("yes")).toThrow();
   });
 
   it("pickSwitch finds the listed Pokémon's party menu slot, once per foe send-out", () => {

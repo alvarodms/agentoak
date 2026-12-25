@@ -1,0 +1,108 @@
+{
+  "name": "winona-sun-masher",
+  "checks": "C449 seed sweep, masher arm: the same trio and fight as winona-sun-reader without any switch: slot 1, or the lowest slot with PP, and the first healthy Pokémon after a faint. A loss is data, so nothing checks the outcome. Bar: memory/completed-work/c449-winona-sweep.md",
+  "sweep": true,
+  "scenario": {
+    "checkpoint": "fortree_arrival",
+    "map": "MAP_FORTREE_CITY_GYM",
+    "x": 15,
+    "y": 3,
+    "defeatedTrainers": [
+      "TRAINER_JARED",
+      "TRAINER_FLINT",
+      "TRAINER_ASHLEY",
+      "TRAINER_EDWARDO",
+      "TRAINER_HUMBERTO",
+      "TRAINER_DARIUS"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_HOUNDOOM",
+        "level": 31,
+        "ability": 1,
+        "moves": [
+          "MOVE_OVERHEAT",
+          "MOVE_BITE",
+          "MOVE_EMBER",
+          "MOVE_ROAR"
+        ]
+      },
+      {
+        "species": "SPECIES_PUPITAR",
+        "level": 33,
+        "ability": 1,
+        "moves": [
+          "MOVE_ROCK_SLIDE",
+          "MOVE_THRASH",
+          "MOVE_BITE",
+          "MOVE_SCREECH"
+        ]
+      },
+      {
+        "species": "SPECIES_MANECTRIC",
+        "level": 31,
+        "ability": 2,
+        "moves": [
+          "MOVE_SHOCK_WAVE",
+          "MOVE_SPARK",
+          "MOVE_QUICK_ATTACK",
+          "MOVE_ROAR"
+        ]
+      }
+    ]
+  },
+  "steps": [
+    {
+      "wait": 120
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 60
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {}
+    },
+    {
+      "expectText": [
+        "Let me show you how they've grown!",
+        "Storms never climb this high."
+      ]
+    },
+    {
+      "waitFor": "battle",
+      "maxFrames": 1200
+    },
+    {
+      "waitForBattleText": "What will",
+      "maxFrames": 1800
+    },
+    {
+      "expectBattle": {
+        "opponent": "SPECIES_TROPIUS",
+        "level": 31
+      }
+    },
+    {
+      "expectBattleWeather": "sun"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "battleTurns": {
+        "move": 1,
+        "skipEmpty": true,
+        "until": [
+          "Never before have I seen a TRAINER",
+          "whited out"
+        ],
+        "any": true,
+        "replace": true,
+        "maxTurns": 60
+      }
+    }
+  ]
+}

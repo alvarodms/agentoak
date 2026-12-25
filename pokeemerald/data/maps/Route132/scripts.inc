@@ -60,46 +60,21 @@ Route132_EventScript_DiveSpotDone::
 	end
 
 Route132_EventScript_DiveSequence::
-	playbgm MUS_ABNORMAL_WEATHER, TRUE
-	msgbox Route132_Text_DiveSpot_Beat1, MSGBOX_DEFAULT
-	msgbox Route132_Text_DiveSpot_Beat2, MSGBOX_DEFAULT
-	msgbox Route132_Text_DiveSpot_Beat3, MSGBOX_DEFAULT
-	fadedefaultbgm
+	@ C449: the current sets the player down, the music fades, and the sea is still before one box.
+	@ playbgm uses FALSE: TRUE would save the song and replay it after every battle on this map.
+	fadeoutbgm 1
+	delay 60
+	playbgm MUS_ABNORMAL_WEATHER, FALSE
+	delay 40
+	msgbox Route132_Text_DiveSpot, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_QUEST_ELDER_INVESTIGATED
 	setvar VAR_TEMP_1, 1
+	fadeoutbgm 1
+	playbgm MUS_SURF, FALSE
 	release
 	end
 
-Route132_Text_DiveSpot_Beat1:
-	.string "The water here feels strange...\n"
-	.string "unnervingly warm, like a bath\l"
-	.string "that no one drew.\p"
-	.string "Beneath the surface, the current\n"
-	.string "pulls downward. Steady.\l"
-	.string "Patient. As if the ocean\l"
-	.string "itself is breathing in.$"
-
-Route132_Text_DiveSpot_Beat2:
-	.string "The coral below has gone pale.\n"
-	.string "Not bleached -- petrified.\p"
-	.string "Great branches frozen mid-sway,\n"
-	.string "turned to stone by heat\l"
-	.string "rising from the seafloor.\p"
-	.string "Thermal vents shimmer between\n"
-	.string "the fossilized reef. The coral\l"
-	.string "didn't die. It turned to stone\l"
-	.string "in place, still standing.$"
-
-Route132_Text_DiveSpot_Beat3:
-	.string "Something shifts among the\n"
-	.string "stone coral.\p"
-	.string "A shape that shouldn't be able\n"
-	.string "to move... does. Slowly.\l"
-	.string "Deliberately.\p"
-	.string "As if it has been waiting for\n"
-	.string "someone to notice.\p"
-	.string "The reversed currents make\n"
-	.string "sense now. The sea isn't pulling\l"
-	.string "toward nothing -- it's circling\l"
-	.string "something that's still alive.$"
-
+Route132_Text_DiveSpot:
+	.string "The coral below is stone.\n"
+	.string "Something in it moved.$"

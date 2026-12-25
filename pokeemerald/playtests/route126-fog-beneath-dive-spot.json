@@ -1,6 +1,6 @@
 {
   "name": "route126-fog-beneath-dive-spot",
-  "checks": "C431 (scene release, R7): the Route 126 Fog Beneath dive spot (10,38) fires on a surfer who came the way a player can. Reachability (map_reach water BFS, C431): the 407-tile water body around 10,38 (and the warm swimmer at 8,30) touches no map edge and no other surface water, so it is not reached by surfing; it is reached by DIVE. Path: the open sea (the body that touches the ROUTE127 connection at x=79, world_graph MAP_ROUTE127 -> MAP_ROUTE126 connection left) → DIVE on the deep-water tile 20,25 (Route126 dive connection) → Underwater Route 126 north up column 20 to 20,19 (MB_NORMAL, surfacing allowed) → emerge (Underwater_Route126 emerge connection) onto 20,19, inside the fog body → surf 15,19 → 14,20 → 12,22 → down column 12 → 10,38. The scene: Beat1, Beat2, a LAPRAS cry, Beat3, then a Lv50 wild LAPRAS (run from it), FLAG_QUEST_FOG_INVESTIGATED, control. Back onto 10,38 afterwards: no box, control. C431 found the scene soft-locked here: dowildbattle already stops the script until the battle returns, and the extra waitstate after it never resumed, so the player stayed frozen after the LAPRAS battle (removed)",
+  "checks": "C431 (scene release, R7): the Route 126 Fog Beneath dive spot (10,38) fires on a surfer who came the way a player can. Reachability (map_reach water BFS, C431): the 407-tile water body around 10,38 (and the warm swimmer at 8,30) touches no map edge and no other surface water, so it is not reached by surfing; it is reached by DIVE. Path: the open sea (the body that touches the ROUTE127 connection at x=79, world_graph MAP_ROUTE127 -> MAP_ROUTE126 connection left) → DIVE on the deep-water tile 20,25 (Route126 dive connection) → Underwater Route 126 north up column 20 to 20,19 (MB_NORMAL, surfacing allowed) → emerge (Underwater_Route126 emerge connection) onto 20,19, inside the fog body → surf 15,19 → 14,20 → 12,22 → down column 12 → 10,38. The scene: Beat1, Beat2, a LAPRAS cry, Beat3, then a Lv50 wild LAPRAS (run from it), FLAG_QUEST_FOG_INVESTIGATED, control. Back onto 10,38 afterwards: no box, control. C431 found the scene soft-locked here: dowildbattle already stops the script until the battle returns, and the extra waitstate after it never resumed, so the player stayed frozen after the LAPRAS battle (removed). C449: after the LAPRAS battle the music is MUS_SURF, not the scene's MUS_ABNORMAL_WEATHER (playbgm no longer saves the song)",
   "scenario": {
     "map": "MAP_PACIFIDLOG_TOWN",
     "x": 18,
@@ -221,6 +221,11 @@
       "talk": {
         "start": false,
         "maxPresses": 200
+      }
+    },
+    {
+      "expectMusic": {
+        "song": "MUS_SURF"
       }
     },
     {

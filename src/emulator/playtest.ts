@@ -30,6 +30,7 @@ import {
   findCryStart,
   findSoundStart,
   markStarts,
+  musicProblem,
   sePlayerActive,
   sampleBgmPlayer,
   sampleCryPlayers,
@@ -40,7 +41,7 @@ import {
   type CryPlayerSample,
   type SePlayerSample,
 } from "./sound.js";
-import { BATTLE_POKEMON_PERSONALITY_OFFSET, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
+import { BATTLE_POKEMON_PERSONALITY_OFFSET, BATTLE_POKEMON_PP_OFFSET, MAX_MON_MOVES, SCRIPT_CONTEXT_SHUTDOWN, decodeBattleMon, decodePartyMon, natureOf, type Facing } from "./state.js";
 
 export { SAVEBLOCK1_REGISTERED_ITEM };
 
@@ -297,6 +298,14 @@ const StepSchema = z.union([
   }),
   z.strictObject({
     /**
+     * (C449) Advance frame by frame until the music player is playing `song` (a MUS_* constant), not paused;
+     * fails after maxFrames (default 240) and names the song that is playing instead. A song already playing
+     * passes at once, so it checks what the player hears now, not when it started.
+     */
+    expectMusic: z.strictObject({ song: z.string().regex(/^MUS_[A-Z0-9_]+$/), maxFrames: z.number().int().positive().optional() }),
+  }),
+  z.strictObject({
+    /**
      * Advance frame by frame until a Pokémon cry of `species` (a SPECIES_* constant) starts on one of the
      * two cry players (playmoncry, PlayCry_*); fails after maxFrames (default 240). A start since the last
      * expectCry (or since the field appeared at boot) counts too, so it can follow the `talk` that played it.
@@ -382,6 +391,8 @@ const StepSchema = z.union([
      * pick POKéMON → it (found by species in the party menu's current order) → SHIFT instead of FIGHT.
      * Logged as `[switchFor FOE → PLAYER (menu slot N)]`, or `[switchFor FOE → PLAYER unavailable]` (once per
      * send-out) when it is fainted or not in the party. A new foe species or a foe faint allows the next switch.
+     * `skipEmpty` (C449): singles only. When the chosen slot has 0 PP, use the lowest-numbered slot that still has
+     * PP, logged as `[slot N empty → slot M]`. With every slot empty the turn fails as it does without it.
      * In-game partner battles (Steven): only your left battler is prompted; the partner's AI picks, and the summary
      * splits faints and foe KOs between you and the partner (see BattleSummary).
      */
@@ -396,6 +407,7 @@ const StepSchema = z.union([
       replace: z.boolean().optional(),
       retargetAfter: z.strictObject({ text: z.string().min(1), target: BattleTarget }).optional(),
       switchFor: z.record(z.string(), z.string()).optional(),
+      skipEmpty: z.boolean().optional(),
     }),
   }),
   z.strictObject({
@@ -1055,6 +1067,18 @@ async function runStep(
     }
   }
 
+  if ("expectMusic" in step) {
+    const { song, maxFrames = 240 } = step.expectMusic;
+    const header = await songHeaderAddress(s, song);
+    const names = await soundNames(s, fs.readFileSync(s.sourcePath("include/constants/songs.h"), "utf8"));
+    for (let f = 0; ; f++) {
+      const problem = musicProblem(await sampleBgmPlayer(s), header, names.song);
+      if (!problem) return;
+      if (f >= maxFrames) fail(`expectMusic ${song}: ${problem} after ${maxFrames} frames`);
+      await s.run(1);
+    }
+  }
+
   if ("expectCry" in step) {
     const { species, maxFrames = 240 } = step.expectCry;
     const tones = await cryToneAddresses(s, species);
@@ -1171,9 +1195,9 @@ async function runStep(
   }
 
   if ("battleTurns" in step) {
-    const { move, moveFor, target, until, maxTurns = 10, forbid = [], any = false, replace = false, retargetAfter, switchFor } = step.battleTurns;
+    const { move, moveFor, target, until, maxTurns = 10, forbid = [], any = false, replace = false, retargetAfter, switchFor, skipEmpty } = step.battleTurns;
     result.battleLog ??= [];
-    await battleTurns(s, move, asList(until), maxTurns, asList(forbid), { any, replace, moveFor, target, retargetAfter, switchFor, log: result.battleLog });
+    await battleTurns(s, move, asList(until), maxTurns, asList(forbid), { any, replace, moveFor, target, retargetAfter, switchFor, skipEmpty, log: result.battleLog });
     const hp = (await s.readState()).party.map((mon) => (mon.maxHp ? Math.round((100 * mon.hp) / mon.maxHp) : 0));
     result.battleLog.push(`${PARTY_HP_MARK}${hp.join(",")}]`);
     result.battleSummaries = summarizeBattles(result.battleLog);
@@ -1272,6 +1296,16 @@ const MOVE_SLOT_PATH: Record<number, Button[]> = { 1: [], 2: ["RIGHT"], 3: ["DOW
 /** battleTurns' move slot for this turn: `moveFor[foe species]` when listed, else the default `move`. */
 export function pickMoveSlot(moveFor: Readonly<Record<string, number>> | undefined, speciesName: string | undefined, move: number): number {
   return (speciesName !== undefined ? moveFor?.[speciesName] : undefined) ?? move;
+}
+
+/**
+ * battleTurns' `skipEmpty`: `slot` (1-4) while it has PP, else the lowest-numbered slot that has some; `slot` again
+ * when every one is empty. `pp` is the active Pokémon's current PP by slot (0 for a slot without a move).
+ */
+export function slotWithPp(slot: number, pp: readonly number[]): number {
+  if (pp[slot - 1] > 0) return slot;
+  const other = pp.findIndex((n) => n > 0);
+  return other < 0 ? slot : other + 1;
 }
 
 /**
@@ -1551,6 +1585,7 @@ async function battleTurns(
     target?: BattleTarget;
     retargetAfter?: { text: string; target: BattleTarget };
     switchFor?: Record<string, string>;
+    skipEmpty?: boolean;
     log?: string[];
   } = {},
 ): Promise<void> {
@@ -1564,6 +1599,7 @@ async function battleTurns(
   // An in-game partner (Steven) is the player's right battler: one player prompt per turn, the AI picks for him.
   const partner = doubles && (await isPartnerBattle(s));
   if (opts.switchFor && doubles) fail(`${label}: switchFor is singles-only, and this is a double battle`);
+  if (opts.skipEmpty && doubles) fail(`${label}: skipEmpty is singles-only, and this is a double battle`);
   if (partner && opts.log && needsPartnerMarker(opts.log)) {
     const sides = await readPartnerSides(s, label);
     opts.log.push(partnerPartyMarker(sides.partner, sides.player));
@@ -1580,6 +1616,13 @@ async function battleTurns(
       const foe = battle?.[doubles ? pickTargetBattler(battle.map((m) => m.hp), target) : 1]?.speciesName;
       slot = pickMoveSlot(opts.moveFor, foe, move);
       opts.log?.push(`[moveFor ${foe} → slot ${slot}]`);
+    }
+    if (opts.skipEmpty) {
+      // gBattleMons[0]: your battler, whichever party member is out.
+      const pp = await s.read(s.symbols.address("gBattleMons") + BATTLE_POKEMON_PP_OFFSET, MAX_MON_MOVES);
+      const usable = slotWithPp(slot, [...pp]);
+      if (usable !== slot) opts.log?.push(`[slot ${slot} empty → slot ${usable}]`);
+      slot = usable;
     }
     // FIGHT is top left: UP then LEFT reaches it from any action, and slot 1 from any move.
     if (partner) await openFightMenu(s, label);

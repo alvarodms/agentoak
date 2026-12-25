@@ -108,6 +108,10 @@ export function decodePartyMon(raw: Buffer, layout: Layout): PartyMon {
  */
 export const BATTLE_POKEMON_PERSONALITY_OFFSET = 0x48;
 
+/** BattlePokemon.pp (include/pokemon.h: u8 pp[MAX_MON_MOVES] at 0x24), the current PP by slot (C449). */
+export const BATTLE_POKEMON_PP_OFFSET = 0x24;
+export const MAX_MON_MOVES = 4;
+
 /** Nature id (NATURE_* in include/constants/pokemon.h) of a personality value. */
 export function natureOf(personality: number): number {
   return (personality >>> 0) % 25;

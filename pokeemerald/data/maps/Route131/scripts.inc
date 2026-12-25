@@ -107,7 +107,7 @@ Route131_EventScript_ShimmerSpotDone::
 	end
 
 Route131_EventScript_ShimmerSequence::
-	playbgm MUS_ABNORMAL_WEATHER, TRUE
+	playbgm MUS_ABNORMAL_WEATHER, FALSE
 	msgbox Route131_Text_Shimmer_Beat1, MSGBOX_DEFAULT
 	playse SE_SHINY
 	waitse

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cryId, cryStartsSince, findCryStart, findSoundStart, markStarts, sePlayerActive, startedIds, type CryPlayerSample, type SePlayerSample } from "./sound.js";
+import { cryId, cryStartsSince, findCryStart, findSoundStart, markStarts, musicProblem, sePlayerActive, startedIds, type CryPlayerSample, type SePlayerSample } from "./sound.js";
 import { MAP_OFFSET, messageBoxes, metatileAddress, parsePlaytest } from "./playtest.js";
 
 const SKETCH = 0x086f0000;
@@ -14,6 +14,30 @@ describe("sePlayerActive", () => {
     expect(sePlayerActive(playing(SKETCH))).toBe(true);
     expect(sePlayerActive(finished(SKETCH))).toBe(false);
     expect(sePlayerActive({ header: SKETCH, status: 0x80000001 })).toBe(false);
+  });
+});
+
+describe("musicProblem (expectMusic, C449)", () => {
+  const name = (h: number) => (h === SKETCH ? "MUS_SURF" : "MUS_ABNORMAL_WEATHER");
+
+  it("passes only while the song is playing", () => {
+    expect(musicProblem(playing(SKETCH), SKETCH, name)).toBeUndefined();
+  });
+
+  it("names the wrong song", () => {
+    expect(musicProblem(playing(OTHER), SKETCH, name)).toBe("MUS_ABNORMAL_WEATHER is playing");
+  });
+
+  it("does not accept the right song paused or stopped, or silence", () => {
+    expect(musicProblem({ header: SKETCH, status: 0x80000003 }, SKETCH, name)).toBe("no music is playing (MUS_SURF is paused)");
+    expect(musicProblem(finished(SKETCH), SKETCH, name)).toBe("no music is playing (MUS_SURF is stopped)");
+    expect(musicProblem(idle, SKETCH, name)).toBe("no music is playing");
+  });
+
+  it("takes MUS_* songs only", () => {
+    const step = (song: string) => () => parsePlaytest({ name: "m", checks: "x", scenario: { map: "MAP_ROUTE132", x: 1, y: 2 }, steps: [{ expectMusic: { song } }] });
+    expect(step("MUS_SURF")).not.toThrow();
+    expect(step("SE_SHINY")).toThrow();
   });
 });
 

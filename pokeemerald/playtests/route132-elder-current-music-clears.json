@@ -1,0 +1,129 @@
+{
+  "name": "route132-elder-current-music-clears",
+  "checks": "C449: the Elder's Current scene on Route 132 (17,5) leaves no music behind. Same ride as route132-elder-current-set-down; after the scene a wild battle on the calm tiles 17,5 / 16,5 is run from, and the field music is MUS_SURF again. Before C449 the scene's `playbgm MUS_ABNORMAL_WEATHER, TRUE` saved the song in gSaveBlock1Ptr->savedMusic, nothing cleared it, and Overworld_PlaySpecialMapMusic replayed the eerie music after every battle until the map changed (this playtest failed on that ROM: MUS_ABNORMAL_WEATHER was playing)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_SPOKE_PACIFIDLOG_ELDER",
+      "FLAG_QUEST_ELDER_STARTED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_ELDER_INVESTIGATED"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_GILBERT",
+      "TRAINER_DANA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "the calm pool a surfer reaches from Pacifidlog on the row-12 current; a warp onto water lands surfing"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE132",
+        "x": 40,
+        "y": 10
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "comment": "one step north onto the westward current, then hands off: the current steers"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "talk": {
+        "start": false,
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_ELDER_INVESTIGATED": true
+      }
+    },
+    {
+      "comment": "never step right from 17,5: 18,5 is a westward current"
+    },
+    {
+      "setVar": {
+        "VAR_REPEL_STEP_COUNT": 0
+      }
+    },
+    {
+      "findWildBattle": {
+        "directions": [
+          "left",
+          "right"
+        ],
+        "maxSteps": 400
+      }
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "press": "B",
+      "times": 12,
+      "release": 20
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 1200
+    },
+    {
+      "expectMusic": {
+        "song": "MUS_SURF"
+      }
+    }
+  ]
+}

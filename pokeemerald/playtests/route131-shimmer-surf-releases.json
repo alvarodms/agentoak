@@ -1,6 +1,6 @@
 {
   "name": "route131-shimmer-surf-releases",
-  "checks": "C427 scene row Route131 30,8 (VAR_TEMP_1 0, ShimmerSpotTrigger): with the Mossdeep Signal quest started, a player surfs out of PACIFIDLOG (talk answers SURF, C426) across Route 131 onto 30,8; the three-box shimmer plays (SE_SHINY), sets FLAG_QUEST_MOSSDEEP_INVESTIGATED and releases the player (expectControl). Surfing off and back on does not replay it (VAR_TEMP_1 1)",
+  "checks": "C427 scene row Route131 30,8 (VAR_TEMP_1 0, ShimmerSpotTrigger): with the Mossdeep Signal quest started, a player surfs out of PACIFIDLOG (talk answers SURF, C426) across Route 131 onto 30,8; the three-box shimmer plays (SE_SHINY), sets FLAG_QUEST_MOSSDEEP_INVESTIGATED and releases the player (expectControl). Surfing off and back on does not replay it (VAR_TEMP_1 1). C449: after a wild battle there (run from), the music is MUS_SURF, not the scene's MUS_ABNORMAL_WEATHER (playbgm no longer saves the song)",
   "scenario": {
     "map": "MAP_PACIFIDLOG_TOWN",
     "x": 18,
@@ -197,6 +197,64 @@
     },
     {
       "expectControl": "up"
+    },
+    {
+      "walkTo": {
+        "x": 30,
+        "y": 8
+      }
+    },
+    {
+      "comment": "C449: a wild battle on the calm water beside the spot, then the field music"
+    },
+    {
+      "setVar": {
+        "VAR_REPEL_STEP_COUNT": 0
+      }
+    },
+    {
+      "findWildBattle": {
+        "directions": [
+          "up",
+          "down"
+        ],
+        "maxSteps": 400
+      }
+    },
+    {
+      "waitForBattleText": "What will"
+    },
+    {
+      "press": "RIGHT"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "press": "A"
+    },
+    {
+      "waitForBattleText": "Got away safely"
+    },
+    {
+      "press": "B",
+      "times": 12,
+      "release": 20
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 1200
+    },
+    {
+      "expectMusic": {
+        "song": "MUS_SURF"
+      }
+    },
+    {
+      "comment": "down: the Sky Pillar layout has a cliff north of 30,6"
+    },
+    {
+      "expectControl": "down"
     }
   ]
 }

@@ -135,6 +135,8 @@ export interface Spread {
 export interface BattleStats {
   wins: number;
   notWon: number[];
+  /** Wins in which some Pokémon still standing ended at 1-10% HP (C449). */
+  closeWins: number;
   faints: Spread | null;
   turns: Spread | null;
 }
@@ -202,10 +204,12 @@ function battleStats(runs: readonly SweepResult[]): BattleStats | undefined {
   const last = (r: SweepResult) => r.battleSummaries?.at(-1);
   if (!runs.some(last)) return undefined;
   const won = (r: SweepResult) => r.outcome !== "run broke" && last(r)?.outcome === "win";
+  const close = (r: SweepResult) => last(r)?.playerEndHpPercent?.some((hp) => hp >= 1 && hp <= 10) ?? false;
   const fought = runs.flatMap((r) => (r.outcome === "run broke" ? [] : (last(r) ?? [])));
   return {
     wins: runs.filter(won).length,
     notWon: indexes(runs.filter((r) => !won(r))),
+    closeWins: runs.filter((r) => won(r) && close(r)).length,
     faints: spread(fought.map((b) => b.playerFaints)),
     turns: spread(fought.map((b) => b.turns)),
   };
@@ -277,6 +281,7 @@ export function formatSweep(summaries: readonly SweepSummary[]): string {
       if (!h) misses = b.notWon.length;
       lines.push(
         `- Wins: ${ofN(b.wins, s.n)}; not won, seeds: ${seedList(b.notWon)}`,
+        `- Close wins (one still standing at 1-10% HP): ${b.closeWins} of ${b.wins} wins`,
         `- Player faints: ${spreadText(b.faints)}`,
         `- Turns: ${spreadText(b.turns)}`,
       );

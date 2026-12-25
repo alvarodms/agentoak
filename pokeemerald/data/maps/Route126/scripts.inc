@@ -265,7 +265,7 @@ Route126_EventScript_DiveSpotDone::
 	end
 
 Route126_EventScript_DiveSequence::
-	playbgm MUS_ABNORMAL_WEATHER, TRUE
+	playbgm MUS_ABNORMAL_WEATHER, FALSE
 	msgbox Route126_Text_Dive_Beat1, MSGBOX_DEFAULT
 	msgbox Route126_Text_Dive_Beat2, MSGBOX_DEFAULT
 	waitse

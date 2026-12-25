@@ -406,7 +406,7 @@ PacifidlogTown_Text_ElderCorsolaReaction:
 	.string "A CORSOLA whose coral turned\n"
 	.string "to stone, yet its spirit\l"
 	.string "endures.\p"
-	.string "The thermal vents must have\n"
+	.string "Heat from the deep must have\n"
 	.string "changed it over centuries.\l"
 	.string "Neither alive nor gone...\l"
 	.string "something in between.\p"

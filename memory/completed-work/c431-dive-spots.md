@@ -25,8 +25,19 @@ Hard deadline from C429 (6 deferrals). Both rows in `scripts/data/scene_releases
 - playtests/pacifidlog-elder-corsola-turn-in.json: elder return → Lv45 Hoenn CORSOLA (run) → reaction, MYSTIC WATER, FLAG_QUEST_ELDER_COMPLETE, control.
 - `scripts/check_scene_trainers.cjs` rule (10): waitstate as the next command after dowildbattle fails; selftest 18 planted cases (one fail plant, one clean). Verified the rule fails on the pre-fix Route126 script.
 
+## C449: Route 132 becomes silence, then one box
+- **Scene** (Route132_EventScript_DiveSequence): lock → music fades → MUS_ABNORMAL_WEATHER over a still sea → one box "The coral below is stone.\nSomething in it moved." → fade → MUS_SURF → release. Route132_Text_DiveSpot replaces Beat1-3 (nine pages). Trigger, flags and map.json unchanged.
+- **Music bug, proven:** on the pre-C449 ROM MUS_ABNORMAL_WEATHER was playing again after a wild battle in all three scenes (Route 132, 126, 131). All three now use `playbgm ..., FALSE` and play MUS_SURF after a battle. Cause: failure-patterns.md.
+- **Measured** (frames from the lock): music stops at 70, the eerie song starts at 133, the box opens at 173 (plan expected about 165). `arrive` started at +20: firstBoxFrame 153, 1 box, 1 page, soundsBeforeFirstBox [MUS_ABNORMAL_WEATHER], framesToControl 371, bgm MUS_SURF.
+- **Frames looked at:** still-a (+20) and still-b (+50) have different wave tiles, and the mount sits at -3 and -2 px; over the whole stillness it bobs through 0 to -4 px. The box is readable, two lines on one page, and nothing suggests a battle.
+- **Human-only:** whether players feel watched, or think the game froze.
+- **Elder:** "The thermal vents must have" → "Heat from the deep must have" (PacifidlogTown_Text_ElderCorsolaReaction), since no scene names the vents any more.
+- **From reading, not measured:** Route 126 and 131 still end on `fadedefaultbgm`, which picks the map's own song, so a surfer hears the route theme there until the next battle or map.
+- **Playtests:** route132-elder-current-music-clears (new); route132-elder-current-set-down, route126-fog-beneath-dive-spot, route131-shimmer-surf-releases (updated).
+
 ## v3.20 miss signal
 Written into strategy-notes.md under the "Home never mentions the saga" invariant (human-only).
 
 ## Index row
 C431 | src/emulator/playtest.ts + playtest.test.ts (expectSurfing), pokeemerald/playtests/README.md, data/maps/Route126/scripts.inc + data/maps/PacifidlogTown/scripts.inc (waitstate removed), scripts/check_scene_trainers.cjs (rule 10), scripts/data/scene_releases.json (2 rows covered), playtests route132-elder-current-set-down / route126-fog-beneath-dive-spot / route126-fog-beneath-after-sky / pacifidlog-elder-corsola-turn-in (new), memory strategy-notes (row 431-433, v3.20 miss signal), failure-patterns
+C449 | data/maps/Route132 + Route126 + Route131 + PacifidlogTown scripts.inc, src/emulator/playtest.ts + sound.ts + state.ts + sweep.ts and their tests (expectMusic, skipEmpty, closeWins), pokeemerald/playtests/README.md, playtests route132-elder-current-music-clears (new) + route132-elder-current-set-down / route126-fog-beneath-dive-spot / route131-shimmer-surf-releases (updated), scripts/data/experiments/winona-sun-reader.json + winona-sun-masher.json (new)

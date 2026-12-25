@@ -160,8 +160,28 @@ describe("summarizeSweep", () => {
     });
     const rs = [passed(es[0], battle("win", 1, 4)), passed(es[1], battle("loss", 3, 9))].map((r, i) => sweepResult(es[i], r));
     const [s] = summarizeSweep(es, rs);
-    expect(s.battles).toEqual({ wins: 1, notWon: [2], faints: { mean: 2, min: 1, max: 3 }, turns: { mean: 6.5, min: 4, max: 9 } });
+    expect(s.battles).toEqual({ wins: 1, notWon: [2], closeWins: 0, faints: { mean: 2, min: 1, max: 3 }, turns: { mean: 6.5, min: 4, max: 9 } });
     expect(formatSweep([s])).toContain("Wins: 1/2 (50.0%); not won, seeds: 2");
+  });
+});
+
+describe("closeWins", () => {
+  it("counts wins with a survivor at 1-10% HP: not losses, broken runs, fainted Pokémon or 11%", () => {
+    const es = expandSweep([pt("c", { sweep: true, steps: [{ seedRng: 1 }] })], [1, 2, 3, 4, 5, 6]);
+    const battle = (outcome: "win" | "loss", playerEndHpPercent: number[]) => ({
+      battleSummaries: [{ index: 0, outcome, playerFaints: 0, turns: 5, opponentFaints: 0, foeKOOrder: [], foeKOTurns: [], foeMoveFirstTurn: {}, playerEndHpPercent }],
+    });
+    const rs = [
+      passed(es[0], battle("win", [100, 1, 100])),
+      passed(es[1], battle("win", [0, 10, 40])),
+      passed(es[2], battle("win", [0, 11, 100])),
+      passed(es[3], battle("loss", [5, 0, 0])),
+      failed(es[4], 0, battle("win", [2, 100, 100])),
+      passed(es[5], battle("win", [0, 0, 100])),
+    ].map((r, i) => sweepResult(es[i], r));
+    const [s] = summarizeSweep(es, rs);
+    expect(s.battles).toMatchObject({ wins: 4, closeWins: 2, notWon: [4, 5] });
+    expect(formatSweep([s])).toContain("Close wins (one still standing at 1-10% HP): 2 of 4 wins");
   });
 });
 

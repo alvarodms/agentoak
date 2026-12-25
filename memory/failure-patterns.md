@@ -35,20 +35,16 @@ Build failures and errors encountered, their causes, and how they were (or could
 **Symptom**: C421 put the scene-release manifest (a JSON array) in pokeemerald/playtests/; the runner gate `npx vitest run` parses every playtests/*.json as a playtest, failed, and discarded ALL src/emulator edits, so 19 playtests using the new `expectControl` step became invalid (suite 210/230).
 **Rule**: playtests/ holds playtests only (data goes in scripts/data/). Before finishing a harness change run `npx vitest run` and `npx tsc --noEmit` from the repo root AFTER the last playtests/ edit, not only after the code edit. Guarded since C422: the loader throws "not a playtest (top-level array)" and `make gate` runs both checks plus check_all.
 
-## Reusing a vanilla one-shot mechanic dead-ends on flags W1 can't see (C425)
-**Symptom**: Primal Groudon (C126) was never reachable although check_world_graph W1 says TerraCave_End is reached. It needed FLAG_DEFEATED_GROUDON, and beating that Groudon sets VAR_SHOULD_END_ABNORMAL_WEATHER, which closes the cave mouth for good. The only way to reopen it (the Weather Institute scientist) had been shadowed since C192 by Hartley's quest branch.
-**Rule**: hack scenes that reuse a vanilla one-shot mechanic (abnormal weather, roamers) can dead-end on flags even when W1 says the map is reachable. Trace the vanilla close-out before gating on vanilla flags. Also check that an NPC's dispatch still reaches the label you rely on: a hack branch added above it (`goto_if_set FLAG_SYS_GAME_CLEAR, …`) silently cuts off everything below it. Prove the step with a playtest that talks to the real NPC, not one that jumps to the label.
-
-## Catch-only gate: a beaten legend stalls the saga (C429)
-**Symptom**: a saga/NPC branch reads FLAG_CAUGHT_X alone; a player who beat X instead stalls (C429 Birch: a knocked-out HO-OH sent the player back to an empty cave, "HO-OH awaits in the deepest chamber", until the next Hall of Fame). Variant: hall_of_fame.inc clears FLAG_DEFEATED_HO_OH so HO-OH can return, so a step after the Primal start must not depend on either HO-OH flag.
-**Rule**: every legend branch checks CAUGHT or DEFEATED (or a later saga flag), and shared text after it must not say "captured". Fixed class-wide by check_quest_chain Q1c: a step assuming FLAG_CAUGHT_X needs a case with FLAG_DEFEATED_X, or `catchOnly` with a reason.
-
 ## Message-only switch-in ability loops forever on a mid-battle send-out (C436, fixed C437) — CRITICAL
 **Symptom**: league-a-steven hung on turn 4: "Foe SWAMPERT's UNDERTOW stirs below the surface!" printed, then page 1 again, forever (the screen looked like a stalled printer at "hit bac"). Every Champion fight would softlock when SWAMPERT_HOENN (4th) came in after a faint, and FEY_FLAME (BLAZIKEN_HOENN, 5th) did the same. A playtest had never sent one in mid-battle.
 **Cause**: `Cmd_switchineffects` doesn't advance its script pointer while `AbilityBattleEffects(ABILITYEFFECT_ON_SWITCHIN)` returns nonzero, so it re-runs after the pushed ability script's end3. Vanilla switch-in abilities are one-shot by state (weather already set, intimidatedMon, traced). The FEY_FLAME (C310) and UNDERTOW (C311) cases pushed their message unconditionally. Battle start doesn't loop (switchInAbilitiesCounter), so lead mons never showed it.
 **Fix**: Landed C437 (C436 described it but crashed before anything reached the tree): `u32 switchInMsgShown:1` in struct SpecialStatus (include/battle.h), checked and set in the FEY_FLAME and UNDERTOW ABILITYEFFECT_ON_SWITCHIN cases in src/battle_util.c. SpecialStatusesClear resets it after each action. Guards: playtests switchin-ability-one-shot-switch / -faint (both proven to fail on the unguarded code, C437).
-Any future custom switch-in ability that only prints a message MUST use this guard.
 **Rule**: any new ABILITYEFFECT_ON_SWITCHIN case must change state that makes its own condition false, or set a one-shot bit. Test it with a mon that comes in after a faint, not only as a lead. Copy switchin-ability-one-shot-switch (battleSwitch `expect`) and -faint (battleTurns `replace` + `until`).
+
+## Scene music comes back after every battle: `playbgm X, TRUE` (C449)
+**Symptom**: after the Route 132, 126 and 131 quest scenes, MUS_ABNORMAL_WEATHER played again after each battle on that map. Reproduced on the old ROM in all three (`expectMusic MUS_SURF` failed: "MUS_ABNORMAL_WEATHER is playing").
+**Cause**: TRUE writes gSaveBlock1Ptr->savedMusic; `fadedefaultbgm` changes the song but leaves savedMusic set, and Overworld_PlaySpecialMapMusic (overworld.c) prefers it after a battle.
+**Rule**: `playbgm X, TRUE` needs a matching `savebgm MUS_DUMMY`. A scene that ends on the same map uses FALSE. Guard: a wild battle after the scene, then `expectMusic` (route132-elder-current-music-clears). **Class swept (C449 reflection)**: every other `playbgm ..., TRUE` in data/ is the rival, Aqua or MUS_HELP theme; only these three quest maps used MUS_ABNORMAL_WEATHER.
 
 ## ON_LOAD setmetatile erased on connection walk-in (C440, fixed C441)
 **Symptom**: an ON_LOAD trace shows after a warp but not after walking in over a map connection (C440 Route 112 ash trail; expectMetatile read 0x001). CameraMove (src/fieldmap.c) runs the new map ON_LOAD, then MoveMapViewToBackup pastes the saved view of the old map (player x-7..x+7, y-7..y+6) over it.
@@ -65,6 +61,7 @@ Any future custom switch-in ability that only prints a message MUST use this gua
 - After any species re-fetch, preview each touched _hoenn sprite against its sprite-iterations description (C312).
 - Never give a removeobject target a permanent flag: FLAG_TEMP object flag + permanent caught flag (C315).
 - Gift scripts: grep givemon/showmonpic SPECIES_ when text describes a custom form (C319).
+- Reused vanilla one-shot mechanics (abnormal weather, roamers) can dead-end on flags W1 can't see: trace the vanilla close-out, and check no hack branch above shadows the NPC label (C425). Legend branches check CAUGHT or DEFEATED, never CAUGHT alone (C429, check_quest_chain Q1c).
 - Raw press/wait screenshots lag one box: wait for the text, not fixed frames (C361).
 Full text: [failure-patterns/archive.md](failure-patterns/archive.md).
 

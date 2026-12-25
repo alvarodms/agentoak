@@ -169,6 +169,17 @@ export async function sampleBgmPlayer(s: EmulatorSession): Promise<SePlayerSampl
 }
 
 /**
+ * expectMusic (C449): undefined while the music player `p` is playing the song with `header`, else what it is
+ * doing instead. `name` turns a header into a song name. Pure.
+ */
+export function musicProblem(p: SePlayerSample, header: number, name: (header: number) => string): string | undefined {
+  if (sePlayerActive(p)) return p.header === header ? undefined : `${name(p.header)} is playing`;
+  if (p.header === 0) return "no music is playing";
+  const paused = (p.status & MUSICPLAYER_STATUS_TRACK) !== 0;
+  return `no music is playing (${name(p.header)} is ${paused ? "paused" : "stopped"})`;
+}
+
+/**
  * For each player, the id (header or tone) that started between two consecutive frame samples, or
  * undefined: a new id that is playing, or the same id going from stopped to playing (markStarts' rule).
  */
