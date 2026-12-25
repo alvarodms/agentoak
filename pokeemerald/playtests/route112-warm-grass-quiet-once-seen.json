@@ -1,0 +1,75 @@
+{
+  "name": "route112-warm-grass-quiet-once-seen",
+  "checks": "C448 v3.21: the same walk, search and seed as route112-warm-grass-answers with the Hoenn Pinsir already caught: the boost is off, so 8 encounters pass without it. If this one meets it, the boost no longer ends once it has been seen",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 40,
+        "ability": 1
+      }
+    ],
+    "caught": [
+      "SPECIES_PINSIR_HOENN"
+    ]
+  },
+  "steps": [
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "arrive": {
+        "label": "warm-grass"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 34,
+        "y": 46,
+        "yFirst": true
+      }
+    },
+    {
+      "seedRng": 1684164658
+    },
+    {
+      "wildHunt": {
+        "path": [
+          "left",
+          "up",
+          "up",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "species": "SPECIES_PINSIR_HOENN",
+        "maxEncounters": 8
+      }
+    },
+    {
+      "expectHunt": {
+        "met": false
+      }
+    }
+  ]
+}

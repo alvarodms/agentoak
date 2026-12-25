@@ -1114,7 +1114,7 @@
   },
   {
     "id": "v321-warm-grass",
-    "arc": "v3.21 Something warm in the grass (C439 spec, C440 build): entering Route 112 from Route 111 across the trigger column 37,46-51 (VAR_TEMP_1), a Hoenn Pinsir cries from the grass once per map entry while SPECIES_PINSIR_HOENN is not seen in the Pokédex (ScriptCheckPokedexSeen; no text, camera, object or new flag); no ash trail (removed C442: it drew as signboards on the Route 111 walk-in), the cry alone carries the beat",
+    "arc": "v3.21 Something warm in the grass (C439 spec, C440 build): entering Route 112 from Route 111 across the trigger column 37,46-51 (VAR_TEMP_1), a Hoenn Pinsir cries from the grass once per map entry while SPECIES_PINSIR_HOENN is not seen in the Pokédex (ScriptCheckPokedexSeen; no text, camera, object or new flag); no ash trail (removed C442: it drew as signboards on the Route 111 walk-in), the cry alone carries the beat. C448: while it is unseen, the grass nearest the cry (x 25-33, y 43-46) answers about one encounter in four instead of one in twenty (wild_encounter.c DoesWarmGrassAnswer), silently, and drops back to its normal 5% slot once it has been seen",
     "register": "trace",
     "map": "Route112",
     "gate": {
@@ -1127,7 +1127,9 @@
       "route112-warm-grass-cry",
       "route112-warm-grass-seen",
       "route112-warm-grass-reenter",
-      "route112-warm-grass-no-signs"
+      "route112-warm-grass-no-signs",
+      "route112-warm-grass-answers",
+      "route112-warm-grass-quiet-once-seen"
     ],
     "speaker": "none",
     "seeFirst": "Nothing: the first sign is a cry from the tall grass."

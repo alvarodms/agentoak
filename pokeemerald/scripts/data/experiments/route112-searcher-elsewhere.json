@@ -1,0 +1,52 @@
+{
+  "name": "route112-searcher-elsewhere",
+  "checks": "C448 experiment: Hoenn Pinsir unseen, searching Route 112's middle grass (x 26-32, y 10-13), outside the boosted patch; the plain 5% slot",
+  "sweep": true,
+  "scenario": {
+    "map": "MAP_ROUTE112",
+    "x": 25,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 40,
+        "ability": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 25,
+        "y": 12
+      }
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "wildHunt": {
+        "path": [
+          "right",
+          "right",
+          "right",
+          "down",
+          "up",
+          "left",
+          "left",
+          "left"
+        ],
+        "species": "SPECIES_PINSIR_HOENN",
+        "maxEncounters": 8
+      }
+    }
+  ]
+}

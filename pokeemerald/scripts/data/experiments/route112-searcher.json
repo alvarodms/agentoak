@@ -1,0 +1,68 @@
+{
+  "name": "route112-searcher",
+  "checks": "C448 experiment: a player hears the Route 112 cry, walks into the nearest grass and searches; how many encounters until the Hoenn Pinsir? Bar and results: memory/completed-work/c448-seed-sweep.md",
+  "sweep": true,
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 40,
+        "ability": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "arrive": {
+        "label": "warm-grass"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 34,
+        "y": 46,
+        "yFirst": true
+      }
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "wildHunt": {
+        "path": [
+          "left",
+          "up",
+          "up",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "species": "SPECIES_PINSIR_HOENN",
+        "maxEncounters": 8
+      }
+    }
+  ]
+}

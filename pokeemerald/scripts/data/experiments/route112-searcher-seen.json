@@ -1,0 +1,71 @@
+{
+  "name": "route112-searcher-seen",
+  "checks": "C448 experiment: the same walk and search with the Hoenn Pinsir already caught; the patch boost must be off, leaving its plain 5% slot",
+  "sweep": true,
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 40,
+        "ability": 1
+      }
+    ],
+    "caught": [
+      "SPECIES_PINSIR_HOENN"
+    ]
+  },
+  "steps": [
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "arrive": {
+        "label": "warm-grass"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 34,
+        "y": 46,
+        "yFirst": true
+      }
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "wildHunt": {
+        "path": [
+          "left",
+          "up",
+          "up",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "species": "SPECIES_PINSIR_HOENN",
+        "maxEncounters": 8
+      }
+    }
+  ]
+}

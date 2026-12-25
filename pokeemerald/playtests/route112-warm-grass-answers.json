@@ -1,0 +1,72 @@
+{
+  "name": "route112-warm-grass-answers",
+  "checks": "C448 v3.21: Hoenn Pinsir unseen, a player who hears the cry and searches the nearest grass meets it by the 3rd encounter on this seed (sweep index 1; the C448 boost, wild_encounter.c DoesWarmGrassAnswer). One lucky seed, not the rate: the rate is in memory/completed-work/c448-seed-sweep.md. Pair: route112-warm-grass-quiet-once-seen",
+  "scenario": {
+    "map": "MAP_ROUTE111",
+    "x": 2,
+    "y": 67,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_LINOONE",
+        "level": 40,
+        "ability": 1
+      }
+    ]
+  },
+  "steps": [
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE112",
+        "x": 37,
+        "y": 47
+      }
+    },
+    {
+      "arrive": {
+        "label": "warm-grass"
+      }
+    },
+    {
+      "walkTo": {
+        "x": 34,
+        "y": 46,
+        "yFirst": true
+      }
+    },
+    {
+      "seedRng": 1684164658
+    },
+    {
+      "wildHunt": {
+        "path": [
+          "left",
+          "up",
+          "up",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "species": "SPECIES_PINSIR_HOENN",
+        "maxEncounters": 8
+      }
+    },
+    {
+      "expectHunt": {
+        "metBy": 3
+      }
+    }
+  ]
+}

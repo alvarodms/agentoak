@@ -9,6 +9,7 @@
 #include "metatile_behavior.h"
 #include "overworld.h"
 #include "pokeblock.h"
+#include "pokedex.h"
 #include "pokemon.h"
 #include "random.h"
 #include "roamer.h"
@@ -47,6 +48,13 @@ enum {
 #define WILD_CHECK_KEEN_EYE (1 << 1)
 
 #define HEADER_NONE 0xFFFF
+
+// The tall grass on Route 112 nearest the cry (map coordinates). See DoesWarmGrassAnswer.
+#define WARM_GRASS_CHANCE 20
+#define WARM_GRASS_X_MIN  25
+#define WARM_GRASS_X_MAX  33
+#define WARM_GRASS_Y_MIN  43
+#define WARM_GRASS_Y_MAX  46
 
 static u16 FeebasRandom(void);
 static void FeebasSeedRng(u16 seed);
@@ -435,10 +443,36 @@ static void CreateWildMon(u16 species, u8 level)
 #define TRY_GET_ABILITY_INFLUENCED_WILD_MON_INDEX(wildPokemon, type, ability, ptr, count) TryGetAbilityInfluencedWildMonIndex(wildPokemon, type, ability, ptr)
 #endif
 
+// C448 v3.21: while the Hoenn Pinsir is unseen, the grass its cry comes from
+// answers about one encounter in four (20% here plus its normal 5% slot). Same
+// condition as the cry. Silent on purpose: no rustle, text or sure first
+// encounter. Never route-wide.
+// Random() comes last so that no other encounter in the game gains a roll.
+static bool8 DoesWarmGrassAnswer(void)
+{
+    s16 x, y;
+
+    if (gSaveBlock1Ptr->location.mapGroup != MAP_GROUP(MAP_ROUTE112)
+     || gSaveBlock1Ptr->location.mapNum != MAP_NUM(MAP_ROUTE112))
+        return FALSE;
+
+    PlayerGetDestCoords(&x, &y);
+    x -= MAP_OFFSET;
+    y -= MAP_OFFSET;
+    if (x < WARM_GRASS_X_MIN || x > WARM_GRASS_X_MAX || y < WARM_GRASS_Y_MIN || y > WARM_GRASS_Y_MAX)
+        return FALSE;
+
+    if (GetSetPokedexFlag(SpeciesToNationalPokedexNum(SPECIES_PINSIR_HOENN), FLAG_GET_SEEN))
+        return FALSE;
+
+    return Random() % 100 < WARM_GRASS_CHANCE;
+}
+
 static bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 area, u8 flags)
 {
     u8 wildMonIndex = 0;
     u8 level;
+    u8 i;
 
     switch (area)
     {
@@ -449,6 +483,17 @@ static bool8 TryGenerateWildMon(const struct WildPokemonInfo *wildMonInfo, u8 ar
             break;
 
         wildMonIndex = ChooseWildMonIndex_Land();
+        if (DoesWarmGrassAnswer())
+        {
+            for (i = 0; i < LAND_WILD_COUNT; i++)
+            {
+                if (wildMonInfo->wildPokemon[i].species == SPECIES_PINSIR_HOENN)
+                {
+                    wildMonIndex = i;
+                    break;
+                }
+            }
+        }
         break;
     case WILD_AREA_WATER:
         if (TRY_GET_ABILITY_INFLUENCED_WILD_MON_INDEX(wildMonInfo->wildPokemon, TYPE_ELECTRIC, ABILITY_STATIC, &wildMonIndex, WATER_WILD_COUNT))

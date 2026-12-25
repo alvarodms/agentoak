@@ -71,6 +71,12 @@ export const MATCH_CALL_CONTACTS = {
 } as const;
 const PokenavContact = z.enum(Object.keys(MATCH_CALL_CONTACTS) as [keyof typeof MATCH_CALL_CONTACTS]);
 
+/** Whether a path of single steps ends on the tile it starts from (wildHunt). */
+export function pathCloses(path: readonly z.infer<typeof Direction>[]): boolean {
+  const count = (dir: z.infer<typeof Direction>) => path.filter((d) => d === dir).length;
+  return count("up") === count("down") && count("left") === count("right");
+}
+
 const ScenarioSchema = z
   .strictObject({
     /** A story save state from checkpoints.ts; the fields below go on top of it. */
@@ -177,6 +183,27 @@ const StepSchema = z.union([
       maxSteps: z.number().int().positive().optional(),
       species: SpeciesName.optional(),
     }),
+  }),
+  z.strictObject({
+    /**
+     * C448: search the grass like a curious player. Walk `path` (a loop that ends where it starts) over and over,
+     * one confirmed tile at a time; run from every wild Pokémon except `species`. Stops in battle with `species`, or
+     * back in the field after `maxEncounters` others. Missing the target is not a failure: the record goes to
+     * PlaytestResult.hunts and `expectHunt` judges it. Fails on a blocked step, a stuck battle or after `maxSteps`
+     * tiles (default 600). Needs a lead fast enough to flee.
+     */
+    wildHunt: z.strictObject({
+      path: z.array(Direction).min(2).refine(pathCloses, { message: "path must end on the tile it starts from" }),
+      species: SpeciesName,
+      maxEncounters: z.number().int().positive(),
+      maxSteps: z.number().int().positive().optional(),
+    }),
+  }),
+  z.strictObject({
+    /** C448: the last wildHunt met its species at all (`met`), or by its nth encounter (`metBy`). */
+    expectHunt: z
+      .strictObject({ metBy: z.number().int().positive().optional(), met: z.boolean().optional() })
+      .refine((e) => (e.metBy === undefined) !== (e.met === undefined), { message: "expectHunt needs metBy or met (one of them)" }),
   }),
   z.strictObject({
     /**
@@ -480,7 +507,13 @@ export const PlaytestSchema = z
     scenario: ScenarioSchema.optional(),
     /** Start from the carried save another playtest wrote with saveSegment, instead of a scenario (C432). */
     fromSegment: SegmentName.optional(),
+    /** C448: `--seeds 1-50` runs it once per seed (sweep.ts). Without this, --seeds runs it once on its own seed. */
+    sweep: z.literal(true).optional(),
     steps: z.array(StepSchema).min(1),
+  })
+  .refine((t) => !t.sweep || t.steps.filter((s) => "seedRng" in s).length === 1, {
+    message: "a sweep playtest needs exactly one seedRng step (each seed replaces its value)",
+    path: ["sweep"],
   })
   .refine((t) => !(t.scenario && t.fromSegment), {
     message: "scenario and fromSegment are mutually exclusive: a carried segment already has its world",
@@ -569,6 +602,8 @@ export interface PlaytestResult {
   battleSummaries?: BattleSummary[];
   /** One record per `arrive` step, in order (summarizeArrival). */
   arrivals?: ArrivalSummary[];
+  /** One record per wildHunt step, in order (C448); a hunt that broke keeps what it saw. */
+  hunts?: HuntRecord[];
   /** Times a walk step waited for a live NPC on its next tile (walkOneTile, C434); absent before the first walk. */
   walkWaits?: number;
   /** Values a step observed and logged (e.g. expectBattle's foe personality + nature), in order. */
@@ -576,6 +611,30 @@ export interface PlaytestResult {
   screenshots: string[];
   frames: number;
   ms: number;
+}
+
+/** What one wildHunt met. Frames count from the start of the hunt; `steps` are tiles walked so far. */
+export interface HuntRecord {
+  species: string;
+  encounters: { species: string; level: number; steps: number; frame: number }[];
+  /** The encounter (1-based) that was `species`, or null. */
+  metAt: number | null;
+  steps: number;
+  frames: number;
+}
+
+/** expectHunt against the last hunt's record: null when it holds, else the failure message. */
+export function checkHunt(expected: { metBy?: number; met?: boolean }, hunt: HuntRecord | undefined): string | null {
+  if (!hunt) return "expectHunt: no wildHunt step ran before this check";
+  const seen = hunt.encounters.map((e) => `${e.species} Lv${e.level}`).join(", ") || "nothing";
+  const actual = `${hunt.metAt === null ? "never met it" : `met it at encounter ${hunt.metAt}`}; saw ${seen} in ${hunt.steps} steps`;
+  if (expected.met !== undefined && expected.met !== (hunt.metAt !== null)) {
+    return `expectHunt: expected ${expected.met ? "to meet" : "not to meet"} ${hunt.species}, but ${actual}`;
+  }
+  if (expected.metBy !== undefined && (hunt.metAt === null || hunt.metAt > expected.metBy)) {
+    return `expectHunt: expected ${hunt.species} by encounter ${expected.metBy}, but ${actual}`;
+  }
+  return null;
 }
 
 class StepFailure extends Error {}
@@ -621,6 +680,8 @@ export interface RunOptions extends StartOptions {
   outDir?: string;
   /** Where carried saves live: saveSegment writes <segmentsDir>/<name>/, fromSegment reads it. */
   segmentsDir?: string;
+  /** The seedRng step writes this u32 instead of its own value (a sweep's seed, C448). */
+  seedOverride?: number;
 }
 
 /** Default carried-save directory when runPlaytest is called outside a suite. */
@@ -671,7 +732,7 @@ export async function runPlaytest(test: Playtest, build: RomBuild, opts: RunOpti
         }
         continue;
       }
-      await runStep(session, st, result, shot);
+      await runStep(session, st, result, shot, opts.seedOverride);
     }
     result.passed = true;
   } catch (err) {
@@ -697,6 +758,7 @@ async function runStep(
   step: Step,
   result: PlaytestResult,
   shot: (name: string) => Promise<void>,
+  seedOverride?: number,
 ): Promise<void> {
   if ("comment" in step) return;
 
@@ -710,10 +772,11 @@ async function runStep(
   if ("wait" in step) return s.run(step.wait);
 
   if ("seedRng" in step) {
+    const seed = seedOverride ?? step.seedRng;
     const buf = new Uint8Array(4);
-    new DataView(buf.buffer).setUint32(0, step.seedRng, true);
+    new DataView(buf.buffer).setUint32(0, seed, true);
     await s.write(s.symbols.address("gRngValue"), buf);
-    (result.battleLog ??= []).push(seedMarker(step.seedRng));
+    (result.battleLog ??= []).push(seedMarker(seed));
     return;
   }
 
@@ -793,6 +856,14 @@ async function runStep(
     }
     const ran = fled.length ? `; ran from ${fled.join(", ")}` : "";
     fail(`no wild ${species ? `${species} ` : ""}battle after ${maxSteps} steps${ran}`);
+  }
+
+  if ("wildHunt" in step) return wildHunt(s, step.wildHunt, (result.hunts ??= []));
+
+  if ("expectHunt" in step) {
+    const problem = checkHunt(step.expectHunt, result.hunts?.at(-1));
+    if (problem) fail(problem);
+    return;
   }
 
   if ("catchWild" in step) {
@@ -2257,12 +2328,60 @@ async function settleField(s: EmulatorSession, what: string): Promise<void> {
 }
 
 /** From the action menu: RUN (bottom right; RIGHT then DOWN reaches it from any slot). */
-async function fleeWildBattle(s: EmulatorSession): Promise<void> {
+async function fleeWildBattle(s: EmulatorSession, what = "findWildBattle (running away)"): Promise<void> {
   await s.press("RIGHT");
   await s.press("DOWN");
   await s.press("A");
-  await leaveBattle(s, "findWildBattle (running away)");
-  await settleField(s, "findWildBattle (running away)");
+  await leaveBattle(s, what);
+  await settleField(s, what);
+}
+
+/** Frames after tryStep for a 16-frame walking step to end and its wild-encounter check to run. */
+const HUNT_STEP_SETTLE = 12;
+
+/**
+ * The wildHunt step. The place in the path moves on only when the player's tile did: a turn in place can itself
+ * start a battle (the game rolls for one whenever the avatar is centred on its tile), and that direction is then
+ * walked after the battle, so the loop never drifts.
+ */
+async function wildHunt(
+  s: EmulatorSession,
+  { path, species, maxEncounters, maxSteps = 600 }: Extract<Step, { wildHunt: unknown }>["wildHunt"],
+  hunts: HuntRecord[],
+): Promise<void> {
+  const from = s.frame;
+  const hunt: HuntRecord = { species, encounters: [], metAt: null, steps: 0, frames: 0 };
+  hunts.push(hunt); // first, so a hunt that breaks still reports what it saw
+  try {
+    while (hunt.encounters.length < maxEncounters) {
+      if (hunt.steps >= maxSteps) fail(`wildHunt: ${hunt.encounters.length} of ${maxEncounters} encounters after ${maxSteps} steps`);
+      const dir = path[hunt.steps % path.length];
+      const before = await s.readState();
+      const moved = await tryStep(s, dir, before);
+      if (moved) hunt.steps++;
+      await s.run(HUNT_STEP_SETTLE);
+      if (await s.scriptIdle()) {
+        if (!moved) fail(`wildHunt: blocked at ${before.x},${before.y} going ${dir}`);
+        continue;
+      }
+      // A wild battle locks the controls the frame it starts, well before the screen changes.
+      for (let f = 0; (await s.callbacks()).callback2 === "CB2_Overworld"; f += 10) {
+        if (f >= 600) fail(`wildHunt: controls locked at ${before.x},${before.y} going ${dir}, but no battle started`);
+        await s.run(10);
+      }
+      await waitForBattleText(s, "What will", 1800);
+      const foe = (await s.readState()).battle?.[1];
+      if (!foe) fail("wildHunt: a battle started with no wild Pokémon in it");
+      hunt.encounters.push({ species: foe.speciesName, level: foe.level, steps: hunt.steps, frame: s.frame - from });
+      if (foe.speciesName === species) {
+        hunt.metAt = hunt.encounters.length;
+        return;
+      }
+      await fleeWildBattle(s, "wildHunt (running away)");
+    }
+  } finally {
+    hunt.frames = s.frame - from;
+  }
 }
 
 export interface BattleSummary {

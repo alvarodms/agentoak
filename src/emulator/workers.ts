@@ -19,6 +19,8 @@ export interface WorkerRequest {
   build: RomBuild;
   outDir: string;
   segmentsDir: string;
+  /** A sweep's seed for this run (C448). */
+  seedOverride?: number;
 }
 
 type WorkerReply = { type: "result"; result: PlaytestResult } | { type: "error"; error: string };
@@ -31,12 +33,12 @@ export function serveWorker(): void {
   process.on("disconnect", () => process.exit(0));
   process.on("message", (message: WorkerRequest) => {
     if (message?.type !== "run") return;
-    const { file, build, outDir, segmentsDir } = message;
+    const { file, build, outDir, segmentsDir, seedOverride } = message;
     (async () => {
       const [entry] = loadPlaytestFiles([file]);
       if (!entry?.test) throw new Error(entry?.error ?? `${file}: no playtest`);
       symbols ??= SymbolTable.load(build.elf, build.map);
-      return runPlaytest(entry.test, build, { symbols, outDir, segmentsDir });
+      return runPlaytest(entry.test, build, { symbols, outDir, segmentsDir, seedOverride });
     })().then(
       (result) => reply({ type: "result", result }),
       (err: unknown) => reply({ type: "error", error: err instanceof Error ? err.message : String(err) }),

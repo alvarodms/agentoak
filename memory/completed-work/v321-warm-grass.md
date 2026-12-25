@@ -50,3 +50,6 @@ No `expectNoCry` (playtest 2) and no `expectMetatile` (playtest 4) step exists; 
 - `set_metatile.cjs LAYOUT_ROUTE112 34,46 35,46 36,46 0x001`: 0x3207 -> 0x3001 on all three. No art attempt. Route112/scripts.inc comment says why no trail may come back; triggers and Route112_EventScript_WarmGrass untouched.
 - Playtest route112-warm-grass-tiles renamed route112-warm-grass-no-signs (expects 0x001 at 34-36,46; same Route 111 walk-in). 4/4 warm-grass playtests pass; the `in-the-grass` screenshot was opened: plain grass, no signs.
 - beats.json: trail and the stale Route112_OnLoad label removed, seeFirst "Nothing: the first sign is a cry from the tall grass."
+
+## C448: the grass answers
+The pacing dial (creative 441) shipped in `src/wild_encounter.c`, measured before and after: [c448-seed-sweep.md](c448-seed-sweep.md).

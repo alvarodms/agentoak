@@ -37,7 +37,7 @@ Measured on the emulator (`word-travels-in-order`, `mauville-half-a-fact-follows
 
 ## Hour 6-10: Route 112 → Fortree → Mt. Pyre (Badges 3-6)
 
-**Route 112 + Flannery (C230, C244)**: Pinsir_Hoenn (Bug/Fire) 5% Lv21-22, carried by Bryant/Brice and on Flannery's team (fire-breathing adaptation, grandpa legacy). Weather omens: sandstorm R111, thunderstorm R119 (C149), rain R120, hail R125 (C159-160). Route identity NPCs (C162).
+**Route 112 + Flannery (C230, C244)**: Pinsir_Hoenn (Bug/Fire) 5% Lv21-22 (about 1 in 4 in the grass its cry comes from until first seen, C448), carried by Bryant/Brice and on Flannery's team (fire-breathing adaptation, grandpa legacy). Weather omens: sandstorm R111, thunderstorm R119 (C149), rain R120, hail R125 (C159-160). Route identity NPCs (C162).
 **Route 119 + Mt. Pyre**: Stantler_Hoenn (Ghost/Grass) 4% Lv26-28 (C231), also on the Route 119 rival's team (C244). Mt. Pyre "Restless Dead" + Corsola_Hoenn 4% Lv26-28 (C154, C207). **Starlight Torchic den (C312)**: a static Torchic_Hoenn Lv30 (Star Piece) in the summit fog at 22,13 that returns until caught (C315 fix); cue signs: cold scorch mark 11,31, frost prints 27,21.
 **Norman (C268-269)**: Farigiraf (Normal/Psychic) replaces Kangaskhan (Vigoroth/Linoone in rematches); Calm Mind + Psychic + Shadow Ball breaks pure-Normal counters. Intro "NORMAL isn't as simple as I thought"; defeat is a father who knew his child would surpass him.
 **Echo dialogue layer (C232)**: R112 Hiker (Pinsir + Stantler), R113 FrostTracker, R119 Ecologist (all 4 forms → Hartley), Weather Institute Hartley badge-gated evolution, Fortree ChangedTrainer (player palette).
