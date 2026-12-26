@@ -35,9 +35,20 @@ Hard deadline from C429 (6 deferrals). Both rows in `scripts/data/scene_releases
 - **From reading, not measured:** Route 126 and 131 still end on `fadedefaultbgm`, which picks the map's own song, so a surfer hears the route theme there until the next battle or map.
 - **Playtests:** route132-elder-current-music-clears (new); route132-elder-current-set-down, route126-fog-beneath-dive-spot, route131-shimmer-surf-releases (updated).
 
+## C450: Route 131 becomes one second of night
+- **Scene** (Route131_EventScript_ShimmerSequence): lock → fade to black → SE_SHINY in the dark → fade back → one box "For a second there were\nstars." → release. Route131_Text_Shimmer replaces Beat1-3. Trigger, flags, map.json and the Resonance scene on the same tile unchanged. No music command is left in it.
+- **Measured** (frames from the lock): fully black 17 to 124 (1.8 s), box at 177, so `delay 40` stays. Text report: 3 boxes / 10 pages / 19 presses before, 1 / 1 / 1 after.
+- **Music, proven on the pre-C450 ROM:** MUS_SURF plays before the old scene, and MUS_ROUTE119 is still playing 240 frames after it. So `fadedefaultbgm` did leave a surfer with the route theme (C449 had only read that from the code). The new scene has MUS_SURF before it, straight after it and after a wild battle.
+- **Frames looked at:** route131-night is fully black; route131-one-box shows both lines on one page.
+- **Mossdeep researcher:** the first page is now "Stars? In broad daylight?"; the rest is unchanged. New playtest mossdeep-signal-turn-in (seeded, because the researcher wanders).
+- **Route 132 stillness verdict: PASS.** route132-still-a and -still-b, looked at in C450: the wave tiles differ over the whole sea and the mount sits a pixel apart, and the pause comes after `fadeoutbgm`. Whether players feel it as held breath is human-only.
+- **Human-only:** whether a player takes the blackout for a map change or a crash.
+- **Left as is:** the researcher's reminder still says "Look for a spot where the air shimmers", and the scene no longer shows a shimmer. A later Resonance line says "where you found the shimmer" too. Both are added to the C451 spec ([c450-specs.md](c450-specs.md)).
+
 ## v3.20 miss signal
 Written into strategy-notes.md under the "Home never mentions the saga" invariant (human-only).
 
 ## Index row
 C431 | src/emulator/playtest.ts + playtest.test.ts (expectSurfing), pokeemerald/playtests/README.md, data/maps/Route126/scripts.inc + data/maps/PacifidlogTown/scripts.inc (waitstate removed), scripts/check_scene_trainers.cjs (rule 10), scripts/data/scene_releases.json (2 rows covered), playtests route132-elder-current-set-down / route126-fog-beneath-dive-spot / route126-fog-beneath-after-sky / pacifidlog-elder-corsola-turn-in (new), memory strategy-notes (row 431-433, v3.20 miss signal), failure-patterns
 C449 | data/maps/Route132 + Route126 + Route131 + PacifidlogTown scripts.inc, src/emulator/playtest.ts + sound.ts + state.ts + sweep.ts and their tests (expectMusic, skipEmpty, closeWins), pokeemerald/playtests/README.md, playtests route132-elder-current-music-clears (new) + route132-elder-current-set-down / route126-fog-beneath-dive-spot / route131-shimmer-surf-releases (updated), scripts/data/experiments/winona-sun-reader.json + winona-sun-masher.json (new)
+C450 | data/maps/Route131/scripts.inc, data/maps/MossdeepCity_SpaceCenter_2F/scripts.inc (one page), scripts/report_scene_boxes.cjs (new), Makefile (report_scene_boxes), playtests mossdeep-signal-turn-in (new) + route131-shimmer-surf-releases (updated), memory c450-retellings + c450-specs (new)

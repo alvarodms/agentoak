@@ -1,5 +1,4 @@
 # Double Battle Boss Design (Juan doubles, slot 568; + Tate & Liza Levitate EQ, C387)
-
 **Cycle**: 447 | **Date**: December 2026
 
 ## C447: will Maxie's AI use EARTHQUAKE beside a grounded partner? (measured C447: yes, if its other moves are weak)

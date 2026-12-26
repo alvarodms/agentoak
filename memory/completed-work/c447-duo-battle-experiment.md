@@ -1,5 +1,4 @@
 # C447 duo-battle experiment (creative 417, tech-debt 446): CLOSED, nothing shipped
-
 Question: in a double, will Maxie's Pokémon use EARTHQUAKE and hit Archie's Pokémon beside it, with nothing scripted? Criteria were written before any run. All of it ran in a throwaway copy of the repo, since deleted. Seeds 1-3, `seedRng` right before `battleTurns`, no extra waits, player level 66 SWAMPERT + GARDEVOIR (then METAGROSS, ARCANINE), slot 1, aimed at Maxie's side.
 
 ## Part 2, AI probe: PASS with set B only

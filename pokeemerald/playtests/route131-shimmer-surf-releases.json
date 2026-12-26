@@ -1,6 +1,6 @@
 {
   "name": "route131-shimmer-surf-releases",
-  "checks": "C427 scene row Route131 30,8 (VAR_TEMP_1 0, ShimmerSpotTrigger): with the Mossdeep Signal quest started, a player surfs out of PACIFIDLOG (talk answers SURF, C426) across Route 131 onto 30,8; the three-box shimmer plays (SE_SHINY), sets FLAG_QUEST_MOSSDEEP_INVESTIGATED and releases the player (expectControl). Surfing off and back on does not replay it (VAR_TEMP_1 1). C449: after a wild battle there (run from), the music is MUS_SURF, not the scene's MUS_ABNORMAL_WEATHER (playbgm no longer saves the song)",
+  "checks": "C427 scene row Route131 30,8 (VAR_TEMP_1 0, ShimmerSpotTrigger): with the Mossdeep Signal quest started, a player surfs out of PACIFIDLOG (talk answers SURF, C426) across Route 131 onto 30,8. C450: the day goes out for a second. The screen fades to black (fully black from 17 to 124 frames after the lock), SE_SHINY chimes in the dark, the day comes back and one box on one page (177 frames after the lock) says there were stars; none of the old three-box narration is left. The music is never touched: MUS_SURF before the scene, straight after it (the old scene ended on fadedefaultbgm and fails here with MUS_ROUTE119 playing) and after a wild battle there (run from). Sets FLAG_QUEST_MOSSDEEP_INVESTIGATED and releases the player (expectControl). Surfing off and back on does not replay it (VAR_TEMP_1 1)",
   "scenario": {
     "map": "MAP_PACIFIDLOG_TOWN",
     "x": 18,
@@ -135,6 +135,11 @@
       }
     },
     {
+      "expectMusic": {
+        "song": "MUS_SURF"
+      }
+    },
+    {
       "walk": "up",
       "tiles": 5
     },
@@ -146,19 +151,54 @@
       }
     },
     {
+      "comment": "the walk step returns up to 8 frames into the scene; 60 more is the middle of the dark (black 17-124 frames after the lock)"
+    },
+    {
+      "wait": 60
+    },
+    {
+      "screenshot": "route131-night"
+    },
+    {
+      "talk": {
+        "start": false,
+        "until": "For a second there were"
+      }
+    },
+    {
+      "screenshot": "route131-one-box"
+    },
+    {
       "talk": {
         "start": false,
         "maxPresses": 400
       }
     },
     {
-      "expectText": "The air above the water shifts..."
+      "comment": "straight after the scene, before any step or battle: nothing had to be restored"
     },
     {
-      "expectText": "will want to hear about this."
+      "expectMusic": {
+        "song": "MUS_SURF"
+      }
     },
     {
-      "expectBoxCount": 3
+      "expectText": "For a second there were"
+    },
+    {
+      "expectText": "stars."
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectNoText": "The air above the water shifts"
+    },
+    {
+      "expectNoText": "PRIMAL"
+    },
+    {
+      "expectNoText": "Cosmic dust"
     },
     {
       "expectSound": {

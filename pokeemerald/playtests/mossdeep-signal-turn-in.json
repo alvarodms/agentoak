@@ -1,0 +1,107 @@
+{
+  "name": "mossdeep-signal-turn-in",
+  "checks": "C450: the Mossdeep Signal turn-in reacts to what the player saw on Route 131. Postgame, Magma gone from the Space Center (city and Space Center states 3), FLAG_QUEST_MOSSDEEP_STARTED and _INVESTIGATED set and every later quest flag unset: the 2F researcher (LOCALID_SPACE_CENTER_2F_SCIENTIST, map.json 5,6) opens with \"Stars? In broad daylight?\", not the old \"You saw it? The shimmer?\", still ends the speech on \"But these fell through.\", gives 3 STAR PIECEs and a RARE CANDY, sets FLAG_QUEST_MOSSDEEP_COMPLETE and returns control. He wanders one tile, so the rolls are seeded and the map entered fresh right before the talk",
+  "scenario": {
+    "map": "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F",
+    "x": 5,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_DEFEATED_MAGMA_SPACE_CENTER",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_QUEST_MOSSDEEP_STARTED",
+      "FLAG_QUEST_MOSSDEEP_INVESTIGATED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_MOSSDEEP_COMPLETE",
+      "FLAG_QUEST_DEOXYS_STARTED",
+      "FLAG_QUEST_DEOXYS_INVESTIGATED",
+      "FLAG_QUEST_DEOXYS_COMPLETE",
+      "FLAG_QUEST_RESONANCE_STARTED",
+      "FLAG_QUEST_RESONANCE_COMPLETE",
+      "FLAG_RESONANCE_RESIDUE_MOSSDEEP",
+      "FLAG_QUEST_COSMIC_STARTED",
+      "FLAG_QUEST_COSMIC_COMPLETE"
+    ],
+    "vars": {
+      "VAR_MOSSDEEP_CITY_STATE": 3,
+      "VAR_MOSSDEEP_SPACE_CENTER_STATE": 3
+    },
+    "party": [
+      {
+        "species": "SPECIES_LAPRAS",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "the seed fixes his wander rolls however many frames the boot took; the warp puts him back on 5,6"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "warp": {
+        "map": "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F",
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SPACE_CENTER_2F_SCIENTIST",
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "face": "down"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "Stars? In broad daylight?"
+    },
+    {
+      "expectNoText": "The shimmer?"
+    },
+    {
+      "expectText": "But these fell through."
+    },
+    {
+      "expectText": "STAR PIECE"
+    },
+    {
+      "expectText": "RARE CANDY"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_MOSSDEEP_COMPLETE": true
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

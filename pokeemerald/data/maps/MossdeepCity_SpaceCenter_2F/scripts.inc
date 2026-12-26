@@ -625,7 +625,7 @@ MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestDone:
 	.string "I've collected in twenty years.$"
 
 MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestReturn:
-	.string "You saw it? The shimmer?\p"
+	.string "Stars? In broad daylight?\p"
 	.string "Our satellites recorded the\n"
 	.string "same anomaly. An atmospheric\l"
 	.string "thin spot -- exactly where\l"

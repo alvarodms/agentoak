@@ -107,51 +107,25 @@ Route131_EventScript_ShimmerSpotDone::
 	end
 
 Route131_EventScript_ShimmerSequence::
-	playbgm MUS_ABNORMAL_WEATHER, FALSE
-	msgbox Route131_Text_Shimmer_Beat1, MSGBOX_DEFAULT
+	@ C450: the day goes out for a second, with one chime in the dark, then one box.
+	@ The music is never touched: the surf theme carries on through it, so nothing has to be restored.
+	fadescreen FADE_TO_BLACK
+	delay 20
 	playse SE_SHINY
 	waitse
-	delay 20
-	msgbox Route131_Text_Shimmer_Beat2, MSGBOX_DEFAULT
-	msgbox Route131_Text_Shimmer_Beat3, MSGBOX_DEFAULT
-	fadedefaultbgm
+	delay 40
+	fadescreen FADE_FROM_BLACK
+	delay 30
+	msgbox Route131_Text_Shimmer, MSGBOX_DEFAULT
+	closemessage
 	setflag FLAG_QUEST_MOSSDEEP_INVESTIGATED
 	setvar VAR_TEMP_1, 1
 	release
 	end
 
-Route131_Text_Shimmer_Beat1:
-	.string "The air above the water shifts...\p"
-	.string "A faint shimmer, like heat haze,\n"
-	.string "ripples across the sky.\p"
-	.string "No clouds. No wind. Just a\n"
-	.string "trembling in the atmosphere\l"
-	.string "itself.$"
-
-Route131_Text_Shimmer_Beat2:
-	.string "For a moment, the light bends\n"
-	.string "wrong. Points of light appear\l"
-	.string "in broad daylight -- starlight\l"
-	.string "filtering through a gap that\l"
-	.string "shouldn't exist.\p"
-	.string "The shimmer pulses once,\n"
-	.string "twice... then fades.\p"
-	.string "Whatever thinned the sky here,\n"
-	.string "it happened during the PRIMAL\l"
-	.string "STIRRING. The energy didn't\l"
-	.string "just shake the ground.\l"
-	.string "It reached upward.$"
-
-Route131_Text_Shimmer_Beat3:
-	.string "The shimmer is gone now.\p"
-	.string "But something glints on the\n"
-	.string "water's surface. Fragments\l"
-	.string "of... something. Cosmic dust,\l"
-	.string "maybe.\p"
-	.string "Evidence that the sky opened,\n"
-	.string "even briefly.\p"
-	.string "The researcher in MOSSDEEP\n"
-	.string "will want to hear about this.$"
+Route131_Text_Shimmer:
+	.string "For a second there were\n"
+	.string "stars.$"
 
 @ =============================================
 @ Quest 6: The Resonance — Ocean Investigation (C233)
