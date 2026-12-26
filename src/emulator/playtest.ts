@@ -136,7 +136,12 @@ const StepSchema = z.union([
      */
     seedRng: z.number().int().min(0).max(0xffffffff),
   }),
-  z.strictObject({ walk: Direction, tiles: z.number().int().positive().optional() }),
+  z.strictObject({
+    walk: Direction,
+    tiles: z.number().int().positive().optional(),
+    /** (C452) Hold B with the direction, so the player runs. Fails unless FLAG_SYS_B_DASH is set; the map must allow running too. */
+    run: z.boolean().optional(),
+  }),
   z.strictObject({ face: Direction }),
   z.strictObject({
     /**
@@ -793,8 +798,9 @@ async function runStep(
   }
 
   if ("walk" in step) {
+    if (step.run && !(await s.flag("FLAG_SYS_B_DASH"))) fail(RUN_NEEDS_SHOES);
     for (let i = 0; i < (step.tiles ?? 1); i++) {
-      result.walkWaits = (result.walkWaits ?? 0) + (await walkOneTile(s, step.walk, `walk ${step.walk}`, `tile ${i + 1} of ${step.tiles ?? 1}`));
+      result.walkWaits = (result.walkWaits ?? 0) + (await walkOneTile(s, step.walk, `walk ${step.walk}`, `tile ${i + 1} of ${step.tiles ?? 1}`, step.run));
     }
     return;
   }
@@ -1951,10 +1957,21 @@ export function blockingObject(objects: readonly MapObject[], x: number, y: numb
 export const WALK_WAIT_FRAMES = 300;
 export const WALK_WAIT_STEP = 30;
 
-/** Presses toward dir for up to 40 frames; true when the player left the tile. */
-async function tryStep(s: EmulatorSession, dir: z.infer<typeof Direction>, before: { map: string; x: number; y: number }): Promise<boolean> {
+/** walk with run: true, in a scenario without the Running Shoes: it would silently walk instead (C452). */
+const RUN_NEEDS_SHOES = "walk: run needs the Running Shoes: add FLAG_SYS_B_DASH to the scenario's flags";
+
+/** The buttons a step holds: the direction, plus B to run. Pure (C452). */
+export const stepButtons = (dir: z.infer<typeof Direction>, run = false): Button[] => (run ? [DIR_BUTTON[dir], "B"] : [DIR_BUTTON[dir]]);
+
+/** Presses toward dir (with B when run) for up to 40 frames; true when the player left the tile. */
+async function tryStep(
+  s: EmulatorSession,
+  dir: z.infer<typeof Direction>,
+  before: { map: string; x: number; y: number },
+  run?: boolean,
+): Promise<boolean> {
   const [dx, dy] = DELTA[dir];
-  await s.hold(DIR_BUTTON[dir]);
+  await s.hold(stepButtons(dir, run));
   let moved = false;
   for (let f = 0; f < 40 && !moved; f += 2) {
     await s.run(2);
@@ -1973,13 +1990,13 @@ async function tryStep(s: EmulatorSession, dir: z.infer<typeof Direction>, befor
  * `label: blocked at x,y (detail)`; a live object on the next tile (a wanderer) is waited out, WALK_WAIT_STEP
  * frames at a time with no button held, and fails only after WALK_WAIT_FRAMES.
  */
-async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, label: string, detail: string): Promise<number> {
+async function walkOneTile(s: EmulatorSession, dir: z.infer<typeof Direction>, label: string, detail: string, run?: boolean): Promise<number> {
   const before = await s.readState();
   const [dx, dy] = DELTA[dir];
   const [tx, ty] = [before.x + dx, before.y + dy];
   let waits = 0;
   for (let waited = 0; ; waited += WALK_WAIT_STEP) {
-    if (await tryStep(s, dir, before)) return waits;
+    if (await tryStep(s, dir, before, run)) return waits;
     const blocker = blockingObject(await s.objects(), tx, ty);
     if (!blocker) fail(`${label}: blocked at ${before.x},${before.y} (${detail})`);
     if (waited >= WALK_WAIT_FRAMES) {

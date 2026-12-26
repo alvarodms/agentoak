@@ -12,7 +12,7 @@
 |---|---|---|---|
 | 0-3 | "The Professor's notes were wrong, so I caught the thing and it got corrected in red." | did | Strong, full |
 | 3-6 | "I chased a Skitty all the way down the road and it kept looking back at me." | did | Strong, full. Runner-up: "I beat a whole family and heard them gossip about it through the door." |
-| 6-10, before Fortree | none | none | **THE GAP**: Lavaridge → Petalburg → Route 118. Beating your father has a good battle and good lines, but no moment that is ours |
+| 6-10, before Fortree | Predicted since C452: "I caught my dad watching for me, and he pretended to read his own sign." | watched | Filled C452, quiet and missable (players who leave Petalburg west). Before: **THE GAP**, Lavaridge → Petalburg → Route 118. Beating your father has a good battle and good lines, but no moment that is ours |
 | 6-10, from Fortree | "I poked a sleeping Poochyena twice and it left for good." | did | Strong. Runner-up: "It was raining indoors and I had to fight in it." |
 | 10-15 | "I beat Maxie, the volcano shook, and everyone ran past me except the one guy who's always late." | did, then watched | Strong, full |
 | 15+ | "I got to the Champion and he had all three of the changed starters." | did | Strong, full |

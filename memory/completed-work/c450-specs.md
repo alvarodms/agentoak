@@ -1,4 +1,4 @@
-# C450: build-ready specs for C451 (Route 126, BUILT) and C452 (Norman)
+# C450: build-ready specs for C451 (Route 126, BUILT) and C452 (Norman, BUILT)
 
 Facts marked "checked C450" were run this cycle. The rest is design or a check for the building cycle.
 
@@ -39,6 +39,8 @@ No eerie song, no `fadedefaultbgm`, never a `waitstate` after `dowildbattle` (so
 
 ## C452: v3.26 "Just checking the sign" (Norman, Hours 6-10)
 
+**BUILT C452**; what shipped and what was measured: [v326-checking-the-sign.md](v326-checking-the-sign.md). Changes from this spec: trigger column 13 (rows 8-14) plus 15,9 and 15,10 instead of column 12; no new flag, so 0x44 is still free; state 6 marks that he has turned.
+
 **Premise.** After the player beats their father and gets SURF at Wally's house, Norman has come outside to see them off, and pretends he hasn't.
 **Player's sentence:** "My dad came out to watch me leave and pretended to be reading his own sign."
 
@@ -46,7 +48,7 @@ No eerie song, no `fadedefaultbgm`, never a `waitstate` after `dowildbattle` (so
 
 **Text.** Nothing unless the player talks to him. Then one box: `DAD: Oh. {PLAYER}.\n` / `I was… checking the sign.$`
 
-**Gate.** `VAR_PETALBURG_CITY_STATE` = 5 and Badge 6 not yet earned. Over for good once he has turned away and the player leaves the city (planned flag 0x44, still `FLAG_UNUSED_0x044` in C450).
+**Gate.** `VAR_PETALBURG_CITY_STATE` = 5 and Badge 6 not yet earned. Over for good once he has turned away and the player leaves the city (built with VAR_PETALBURG_CITY_STATE 6; flag 0x44 was not used).
 
 **Rules.** No battle, item, heal, music, weather, ink or lesson. The word "proud" never appears: he already says it in the gym.
 

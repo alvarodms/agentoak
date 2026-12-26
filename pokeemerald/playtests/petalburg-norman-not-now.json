@@ -1,0 +1,158 @@
+{
+  "name": "petalburg-norman-not-now",
+  "checks": "C452 v3.26 Just checking the sign: Norman is not outside before the Balance Badge (state 3, four badges), nor after the Feather Badge with state still 5; there the triggers on column 13 open no box and the player walks on over the tile he would stand on",
+  "scenario": {
+    "map": "MAP_PETALBURG_CITY",
+    "x": 16,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_B_DASH",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_PETALBURG_CITY_WALLY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+      "FLAG_HIDE_PETALBURG_CITY_SCOTT"
+    ],
+    "vars": {
+      "VAR_PETALBURG_CITY_STATE": 3,
+      "VAR_PETALBURG_GYM_STATE": 6,
+      "VAR_SCOTT_PETALBURG_ENCOUNTER": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 35
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 3
+      }
+    },
+    {
+      "walkTo": {
+        "x": 16,
+        "y": 11
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "screenshot": "before-the-badge"
+    },
+    {
+      "setFlag": {
+        "FLAG_BADGE05_GET": true,
+        "FLAG_BADGE06_GET": true,
+        "FLAG_DEFEATED_PETALBURG_GYM": true
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5,
+        "VAR_PETALBURG_GYM_STATE": 7
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 11,
+        "y": 10
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "arrive": {
+        "label": "hidden-norman",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 16,
+        "y": 10
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "screenshot": "feather-badge"
+    }
+  ]
+}

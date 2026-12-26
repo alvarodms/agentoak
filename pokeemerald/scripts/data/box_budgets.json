@@ -4,5 +4,7 @@
   {"label":"Route126_EventScript_SwimmerQuestReturn","pages":2,"presses":4},
   {"label":"Route126_EventScript_SwimmerQuestDone","pages":1,"presses":1},
   {"label":"Route131_EventScript_ShimmerSequence","pages":1,"presses":1},
-  {"label":"Route132_EventScript_DiveSequence","pages":1,"presses":1}
+  {"label":"Route132_EventScript_DiveSequence","pages":1,"presses":1},
+  {"label":"PetalburgCity_EventScript_Norman","pages":1,"presses":1},
+  {"label":"PetalburgCity_EventScript_NormanTurnsAway","pages":0,"presses":0}
 ]

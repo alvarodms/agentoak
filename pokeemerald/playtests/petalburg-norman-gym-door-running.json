@@ -1,0 +1,457 @@
+{
+  "name": "petalburg-norman-gym-door-running",
+  "checks": "C452 v3.26 Just checking the sign: a running player still catches Norman facing left at x=12; one more tile and he faces right, no box, control kept. Every tile of column 13 from row 14 up to row 8 sets state 6. Coming from the east to the Gym door past 14,9, he faces left until 15,9, where he turns before the player can go in; stepping straight up to 15,10 beside him turns him too",
+  "scenario": {
+    "map": "MAP_PETALBURG_CITY",
+    "x": 7,
+    "y": 6,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_B_DASH",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_HIDE_PETALBURG_CITY_WALLY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+      "FLAG_HIDE_PETALBURG_CITY_SCOTT",
+      "FLAG_DEFEATED_PETALBURG_GYM"
+    ],
+    "vars": {
+      "VAR_PETALBURG_CITY_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_SCOTT_PETALBURG_ENCOUNTER": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 35
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "walk": "down",
+      "tiles": 4,
+      "run": true
+    },
+    {
+      "walk": "right",
+      "tiles": 5,
+      "run": true
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 12,
+        "y": 10
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "screenshot": "running-x12"
+    },
+    {
+      "walk": "right",
+      "run": true
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "arrive": {
+        "label": "norman-turns-away-running",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "screenshot": "running-x13"
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "comment": "The rest of column 13, one tile at a time"
+    },
+    {
+      "walkTo": {
+        "x": 13,
+        "y": 13
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 14
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 13
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 12
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 11
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 9
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 8
+      }
+    },
+    {
+      "wait": 10
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "comment": "From the east to the Gym door"
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 22,
+        "y": 13
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "walk": "left",
+      "tiles": 8
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 14,
+        "y": 9
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "screenshot": "beside-the-door"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 15,
+        "y": 9
+      }
+    },
+    {
+      "arrive": {
+        "label": "norman-turns-away-door",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "screenshot": "at-the-door"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY_GYM"
+      }
+    },
+    {
+      "comment": "From the east to the tile beside him"
+    },
+    {
+      "setVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 22,
+        "y": 13
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "walk": "left",
+      "tiles": 8
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 14,
+        "y": 10
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 15,
+        "y": 10
+      }
+    },
+    {
+      "arrive": {
+        "label": "norman-turns-away-beside",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

@@ -1267,5 +1267,42 @@
     ],
     "speaker": "stranger",
     "seeFirst": "The hideout shakes, and grunts run past the player for the exit without a look."
+  },
+  {
+    "id": "v326-checking-the-sign",
+    "arc": "v3.26 Just checking the sign (C452): after Badge 5 and SURF (VAR_PETALBURG_CITY_STATE 5, Badge 6 not yet earned) Norman stands at 16,10 beside his Gym, facing Wally's house. When the player comes within three tiles (column 13, rows 8-14) or steps up to the Gym door (15,9 and 15,10) he turns to the Gym sign, with no lock, sound or \"!\" (state 6), and is gone the next time the city loads. Pressing A gives one box; he never looks round. No item, battle, heal, music or later mention. Players who come round by row 15 or from the east find him still facing left (accepted)",
+    "register": "place",
+    "map": "PetalburgCity",
+    "object": "LOCALID_PETALBURG_NORMAN",
+    "tiles": [
+      [
+        16,
+        11,
+        "up"
+      ],
+      [
+        15,
+        10,
+        "right"
+      ]
+    ],
+    "gate": {
+      "none": true
+    },
+    "labels": [
+      "PetalburgCity_EventScript_SetupNorman",
+      "PetalburgCity_EventScript_NormanTurnsAway",
+      "PetalburgCity_EventScript_NormanReadsSign",
+      "PetalburgCity_EventScript_Norman",
+      "PetalburgCity_EventScript_NormanCaughtUpClose"
+    ],
+    "playtests": [
+      "petalburg-norman-caught-looking",
+      "petalburg-norman-talk",
+      "petalburg-norman-gym-door-running",
+      "petalburg-norman-not-now"
+    ],
+    "speaker": "none",
+    "seeFirst": "Norman stands outside his Gym, facing the player as they walk up."
   }
 ]

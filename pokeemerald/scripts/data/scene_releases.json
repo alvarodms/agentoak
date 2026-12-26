@@ -122,5 +122,14 @@
   {"scene":"MagmaHideout_2F_3R 15,13 VAR_MAGMA_HIDEOUT_EVACUATION 2 MagmaHideout_2F_3R_EventScript_RunnerLooksBack","playtest":"magma-evacuation-other-lane.json"},
   {"scene":"MagmaHideout_2F_3R 17,13 VAR_MAGMA_HIDEOUT_EVACUATION 2 MagmaHideout_2F_3R_EventScript_RunnerLooksBack","playtest":"magma-evacuation-once.json"},
   {"scene":"MagmaHideout_1F 10,29 VAR_MAGMA_HIDEOUT_EVACUATION 3 MagmaHideout_1F_EventScript_Latecomer","playtest":"magma-evacuation-walk-out.json"},
-  {"scene":"MagmaHideout_1F 11,29 VAR_MAGMA_HIDEOUT_EVACUATION 3 MagmaHideout_1F_EventScript_Latecomer","playtest":"magma-evacuation-other-lane.json"}
+  {"scene":"MagmaHideout_1F 11,29 VAR_MAGMA_HIDEOUT_EVACUATION 3 MagmaHideout_1F_EventScript_Latecomer","playtest":"magma-evacuation-other-lane.json"},
+  {"scene":"PetalburgCity 13,8 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 13,9 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 13,10 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-caught-looking.json"},
+  {"scene":"PetalburgCity 13,11 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 13,12 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 13,13 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 13,14 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 15,9 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"},
+  {"scene":"PetalburgCity 15,10 VAR_PETALBURG_CITY_STATE 5 PetalburgCity_EventScript_NormanTurnsAway","playtest":"petalburg-norman-gym-door-running.json"}
 ]

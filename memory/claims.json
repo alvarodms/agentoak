@@ -25,7 +25,7 @@
   { "id": "multichoice-last", "file": "include/constants/script_menu.h", "contains": "#define MULTI_DIFFICULTY_DOWNGRADE        115", "why": "strategy-notes: last multichoice id 115, next 116" },
   { "id": "max-trainers", "file": "include/constants/opponents.h", "contains": "#define MAX_TRAINERS_COUNT                  891", "why": "strategy-notes flag exclusions: trainer flags 0x500-0x87A (891); never bump" },
   { "id": "obj-gfx-ceiling", "file": "include/constants/event_objects.h", "contains": "#define NUM_OBJ_EVENT_GFX                        239", "why": "v3.11 rule: graphics ids full at the u8 ceiling; reclaim, never add" },
-  { "id": "beats-min-rows", "file": "scripts/lib/beats.cjs", "contains": "const MIN_ROWS = 32;", "why": "strategy-notes beats.json tooling: MIN_ROWS 32 since v325 (C446)" },
+  { "id": "beats-min-rows", "file": "scripts/lib/beats.cjs", "contains": "const MIN_ROWS = 33;", "why": "beats.json tooling: MIN_ROWS 33 since v326 (C452)" },
   { "id": "dawn-stone-id", "file": "include/constants/items.h", "contains": "#define ITEM_DAWN_STONE 99", "why": "strategy-notes: ITEM_DAWN_STONE 99" },
   { "id": "trainer-ability-slot", "file": "src/pokemon.c", "contains": "value = personality & 1;", "why": "engine fact: ability slot = personality bit 0; CreateNPCTrainerParty personalities (0x80/0x78/0x88 + hash<<8) are even, so trainer mons always get slot 0" },
   { "id": "trainer-nature-name-hash", "file": "src/battle_main.c", "contains": "nameHash += gTrainers[trainerNum].trainerName[j];", "why": "engine fact: trainer mon personality/nature hashes the trainer NAME + species name; renaming a trainer re-seeds natures (C410 identity reads)" },

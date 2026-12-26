@@ -9,7 +9,42 @@ PetalburgCity_OnTransition:
 	call_if_eq VAR_PETALBURG_CITY_STATE, 2, PetalburgCity_EventScript_DisableMapNameAndMusic
 	call_if_eq VAR_PETALBURG_CITY_STATE, 4, PetalburgCity_EventScript_DisableMapNameAndMusic
 	call_if_eq VAR_PETALBURG_GYM_STATE, 8, PetalburgCity_EventScript_SetGymDoorsUnlocked
+	call PetalburgCity_EventScript_SetupNorman
 	end
+
+@ v3.26 (C452): Norman watches for the player after SURF. State 5 = not caught yet, 6 = he has turned away.
+@ Hidden by default; FLAG_TEMP_11 is cleared on every map load, so he is gone the next time the city loads.
+PetalburgCity_EventScript_SetupNorman::
+	setflag FLAG_TEMP_11
+	goto_if_ne VAR_PETALBURG_CITY_STATE, 5, Common_EventScript_NopReturn
+	goto_if_set FLAG_BADGE06_GET, Common_EventScript_NopReturn
+	clearflag FLAG_TEMP_11
+	return
+
+@ No lock, no sound, no "!": he turns while the player keeps walking.
+PetalburgCity_EventScript_NormanTurnsAway::
+	call PetalburgCity_EventScript_NormanReadsSign
+	end
+
+@ The template changes too, so he still faces the sign if he scrolls off screen and back.
+PetalburgCity_EventScript_NormanReadsSign::
+	turnobject LOCALID_PETALBURG_NORMAN, DIR_EAST
+	setobjectmovementtype LOCALID_PETALBURG_NORMAN, MOVEMENT_TYPE_FACE_RIGHT
+	setvar VAR_PETALBURG_CITY_STATE, 6
+	return
+
+@ No faceplayer: he talks to the sign. That is the joke.
+PetalburgCity_EventScript_Norman::
+	lock
+	call_if_eq VAR_PETALBURG_CITY_STATE, 5, PetalburgCity_EventScript_NormanCaughtUpClose
+	msgbox PetalburgCity_Text_CheckingTheSign, MSGBOX_DEFAULT
+	release
+	end
+
+PetalburgCity_EventScript_NormanCaughtUpClose::
+	call PetalburgCity_EventScript_NormanReadsSign
+	delay 30
+	return
 
 PetalburgCity_EventScript_MoveGymBoyToWestEntrance::
 	setobjectxyperm LOCALID_GYM_BOY, 5, 11
@@ -740,6 +775,10 @@ PetalburgCity_Text_FullPartyExplanation:
 	.string "Those are from Johto! Pokemon from\n"
 	.string "other regions have been showing up\l"
 	.string "all over Hoenn. Nobody knows why.$"
+
+PetalburgCity_Text_CheckingTheSign:
+	.string "DAD: Oh. {PLAYER}.\n"
+	.string "I was… checking the sign.$"
 
 PetalburgCity_Text_GymSign:
 	.string "PETALBURG CITY POKéMON GYM\n"

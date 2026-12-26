@@ -1,0 +1,352 @@
+{
+  "name": "petalburg-norman-caught-looking",
+  "checks": "C452 v3.26 Just checking the sign: the player gets SURF from Wally's dad, leaves on foot (VAR_PETALBURG_CITY_STATE 5) and walks east. Norman stands at 16,10 beside his Gym, facing left at the player, from x=9 to x=12. At x=13 he turns right to his sign, with no box and no lock (state 6). He still faces right after going off screen, and he is gone after a trip to Route 102",
+  "scenario": {
+    "map": "MAP_PETALBURG_CITY_WALLYS_HOUSE",
+    "x": 2,
+    "y": 4,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_B_DASH",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_HIDE_PETALBURG_CITY_WALLY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+      "FLAG_HIDE_PETALBURG_CITY_SCOTT",
+      "FLAG_DEFEATED_PETALBURG_GYM"
+    ],
+    "vars": {
+      "VAR_PETALBURG_CITY_STATE": 4,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_SCOTT_PETALBURG_ENCOUNTER": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 35
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectText": [
+        "SURF"
+      ]
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_RECEIVED_HM_SURF": true
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 3
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 7,
+        "y": 6
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 4
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 9,
+        "y": 10
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "screenshot": "x9-first-sight"
+    },
+    {
+      "walk": "right",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 12,
+        "y": 10
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "screenshot": "x12-still-looking"
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "arrive": {
+        "label": "norman-turns-away",
+        "maxFrames": 120
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 13,
+        "y": 10
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "screenshot": "x13-the-sign"
+    },
+    {
+      "expectControl": "right"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 14,
+        "y": 10
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "walk": "right",
+      "tiles": 5
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 19,
+        "y": 11
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "screenshot": "from-the-east"
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 8
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 27,
+        "y": 13
+      }
+    },
+    {
+      "comment": "Off screen: he is not loaded here"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "walk": "left",
+      "tiles": 8
+    },
+    {
+      "walk": "up",
+      "tiles": 2
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 19,
+        "y": 11
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "left"
+    },
+    {
+      "walk": "down",
+      "tiles": 4
+    },
+    {
+      "walk": "right",
+      "tiles": 12
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE102",
+        "x": 0,
+        "y": 7
+      }
+    },
+    {
+      "walk": "right",
+      "tiles": 2
+    },
+    {
+      "walk": "left",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 29,
+        "y": 17
+      }
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "walk": "left",
+      "tiles": 6
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "left",
+      "tiles": 5
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 18,
+        "y": 11
+      }
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "screenshot": "gone"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

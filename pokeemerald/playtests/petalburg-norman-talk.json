@@ -1,0 +1,204 @@
+{
+  "name": "petalburg-norman-talk",
+  "checks": "C452 v3.26 Just checking the sign: a player who comes up from the south (no trigger) finds Norman at 16,10 still facing left, state 5. Pressing A from 16,11 turns him right to the sign, then one box, \"DAD: Oh. {PLAYER}. / I was… checking the sign.\"; he never faces the player, and talking again gives the same single box. The Gym sign can still be read from 17,11 and the Gym entered, and he is gone when the player comes back out",
+  "scenario": {
+    "map": "MAP_PETALBURG_CITY",
+    "x": 16,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_SYS_B_DASH",
+      "FLAG_RECEIVED_RUNNING_SHOES",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_HIDE_PETALBURG_CITY_WALLY",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+      "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+      "FLAG_HIDE_PETALBURG_CITY_SCOTT",
+      "FLAG_DEFEATED_PETALBURG_GYM"
+    ],
+    "vars": {
+      "VAR_PETALBURG_CITY_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_SCOTT_PETALBURG_ENCOUNTER": 1,
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_COMBUSKEN",
+        "level": 35
+      }
+    ]
+  },
+  "steps": [
+    {
+      "seedRng": 1
+    },
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 5
+      }
+    },
+    {
+      "screenshot": "from-the-south"
+    },
+    {
+      "walk": "up"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 16,
+        "y": 11
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "left"
+      }
+    },
+    {
+      "talk": {
+        "until": "checking the sign"
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_PETALBURG_CITY_STATE": 6
+      }
+    },
+    {
+      "screenshot": "the-box"
+    },
+    {
+      "talk": {
+        "start": false
+      }
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": [
+        "DAD: Oh. ",
+        "I was… checking the sign."
+      ]
+    },
+    {
+      "wait": 20
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": [
+        "DAD: Oh. ",
+        "I was… checking the sign."
+      ]
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "x": 16,
+        "y": 10,
+        "facing": "right"
+      }
+    },
+    {
+      "walk": "right"
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": [
+        "LEADER: NORMAN"
+      ]
+    },
+    {
+      "walk": "left",
+      "tiles": 2
+    },
+    {
+      "walk": "up",
+      "tiles": 3
+    },
+    {
+      "wait": 240
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY_GYM"
+      }
+    },
+    {
+      "press": "DOWN"
+    },
+    {
+      "wait": 300
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_PETALBURG_CITY",
+        "x": 15,
+        "y": 9
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_PETALBURG_NORMAN",
+        "absent": true
+      }
+    },
+    {
+      "screenshot": "after-the-gym"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

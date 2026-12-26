@@ -49,6 +49,7 @@ import {
   PARTY_MENU_SLOT_ID,
   pickMoveSlot,
   slotWithPp,
+  stepButtons,
   pickSwitch,
   pickSendOutIndex,
   pickTargetBattler,
@@ -646,6 +647,19 @@ describe("warp step", () => {
   it.skipIf(!fs.existsSync(MAIN_H))("matches gMain.state's offset in include/main.h", () => {
     const line = fs.readFileSync(MAIN_H, "utf8").split("\n").find((l) => /\bu8 state;/.test(l));
     expect(Number(line?.match(/\/\*(0x[0-9A-Fa-f]+)\*\//)?.[1])).toBe(MAIN_STATE);
+  });
+});
+
+describe("walk with run (C452)", () => {
+  it("parses run as an optional boolean", () => {
+    const steps = [{ walk: "right", tiles: 3, run: true }, { walk: "up" }];
+    expect(parsePlaytest({ ...MINIMAL, steps }).steps).toEqual(steps);
+    expect(() => parsePlaytest({ ...MINIMAL, steps: [{ walk: "right", run: 2 }] })).toThrow();
+  });
+
+  it("holds B with the direction only when running", () => {
+    expect(stepButtons("right", true)).toEqual(["RIGHT", "B"]);
+    expect(stepButtons("right")).toEqual(["RIGHT"]);
   });
 });
 
