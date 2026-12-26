@@ -6,5 +6,6 @@
   {"label":"Route131_EventScript_ShimmerSequence","pages":1,"presses":1},
   {"label":"Route132_EventScript_DiveSequence","pages":1,"presses":1},
   {"label":"PetalburgCity_EventScript_Norman","pages":1,"presses":1},
-  {"label":"PetalburgCity_EventScript_NormanTurnsAway","pages":0,"presses":0}
+  {"label":"PetalburgCity_EventScript_NormanTurnsAway","pages":0,"presses":0},
+  {"label":"Route119_EventScript_MigrationSighting","pages":2,"presses":2}
 ]

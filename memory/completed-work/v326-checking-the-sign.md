@@ -16,7 +16,7 @@ After Badge 5 and SURF, Norman stands outside his Gym facing the way the player 
 
 ## Triggers and tiles (measured with check_scene_approach.cjs)
 - **Column 13, rows 8-14, plus 15,9 and 15,10**, all walkable, elevation 3. The C450 spec said column 12, rows 8-16; column 13 gives one more tile of looking, and row 14 is the last from which he is on screen.
-- With row 15 closed, neither Wally's house nor Route 104 can reach any tile beside him without a trigger. The report still prints 7 HOLEs at 16,11 and exits 1: all go through row 15 or lower, or come from the east or south. Intended: he keeps facing left until spoken to.
+- With row 15 closed, neither Wally's house nor Route 104 can reach any tile beside him without a trigger. The report prints 7 HOLEs at 16,11: all go through row 15 or lower, or come from the east or south. Intended: he keeps facing left until spoken to. Since C453 those 7 are the row's `acceptedHoles` in beats.json, and `make check_scene_approach` fails on any other.
 - 16,9 can only be entered from 15,9 or 17,9. A player from the east who avoids the triggers gets as far as 14,9 and turns him on 15,9, the only tile in front of the Gym door.
 
 ## Sightlines (check_scene_approach.cjs --sight, shortest walks)

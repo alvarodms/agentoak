@@ -1,8 +1,14 @@
 # v3.1 Physical Register — Weather, Overworld Events, Place-Driven Encounters
 
-**Cycle**: 383 | **Date**: November 2026
+**Cycle**: 453 | **Date**: December 2026
 
 ---
+
+## C453 — HARTLEY storm trim: the lecture is the third talk in a row (text counted; forum evidence is opinion-grade)
+- **Stacking (read in Route119/map.json + scripts.inc)**: rival triggers 25-26,31 → HARTLEY triggers 27-28,26, five rows apart. MAY path pages: 13 (intro 3, defeat 2, gift 3, FLY 5) + SCOTT 6 + HARTLEY 11 = 30 pages around one battle. The Weather Intern at 24,33 already says "barometric pressure... never recorded storms like these", so his instrument lines are duplicates.
+- **He is never named in this scene**, and the Ecologist (7,100) and the Badge 6 ranger quest rely on the name DR. HARTLEY. No line on this route ties the name to his face.
+- **Sun/Moon complaints**: the sharpest is not length alone but stops that take control when nothing important happens ("force me to go left instead of right"), plus no skip or fast-forward. Some posters defend the cutscenes. No hack-specific evidence found for Unbound, Rocket Edition or Gaia, and no player data on Route 119 itself.
+- Sources: pokecommunity.com/threads/399461 , bulbagarden.net/threads/what-did-you-not-like-about-sun-moon.220436 (search summaries, not full threads)
 
 ## C383 — Route 119 "rain giving way at Fortree": vanilla already does it, but not every day (code-verified + searched Nov 2026)
 - **Vanilla already hands rain off to sun before Fortree.** Route119/map.json: header weather WEATHER_SUNNY. `coord_events` "weather" tiles set COORD_EVENT_WEATHER_ROUTE119_CYCLE at 29-32,13 and 34,13, plus 15-21,130-133 (south end), and COORD_EVENT_WEATHER_SUNNY at 36,6 / 36,7 / 35,8 / 35,9 (just before the Fortree edge) and 16-20,137. So on a rain day, rain already stops a few steps from Fortree. A beat that only re-does this is invisible to anyone who has played Emerald.

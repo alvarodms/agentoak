@@ -1,10 +1,10 @@
 {
   "name": "route119-migration-sighting-releases",
-  "checks": "C422: Hartley's Route 119 migration sighting (27,26) plays once after the Weather Institute (VAR_WEATHER_INSTITUTE_STATE 2) and hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate; the only setvar to 2 is in Route119_OnTransition, so no re-arm) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of re-running the guard",
+  "checks": "HARTLEY and the thunder from the other column (28,26; C453), played once after the Weather Institute (VAR_WEATHER_INSTITUTE_STATE 2), and it hands the field back. Since C422 the coord event is gated on VAR_TEMP_2 0 (an in-script goto_if_ne keeps the old state gate; the only setvar to 2 is in Route119_OnTransition, so no re-arm) and every path sets VAR_TEMP_2 1, so stepping back on is silent instead of re-running the guard",
   "scenario": {
     "checkpoint": "fortree_arrival",
     "map": "MAP_ROUTE119",
-    "x": 27,
+    "x": 28,
     "y": 27,
     "clearFlags": ["FLAG_VISITED_FORTREE_CITY", "FLAG_ROUTE119_MIGRATION_EVENT"],
     "party": [
@@ -12,22 +12,25 @@
     ]
   },
   "steps": [
-    { "comment": "Same setup as route119-storm-tail-hartley: 27,27 is directly south of the trigger" },
+    { "comment": "28,27 is directly south of the second trigger tile; route119-storm-tail-hartley plays 27,26" },
     { "wait": 120 },
     { "waitFor": "overworld", "maxFrames": 60 },
     { "walk": "up" },
-    { "expectPlayer": { "map": "MAP_ROUTE119", "x": 27, "y": 26 } },
+    { "expectPlayer": { "map": "MAP_ROUTE119", "x": 28, "y": 26 } },
     { "talk": { "start": false } },
-    { "expectText": "This is no ordinary storm!" },
+    { "expectText": "That's not thunder, that's--" },
+    { "expectText": "That was thunder." },
+    { "expectBoxCount": 2 },
+    { "expectObject": { "id": "LOCALID_ROUTE119_HARTLEY", "absent": true } },
     { "expectFlag": { "FLAG_ROUTE119_MIGRATION_EVENT": true } },
     { "expectVar": { "VAR_TEMP_2": 1 } },
-    { "comment": "onward: north to Fortree (the player faces Hartley after the scene, so the hold may only turn them)" },
+    { "comment": "onward: north to Fortree (the player faces south after the scene, so the hold may only turn them)" },
     { "expectControl": "up" },
-    { "walkTo": { "x": 27, "y": 25 } },
-    { "expectPlayer": { "x": 27, "y": 25 } },
+    { "walkTo": { "x": 28, "y": 25 } },
+    { "expectPlayer": { "x": 28, "y": 25 } },
     { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
     { "walk": "down" },
-    { "expectPlayer": { "x": 27, "y": 26 } },
+    { "expectPlayer": { "x": 28, "y": 26 } },
     { "expectControl": "up" }
   ]
 }

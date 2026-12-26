@@ -34,7 +34,7 @@
 |---|---|---|---|---|
 | 13 | 6 | 17 | Meteor Falls 1F, colony researcher | Narration to trim: the BAGON cries come first, then he explains them |
 | 12 | 4 | 15 | Sky Pillar top, Deoxys arrives | Narration to trim: nobody is speaking |
-| 11 | 4 | 14 | Route 119, HARTLEY in the storm | Narration to trim: a lecture on weather the player is standing in |
+| 11 | 4 | 14 | Route 119, HARTLEY in the storm | Cut in C453 to 2 pages, 2 boxes, 2 presses: the thunder interrupts him |
 | 11 | 5 | 12 | Mt. Pyre summit, the keeper's warning | Narration to trim: she tells the player there are ghosts, then one appears |
 | 7 | 1 | 12 | Route 118, BIRCH calls | Vanilla-style ceremony: a phone call |
 | 6 | 3 | 14 | Route 126, the fog and LAPRAS | Narration: cut in C451 |

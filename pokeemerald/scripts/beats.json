@@ -1162,6 +1162,10 @@
         "right"
       ]
     ],
+    "approach": [
+      { "actor": [50, 12], "script": "Route117_EventScript_SkittyBolt2", "varValue": "1" },
+      { "actor": [48, 15], "script": "Route117_EventScript_SkittyBolt3", "varValue": "2" }
+    ],
     "labels": [
       "Route117_EventScript_SkittySetup",
       "Route117_EventScript_SkittyBySign",
@@ -1289,6 +1293,28 @@
     "gate": {
       "none": true
     },
+    "approach": [
+      {
+        "actor": [16, 10],
+        "script": "PetalburgCity_EventScript_NormanTurnsAway",
+        "varValue": "5",
+        "hide": [
+          "FLAG_HIDE_PETALBURG_CITY_WALLY",
+          "FLAG_HIDE_PETALBURG_CITY_WALLYS_DAD",
+          "FLAG_HIDE_PETALBURG_CITY_WALLYS_MOM",
+          "FLAG_HIDE_PETALBURG_CITY_SCOTT"
+        ],
+        "acceptedHoles": [
+          { "at": "16,11", "entry": "MAP_ROUTE104 (left)", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "MAP_ROUTE102 (right)", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "warp 10,19 MAP_PETALBURG_CITY_HOUSE1", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "warp 7,5 MAP_PETALBURG_CITY_WALLYS_HOUSE", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "warp 20,16 MAP_PETALBURG_CITY_POKEMON_CENTER_1F", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "warp 20,24 MAP_PETALBURG_CITY_HOUSE2", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." },
+          { "at": "16,11", "entry": "warp 25,12 MAP_PETALBURG_CITY_MART", "reason": "Intended (C452): he keeps facing left until spoken to; this way in uses row 15 or lower, or comes from the east or south." }
+        ]
+      }
+    ],
     "labels": [
       "PetalburgCity_EventScript_SetupNorman",
       "PetalburgCity_EventScript_NormanTurnsAway",

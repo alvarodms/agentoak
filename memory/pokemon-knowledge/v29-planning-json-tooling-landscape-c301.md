@@ -1,11 +1,12 @@
 # v2.9 Planning — JSON Tooling, Maturity, Release-Stage Practice
-**Cycle**: 449 | **Date**: December 2026
+**Cycle**: 453 | **Date**: December 2026
 ## Baseline
 - JSON-as-source-of-truth is ecosystem standard (`json_data_rules.mk`, expansion `.party`); LoH's generators match it.
 - 2026 bar = feeling *complete* (Unbound, Radical Red, Inclement Emerald, Crystal Clear); players drop a hack at the first crash. Story hacks are praised for pacing + clear direction (2025 award Best Story: *Odyssey*), not volume.
 - Release practice: Known Bugs list + one report channel + stated scope ("playable up to X"); softlocks cluster in scripted spots; many reports are setup errors (ask emulator/hardware, clean ROM).
 
 ## Testing / harness (still live)
+- **Accepted-holes lists (C453, for tech-debt 443)**: ESLint's bulk suppressions (v9.24+) fail the run in both directions: a new violation fails, and so does a suppression that no longer matches anything (removed with `--prune-suppressions`; `--pass-on-unpruned-suppressions` opts out). So an accepted hole that has closed should FAIL as stale. Plant both cases in the selftest. [ESLint blog](https://eslint.org/blog/2025/04/introducing-bulk-suppressions/)
 - **Parallel suite (C444)**: expansion runs its battle tests in parallel worker processes through a "Hydra" front end that buffers each worker's diagnostics until a result arrives (PR #10752 fixes bugs in that buffering and in the summary, so merging output is a known weak point). pokemon-emerald-recomp PR #14 shards the same tests with `-j N`, one shard per CPU by default, using upstream's gTestRunnerN/I balancing; PR #26 reports 4,539 tests in 15.5 min on 16 cores. The internals of the balancing were not confirmed. For LoH: the shard unit is a whole segment chain (saveSegment → fromSegment), so the longest chain is the floor on wall time.
 - **C439 seed override**: pokeemerald-expansion's test runner has no documented per-run seed flag. It *rigs* the RNG by default (always hit, no crit, secondary effects always on, a fixed damage roll; a test must opt in to randomness) and filters with `make check TESTS="..."`. Showdown's test helpers take a `seed` option per battle. So the seed belongs in the test and the report, and a CLI `--seed` override is a sweep tool, not a source of truth: write the seed used into report.json, and never let a CLI default silently replace a seed the playtest pins.
 - **A passing playtest proves a beat *fires*, not that it is *noticed*** (telemetry shows what, never why; Game Developer "Telemetry-Supported Design"). Retrospectives list, per beat, the condition under which a player misses it.

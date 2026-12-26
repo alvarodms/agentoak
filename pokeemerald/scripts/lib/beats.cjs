@@ -16,12 +16,17 @@
 //   SH-VIS      visibility, if present, has exactly {name, localid, hideFlag,
 //               setup, species, shows:boolean};
 //   SH-B5X      b5Exempt, if present, maps a playtest in `playtests` (or "*") to a
-//               non-empty reason, and only on rows older than v3.4.
+//               non-empty reason, and only on rows older than v3.4;
+//   SH-APPROACH approach (C453), if present, is a non-empty array of stages
+//               {actor:[x,y], script, varValue, hide?:[flag], acceptedHoles?:[{at:"x,y",
+//               entry, reason}]} on a row that names its `object`. Every accepted
+//               hole needs a reason, and none is listed twice in a stage.
 //
 // Row fields read by the derived tables:
 //   mustRead + mustReadScripts + checklistItem -> check_playtest R5 (mustReadEntries);
 //   visibility                                 -> check_beat_visibility V1-V3 (visibilityEntries);
-//   metatiles + traceName + labels[0]          -> check_beat_visibility W1-W4 (traceEntries).
+//   metatiles + traceName + labels[0]          -> check_beat_visibility W1-W4 (traceEntries);
+//   approach + object                          -> check_scene_approach --check (trigger tiles come from map.json).
 
 const fs = require('fs');
 const path = require('path');
@@ -51,6 +56,37 @@ function arcVersion(row) {
 // a < b for [major, minor] pairs.
 function versionLess(a, b) {
   return a[0] !== b[0] ? a[0] < b[0] : a[1] < b[1];
+}
+
+const isText = (v) => typeof v === 'string' && v.trim() !== '';
+const onlyKeys = (o, keys) => Object.keys(o).every((k) => keys.includes(k));
+
+// SH-APPROACH: calls bad(msg) for each problem in row.approach.
+function validateApproach(row, bad) {
+  if (!isText(row.object)) bad('a row with approach must name its object');
+  if (!Array.isArray(row.approach) || !row.approach.length) return bad('approach must be a non-empty array of stages');
+  row.approach.forEach((s, i) => {
+    const at = `approach[${i}]`;
+    if (!isObject(s) || !onlyKeys(s, ['actor', 'script', 'varValue', 'hide', 'acceptedHoles']))
+      return bad(`${at} must be {actor, script, varValue, hide?, acceptedHoles?}`);
+    if (!Array.isArray(s.actor) || s.actor.length !== 2 || !s.actor.every(Number.isInteger)) bad(`${at}.actor must be [x, y]`);
+    if (!isText(s.script)) bad(`${at}.script must be a script label`);
+    if (!isText(s.varValue)) bad(`${at}.varValue must be a string, as in map.json`);
+    if (s.hide !== undefined && !isStringArray(s.hide)) bad(`${at}.hide must be an array of flag names`);
+    if (s.acceptedHoles === undefined) return;
+    if (!Array.isArray(s.acceptedHoles)) return bad(`${at}.acceptedHoles must be an array`);
+    const seen = new Set();
+    for (const h of s.acceptedHoles) {
+      if (!isObject(h) || !onlyKeys(h, ['at', 'entry', 'reason']) || !/^\d+,\d+$/.test(h.at) || !isText(h.entry)) {
+        bad(`${at}: accepted hole ${JSON.stringify(h)} must be {at: "x,y", entry, reason}`);
+        continue;
+      }
+      const k = `${h.at} from ${h.entry}`;
+      if (!isText(h.reason)) bad(`${at}: accepted hole ${k} needs a reason`);
+      if (seen.has(k)) bad(`${at}: accepted hole ${k} is listed twice`);
+      seen.add(k);
+    }
+  });
 }
 
 // Pure. Returns [{ id, row, msg }], one per shape problem.
@@ -95,6 +131,8 @@ function validateRows(rows) {
         if (typeof v.shows !== 'boolean') add('SH-VIS', r, 'visibility.shows must be true or false');
       }
     }
+
+    if (r.approach !== undefined) validateApproach(r, (msg) => add('SH-APPROACH', r, msg));
 
     if (r.b5Exempt !== undefined) {
       const ver = arcVersion(r);

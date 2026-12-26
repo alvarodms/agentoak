@@ -555,3 +555,4 @@ gSpecials::
 	def_special SetWildMonMoves
 	def_special IsLastWarpFromMauvilleIndoors
 	def_special ThinHorizontalFog
+	def_special StrikeLightning

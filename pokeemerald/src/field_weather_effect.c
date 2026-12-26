@@ -1271,6 +1271,27 @@ static void UpdateThunderSound(void)
     }
 }
 
+// C453: one scripted flash of lightning in the thunderstorm already on screen. The script plays the thunder itself.
+// The storm's own cycle then ends the flash after 8 frames and starts over, so it stays quiet for at least 360 more.
+void StrikeLightning(void)
+{
+    if (gWeatherPtr->currWeather != WEATHER_RAIN_THUNDERSTORM || gWeatherPtr->nextWeather != WEATHER_RAIN_THUNDERSTORM)
+        return;
+    if (gWeatherPtr->initStep < THUNDER_STATE_NEW_CYCLE)
+        return;
+    if (gWeatherPtr->palProcessingState != WEATHER_PAL_STATE_IDLE
+     && gWeatherPtr->palProcessingState != WEATHER_PAL_STATE_CHANGING_WEATHER)
+        return;
+
+    gWeatherPtr->palProcessingState = WEATHER_PAL_STATE_IDLE; // stops a long bolt that is still fading
+    gWeatherPtr->thunderEnqueued = FALSE;
+    ApplyWeatherColorMapIfIdle(19);
+    gWeatherPtr->thunderTimer = 8;
+    gWeatherPtr->thunderShortBolts = 1;
+    gWeatherPtr->thunderLongBolt = FALSE;
+    gWeatherPtr->initStep = THUNDER_STATE_TRY_NEW_BOLT;
+}
+
 //------------------------------------------------------------------------------
 // WEATHER_FOG_HORIZONTAL and WEATHER_UNDERWATER
 //------------------------------------------------------------------------------

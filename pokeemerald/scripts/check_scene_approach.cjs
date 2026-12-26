@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Scene approach report (C445, starts tech-debt 443; NOT in check_all yet).
+// Scene approach report (C445) and lint (--check, C453; run by `make check_scene_approach`, part of `make check_all`).
 //
 // Answers, before a scene is staged: from where can the player come up to this actor, and does a line
 // of trigger tiles really catch every way in? C442 shipped the Route 117 Skitty with a trigger line that
@@ -9,6 +9,7 @@
 //
 // Usage:
 //   node scripts/check_scene_approach.cjs <MapDir> <actorX>,<actorY> [<actorX>,<actorY> ...] [--trigger x,y ...] [--hide FLAG_X ...] [--sight]
+//   node scripts/check_scene_approach.cjs --check      (every stage in scripts/beats.json)
 //   node scripts/check_scene_approach.cjs --selftest
 //   e.g. node scripts/check_scene_approach.cjs Route121 27,8 26,8 --hide FLAG_HIDE_ROUTE_121_TEAM_AQUA_GRUNTS
 //
@@ -25,12 +26,21 @@
 // screen, how many tiles do, and how many of those come before the first trigger; or NEVER SEEN. It follows only
 // one shortest walk per pair, and players wander: a guide, not proof. It never changes the exit code.
 // A trigger on the walk's first tile counts as crossed, but in the game coming out of a door onto one does not fire it.
+// --check (C453) runs the report on every `approach` stage of beats.json (shape: lib/beats.cjs SH-APPROACH) and exits 1 on:
+//   HOLE      a way to the actor without a trigger that the stage's acceptedHoles does not list;
+//   STALE     an accepted hole that is no longer there (its key is map, actor, tile and entry label);
+//   TRIGGERS  a stage whose script and varValue match no coord_event on the map;
+//   HIDE      a hide flag no object on the map carries (a typo there would block the way and hide a hole);
+//   STAGES    no stage found at all.
+// Trigger tiles come from the map's coord_events, never from beats.json. The row's own `object` only stands on the
+// stage's actor tile: its start tile in map.json is not an obstacle.
 // Limits: on foot from the entry on (no Cut, no Surf mid-map); objects count as present (worst case) unless
 // --hide names their flag, as in plan_walk.
 
 const mr = require('./lib/map_reach.cjs');
 const { loadGraph } = require('./lib/world_graph.cjs');
 const { bfsPath, toSteps } = require('./plan_walk.cjs');
+const { loadBeats, validateRows } = require('./lib/beats.cjs');
 
 // The screen is 240x160 pixels, 15x10 tiles of 16, centred on the player's tile: 7 whole tiles to each side and 4
 // whole tiles (plus half a tile) up and down. An actor inside these limits shows its whole tile.
@@ -103,9 +113,10 @@ function collectEntries(mapDir) {
 }
 
 // { entries: [label], actors: [{ x, y, neighbours: [{ dir, x, y, why, grass, trigger, from: [label] }] }], holes: [...] }
-function report(mapDir, actors, triggers = [], hide = []) {
+// ownId: the actor's own local_id, whose start tile is not an obstacle (it stands on the actor tile instead).
+function report(mapDir, actors, triggers = [], hide = [], ownId = null) {
   const { map } = mr.loadMap(mapDir);
-  const objects = (map.object_events || []).filter((o) => !hide.includes(o.flag)).concat(actors, triggers);
+  const objects = (map.object_events || []).filter((o) => !hide.includes(o.flag) && !(ownId && o.local_id === ownId)).concat(actors, triggers);
   const blocked = new Set(objects.map(key));
   const trig = new Set(triggers.map(key));
   const entries = collectEntries(mapDir).map((e) => {
@@ -175,6 +186,43 @@ function printSight(rows, triggers) {
   }
 }
 
+const holeLine = (h) => {
+  const steps = h.path ? toSteps(h.path).map((s) => `${s.walk} ${s.tiles || 1}`).join(', ') : 'path not found by plan_walk (elevations)';
+  return `HOLE actor ${h.actor}: ${h.at} is reached from ${h.entry} without a trigger${h.path ? ` (start ${key(h.path[0])}: ${steps})` : `: ${steps}`}`;
+};
+
+// --check. rows: beats.json rows that passed validateRows. Returns { errors: [{ id, msg }], stages, accepted }.
+function checkStages(rows) {
+  const errors = [];
+  let stages = 0, accepted = 0;
+  for (const row of rows) {
+    for (const stage of row.approach || []) {
+      stages++;
+      const actor = { x: stage.actor[0], y: stage.actor[1] };
+      const add = (id, msg) => errors.push({ id, msg: `${row.id}: ${row.map} actor ${key(actor)}: ${msg}` });
+      const { map } = mr.loadMap(row.map);
+      const triggers = (map.coord_events || []).filter((c) => c.script === stage.script && String(c.var_value) === stage.varValue);
+      if (!triggers.length) {
+        add('TRIGGERS', `no coord_event runs ${stage.script} at value ${stage.varValue}`);
+        continue;
+      }
+      const hide = stage.hide || [];
+      for (const flag of hide)
+        if (!(map.object_events || []).some((o) => o.flag === flag)) add('HIDE', `no object on the map carries ${flag}`);
+      const { holes } = report(row.map, [actor], triggers, hide, row.object);
+      const listed = stage.acceptedHoles || [];
+      const same = (h, a) => h.at === a.at && h.entry === a.entry;
+      for (const h of holes) if (!listed.some((a) => same(h, a))) add('HOLE', holeLine(h).replace(/^HOLE actor \S+ /, ''));
+      for (const a of listed) {
+        if (holes.some((h) => same(h, a))) accepted++;
+        else add('STALE', `accepted hole ${a.at} from "${a.entry}" is no longer there; delete it from acceptedHoles`);
+      }
+    }
+  }
+  if (!stages) errors.push({ id: 'STAGES', msg: 'no approach stage found in beats.json' });
+  return { errors, stages, accepted };
+}
+
 function print(mapDir, r, triggers) {
   console.log(`${mapDir}: ${r.entries.length} entries: ${r.entries.join('; ')}`);
   for (const a of r.actors) {
@@ -185,10 +233,7 @@ function print(mapDir, r, triggers) {
       console.log(`  ${n.dir.padEnd(5)} ${key(n).padEnd(6)} ${state}${n.grass ? ', grass' : ''}${state === 'standable' ? `, reached from ${from}` : ''}`);
     }
   }
-  for (const h of r.holes) {
-    const steps = h.path ? toSteps(h.path).map((s) => `${s.walk} ${s.tiles || 1}`).join(', ') : 'path not found by plan_walk (elevations)';
-    console.log(`HOLE actor ${h.actor}: ${h.at} is reached from ${h.entry} without a trigger${h.path ? ` (start ${key(h.path[0])}: ${steps})` : `: ${steps}`}`);
-  }
+  for (const h of r.holes) console.log(holeLine(h));
   if (triggers.length && !r.holes.length) console.log(`OK: every way to the actor${r.actors.length > 1 ? 's' : ''} crosses a trigger`);
 }
 
@@ -227,17 +272,54 @@ function selftest() {
   expect(east && east.trigger && east.before >= 3, `Petalburg: Wally's house to Route 102 must see Norman for 3 tiles or more before the trigger, got ${east && `${east.before} (trigger ${east.trigger})`}`);
   const toWoods = pair('warp 7,5', 'MAP_ROUTE104');
   expect(toWoods && toWoods.first === null && toWoods.seen === 0, "Petalburg: Wally's house to Route 104 must never see Norman");
+  // C453: --check. Each plant is a change to the real rows and must fail with exactly its own rule id.
+  const rows = loadBeats();
+  const ids = (r) => [...new Set(r.errors.map((e) => e.id))].join();
+  const real = checkStages(rows);
+  expect(!real.errors.length && real.accepted > 0, `--check: the real rows must pass and use an accepted hole, got ${real.errors.map((e) => `${e.id} ${e.msg}`).join('; ') || 'no accepted hole'}`);
+  const plant = (id, what, mutate) => {
+    const copy = JSON.parse(JSON.stringify(rows));
+    const stage = copy.find((r) => r.id === 'v326-checking-the-sign').approach[0];
+    const changed = mutate(stage, copy) || copy;
+    const shape = [...new Set(validateRows(changed).map((e) => e.id))].join();
+    const got = shape || ids(checkStages(changed));
+    expect(got === id, `--check: ${what} must fail as ${id}, got ${got || 'a pass'}`);
+  };
+  plant('HOLE', 'an unlisted hole', (s) => { s.acceptedHoles.pop(); });
+  plant('STALE', 'an accepted hole that is not there', (s) => { s.acceptedHoles.push({ at: '15,10', entry: 'MAP_ROUTE102 (right)', reason: 'selftest' }); });
+  plant('SH-APPROACH', 'an accepted hole without a reason', (s) => { s.acceptedHoles[0].reason = ' '; });
+  plant('TRIGGERS', 'a script with no triggers', (s) => { s.script = 'PetalburgCity_EventScript_NobodyTurnsAway'; });
+  plant('TRIGGERS', 'a value with no triggers', (s) => { s.varValue = '4'; });
+  plant('HIDE', 'a hide flag no object carries', (s) => { s.hide.push('FLAG_HIDE_NOBODY'); });
+  plant('STAGES', 'a manifest without stages', (s, copy) => copy.map(({ approach, ...r }) => r));
+  // The actor's own start tile (52,8) is no obstacle: standing it there would close the main road for this stage.
+  const own = (id) => report('Route117', [{ x: 52, y: 9 }], [], [], id).actors[0].neighbours[0].from.length;
+  expect(own(null) === 0 && own('LOCALID_ROUTE117_SKITTY') > 0, "the actor's own start tile must not block");
   if (fails.length) {
     for (const f of fails) console.error(`selftest FAIL: ${f}`);
     process.exit(1);
   }
-  console.log('check_scene_approach selftest: 10 cases OK');
+  console.log('check_scene_approach selftest: 19 cases OK');
 }
 
 if (require.main === module) {
   const args = process.argv.slice(2);
   if (args[0] === '--selftest') {
     selftest();
+  } else if (args[0] === '--check') {
+    let r;
+    try {
+      r = checkStages(loadBeats());
+    } catch (e) {
+      console.error(`check_scene_approach: ${e.message}`);
+      process.exit(1);
+    }
+    for (const e of r.errors) console.error(`check_scene_approach: ${e.id}: ${e.msg}`);
+    if (r.errors.length) {
+      console.error(`check_scene_approach: FAILED (${r.errors.length} problem(s) in ${r.stages} stage(s))`);
+      process.exit(1);
+    }
+    console.log(`check_scene_approach: OK (${r.stages} stages, ${r.accepted} accepted holes)`);
   } else {
     const actors = [], triggers = [], hide = [];
     let list = actors;
@@ -250,7 +332,7 @@ if (require.main === module) {
         else if (list === hide) hide.push(a);
         else list.push(parseXY(a));
       }
-      if (!args[0] || !actors.length) throw new Error('usage: node scripts/check_scene_approach.cjs <MapDir> <x>,<y> [<x>,<y> ...] [--trigger x,y ...] [--hide FLAG_X ...] [--sight] | --selftest');
+      if (!args[0] || !actors.length) throw new Error('usage: node scripts/check_scene_approach.cjs <MapDir> <x>,<y> [<x>,<y> ...] [--trigger x,y ...] [--hide FLAG_X ...] [--sight] | --check | --selftest');
     } catch (e) {
       console.error(e.message);
       process.exit(2);
@@ -262,4 +344,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { report, collectEntries, sightlines };
+module.exports = { report, collectEntries, sightlines, checkStages };

@@ -13,7 +13,7 @@
 //
 // Fails (exit 1) when:
 //   SH-*. scripts/lib/beats.cjs rejects a row shape (register, tiles, mustRead,
-//       visibility, b5Exempt; see that file);
+//       visibility, b5Exempt, approach; see that file);
 //   B0. the manifest has fewer than MIN_ROWS rows, a row lacks id/arc/map/labels/
 //       playtests/speaker, an id repeats, or speaker is not stranger|believer|none;
 //   B1. a `playtests` name has no playtests/<name>.json;
@@ -258,7 +258,7 @@ function check(rows, env) {
 
 const SPEECH_VERB = /\b(says|tells|explains|reads)\b/i;
 // Every id this pass or the loader's validateRows can fire; the selftest plants each one.
-const NEW_RULES = ['SH-REG', 'SH-TILE', 'SH-MUSTREAD', 'SH-VIS', 'SH-B5X', 'B5a', 'B5b', 'B5c', 'RM', 'SF', 'SFV', 'W-ORPHAN'];
+const NEW_RULES = ['SH-REG', 'SH-TILE', 'SH-MUSTREAD', 'SH-VIS', 'SH-B5X', 'SH-APPROACH', 'B5a', 'B5b', 'B5c', 'RM', 'SF', 'SFV', 'W-ORPHAN'];
 
 // Pure. env: { checkpointsTs: text of checkpoints.ts, mapId(folder) -> MAP_* | null,
 // playtest(name) -> parsed playtests/<name>.json | null, playtestNames() -> [name] }.
@@ -562,6 +562,7 @@ function selftest() {
     ['SH-MUSTREAD', 'SH-MUSTREAD', (r) => { r[0].mustRead.Fixture_EventScript_Legacy = 'FLAG_FIXTURE'; }],
     ['SH-VIS', 'SH-VIS', (r) => { delete r[0].visibility.shows; }],
     ['SH-B5X', 'SH-B5X', (r) => { r[2].b5Exempt = { '*': 'a v3.5 row may not be exempt' }; }],
+    ['SH-APPROACH', 'SH-APPROACH', (r) => { r[1].approach = [{ actor: [1, 7], script: 'Fixture_EventScript_Turns', varValue: '0', acceptedHoles: [{ at: '1,8', entry: 'MAP_ROUTE119 (left)' }] }]; }],
     ['B5a', 'B5a', (r) => { r.push({ ...r[0], id: 'fixture-no-playtests', map: 'GraniteCave_B1F', playtests: [] }); }],
     ['B5b', 'B5b', (r) => { r[0].playtests.push('boots-elsewhere'); }],
     ['B5c', 'B5c', () => {}, { checkpointsTs: CHECKPOINTS_FIXTURE.replace('"mauville_pre_wattson", ', '') }],

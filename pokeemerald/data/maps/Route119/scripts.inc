@@ -772,35 +772,44 @@ Route119_Text_MigrationSrJrPostBattle:
 	.string "breeding well in HOENN's climate.$"
 
 @ =============================================
-@ Mid-Game Migration Sighting Event (C149)
+@ HARTLEY and the thunder (C149, restaged C453)
 @ Triggers once after Weather Institute cleared
 @ =============================================
 
+@ C453: he runs up through a sudden storm and the thunder interrupts him: the clap itself closes his first box, so
+@ that one is a `message`, never a msgbox that waits for A. Two boxes, and nobody ever explains what he heard.
+@ Keep the 90-frame silence after the clap. The storm eases without a word.
 @ C422: gated on VAR_TEMP_2 == 0 (was VAR_WEATHER_INSTITUTE_STATE 2, which no path advanced: the tile re-fired every step).
 @ No re-arm: the only setvar to 2 on this map is in Route119_OnTransition (VAR_TEMPs are cleared on load anyway).
 Route119_EventScript_MigrationSighting::
 	goto_if_ne VAR_WEATHER_INSTITUTE_STATE, 2, Route119_EventScript_MigrationSighting_End
 	goto_if_set FLAG_ROUTE119_MIGRATION_EVENT, Route119_EventScript_MigrationSighting_End
 	lockall
-	@ Intensify the storm
 	setweather WEATHER_RAIN_THUNDERSTORM
 	doweather
 	delay 40
-	@ Dr. Hartley rushes in from the south
 	clearflag FLAG_HIDE_ROUTE119_HARTLEY_EVENT
 	addobject LOCALID_ROUTE119_HARTLEY
-	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyApproach
-	waitmovement 0
-	applymovement LOCALID_ROUTE119_HARTLEY, Common_Movement_FacePlayer
-	waitmovement 0
-	msgbox Route119_Text_HartleyStorm, MSGBOX_DEFAULT
-	msgbox Route119_Text_HartleyMigration, MSGBOX_DEFAULT
-	msgbox Route119_Text_HartleyConnected, MSGBOX_DEFAULT
-	msgbox Route119_Text_HartleyReturn, MSGBOX_DEFAULT
+	getplayerxy VAR_0x8004, VAR_0x8005
+	applymovement LOCALID_PLAYER, Route119_Movement_PlayerTurnsToHartley
+	call_if_eq VAR_0x8004, 27, Route119_EventScript_HartleyRunsIn1
+	call_if_ne VAR_0x8004, 27, Route119_EventScript_HartleyRunsIn2
+	message Route119_Text_HartleyListen
+	waitmessage
+	delay 70
+	special StrikeLightning
+	playse SE_THUNDER
 	closemessage
-	@ Hartley departs back south
-	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyDepart
+	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyStartled
 	waitmovement 0
+	delay 90
+	applymovement LOCALID_ROUTE119_HARTLEY, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
+	msgbox Route119_Text_HartleyThatWasThunder, MSGBOX_DEFAULT
+	closemessage
+	getplayerxy VAR_0x8004, VAR_0x8005
+	call_if_eq VAR_0x8004, 27, Route119_EventScript_HartleyRunsOff1
+	call_if_ne VAR_0x8004, 27, Route119_EventScript_HartleyRunsOff2
 	removeobject LOCALID_ROUTE119_HARTLEY
 	setflag FLAG_HIDE_ROUTE119_HARTLEY_EVENT
 	@ Restore normal cycling weather (C383: or the storm tail's light rain, if Fortree is still unvisited)
@@ -808,56 +817,93 @@ Route119_EventScript_MigrationSighting::
 	call Route119_EventScript_TrySetStormTail
 	doweather
 	delay 20
-	@ Mark event complete
 	setflag FLAG_ROUTE119_MIGRATION_EVENT
 	releaseall
 Route119_EventScript_MigrationSighting_End::
 	setvar VAR_TEMP_2, 1
 	end
 
-Route119_Movement_HartleyApproach:
-	walk_up
-	walk_up
-	walk_up
+Route119_EventScript_HartleyRunsIn1::
+	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyRunsIn1
+	waitmovement 0
+	return
+
+Route119_EventScript_HartleyRunsIn2::
+	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyRunsIn2
+	waitmovement 0
+	return
+
+Route119_EventScript_HartleyRunsOff1::
+	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyRunsOff1
+	waitmovement 0
+	return
+
+Route119_EventScript_HartleyRunsOff2::
+	applymovement LOCALID_ROUTE119_HARTLEY, Route119_Movement_HartleyRunsOff2
+	waitmovement 0
+	return
+
+Route119_Movement_PlayerTurnsToHartley:
+	delay_16
+	delay_16
+	walk_in_place_faster_down
 	step_end
 
-Route119_Movement_HartleyDepart:
-	walk_down
-	walk_down
-	walk_down
+@ From 26,33 (off screen) to the tile below the player: 27,27 or 28,27.
+Route119_Movement_HartleyRunsIn1:
+	walk_fast_up
+	walk_fast_up
+	walk_fast_up
+	walk_fast_up
+	walk_fast_right
+	walk_fast_up
+	walk_fast_up
 	step_end
 
-Route119_Text_HartleyStorm:
-	.string "Trainer! Stay where you are!\n"
-	.string "This is no ordinary storm!$"
+Route119_Movement_HartleyRunsIn2:
+	walk_fast_up
+	walk_fast_up
+	walk_fast_up
+	walk_fast_up
+	walk_fast_right
+	walk_fast_right
+	walk_fast_up
+	walk_fast_up
+	step_end
 
-Route119_Text_HartleyMigration:
-	.string "My instruments detected a massive\n"
-	.string "barometric shift just now.\p"
-	.string "The migration species use atmospheric\n"
-	.string "corridors to travel - and ROUTE 119\p"
-	.string "sits on one of the primary pathways.\p"
-	.string "DRAGONAIR in the upper canopy...\n"
-	.string "LAPRAS sighted in the river during\l"
-	.string "storms like these... even the CASTFORM\l"
-	.string "here are behaving erratically.$"
+Route119_Movement_HartleyStartled:
+	jump_in_place_up
+	delay_8
+	walk_in_place_faster_down
+	step_end
 
-Route119_Text_HartleyConnected:
-	.string "The rain isn't just weather - it's\n"
-	.string "a highway for migrating POKéMON.\p"
-	.string "The geothermal surges near LAVARIDGE,\n"
-	.string "the deep-sea currents by SOOTOPOLIS,\p"
-	.string "the atmospheric anomalies right here...\n"
-	.string "It's all connected.\p"
-	.string "Whatever force is reshaping HOENN's\n"
-	.string "ecosystem, it's accelerating.$"
+Route119_Movement_HartleyRunsOff1:
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	step_end
 
-Route119_Text_HartleyReturn:
-	.string "I need to recalibrate my equipment\n"
-	.string "before this storm passes.\p"
-	.string "Keep your eyes open out here,\n"
-	.string "Trainer. The rain draws them in -\l"
-	.string "and not all of them are gentle.$"
+Route119_Movement_HartleyRunsOff2:
+	walk_fast_down
+	walk_fast_down
+	walk_fast_left
+	walk_fast_left
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	walk_fast_down
+	step_end
+
+Route119_Text_HartleyListen:
+	.string "HARTLEY: Listen! Hear that?\n"
+	.string "That's not thunder, that's--$"
+
+Route119_Text_HartleyThatWasThunder:
+	.string "…That was thunder.$"
 
 @ =============================================
 @ Weather Omen NPC — Route 119 Ranger (C159)

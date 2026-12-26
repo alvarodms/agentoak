@@ -22,8 +22,20 @@ From Shelly's defeat until the first Fortree visit, Route 119 holds light rain w
 ## Playtests (pokeemerald/playtests/)
 - `route119-storm-tail-in-order`: boots Route 119 31,14 (fortree_arrival, flag cleared, SKEPTIC_TURNED set): RAIN on boot, RAIN on 31,13, RAIN at 34,8, SUNNY at 35,8, RAIN again back on 31,13, SUNNY at 35,8, walk into Fortree 0,8 (0 boxes, 3 dolls, flag set), back to Route 119 and 31,13 gives SUNNY (vanilla stage 0). Screenshots st-1..st-4.
 - `route119-storm-tail-before-shelly` (control): weather_institute_2f checkpoint, warp to 31,14: SUNNY, then SUNNY on 31,13.
-- `route119-storm-tail-hartley`: boots 27,27 with FLAG_VISITED_FORTREE_CITY and FLAG_ROUTE119_MIGRATION_EVENT clear, walks onto 27,26: Hartley's 4 existing boxes ("This is no ordinary storm!"), flag set, then RAIN.
+- `route119-storm-tail-hartley`: boots 27,27 with FLAG_VISITED_FORTREE_CITY and FLAG_ROUTE119_MIGRATION_EVENT clear, walks onto 27,26: HARTLEY's scene (restaged C453, below), flag set, then RAIN.
 - Suite 114/114 at C383 (npm test 499/499, build:check clean).
+
+## C453: HARTLEY and the thunder
+He runs in from off screen, says "Listen! Hear that? That's not thunder, that's--", and the thunderclap closes the box for him. He jumps, turns his back, 90 frames of silence, turns round: "…That was thunder." Then he runs off. Was 4 boxes, 11 pages, 14 presses; now 2, 2, 2 (box_budgets.json). Rules and hypothesis: strategy-notes "HARTLEY and the thunder".
+
+- **Paths.** Start tile 26,33 (was 27,30), 7 rows below the player. Column 27: up 4, right 1, up 2, ends 27,27. Column 28: up 4, right 2, up 2, ends 28,27. Same way back. Checked frame by frame in both columns: not visible when added, off screen before he is removed, never overlaps the player or the intern at 24,33; the player faces down.
+- **StrikeLightning** (field_weather_effect.c, specials.inc): the flash on cue; see codebase-facts/maps-and-objects.md. Flash seen in both columns, palette back to normal after it. The storm's own bolts also flash while he runs in and while his first box prints.
+- **Not reachable after Badge 6**, so the weather hand-back needs no badge check. Row 26 has no way round (even ignoring elevation, with surf and ledges both ways, 27,26 and 28,26 are the only tiles north). The bridge grunts at 13,33-34 force the Institute first, and Fortree can't be entered from the other side: Route 123's ledges stop a walk or surf from Route 118 at column 41 of 140. Tile searches, not a played save.
+- **Easing time** (measured, not tuned): control returns 22 frames after the final `doweather`; the storm hands over after 88-600 frames (12 runs, median about 270, 1.5 to 10 seconds). Thunderstorm and rain are equally dark; only the number of drops falls, so in the storm tail the change is easy to miss.
+- **Sound proof.** route119-storm-tail-hartley uses `seedRng 2`: with `playse SE_THUNDER` removed it fails. 20 of 32 seeds would have passed anyway, on the storm's own thunder.
+- **Rival, seen and not changed**: riding in along row 33 he cycles straight through the intern at 24,33 (screenshots, both trigger tiles).
+- **Files**: Route119/scripts.inc + map.json, field_weather_effect.c, field_weather.h, specials.inc, playtests route119-storm-tail-hartley (column 27) + route119-migration-sighting-releases (now column 28), scene_releases.json, box_budgets.json.
+- **Not proven**: that players find the self-closing box funny and don't take it for a bug.
 
 ## C386: rival in the storm tail
 Full-HP rival measurements for all three starter variants and the Torchic-variant MANECTRIC F1+F2 edit in trainer_parties.h (sParty_MayRoute119Torchic / sParty_BrendanRoute119Torchic): see [v38-above-the-storm.md](v38-above-the-storm.md) "C386 retrospective". Rain was never the decider.

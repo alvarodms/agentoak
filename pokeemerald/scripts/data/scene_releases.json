@@ -56,7 +56,7 @@
   {"scene":"Route119 19,131 0 0 Route119_EventScript_StormTailStep","playtest":"route119-storm-tail-in-order.json"},
   {"scene":"Route119 20,132 0 0 Route119_EventScript_StormTailStep","playtest":"route119-storm-tail-in-order.json"},
   {"scene":"Route119 21,133 0 0 Route119_EventScript_StormTailStep","playtest":"route119-storm-tail-in-order.json"},
-  {"scene":"Route119 27,26 VAR_TEMP_2 0 Route119_EventScript_MigrationSighting","playtest":"route119-migration-sighting-releases.json"},
+  {"scene":"Route119 27,26 VAR_TEMP_2 0 Route119_EventScript_MigrationSighting","playtest":"route119-storm-tail-hartley.json"},
   {"scene":"Route119 28,26 VAR_TEMP_2 0 Route119_EventScript_MigrationSighting","playtest":"route119-migration-sighting-releases.json"},
   {"scene":"Route119 29,13 0 0 Route119_EventScript_StormTailStep","playtest":"route119-storm-tail-in-order.json"},
   {"scene":"Route119 30,13 0 0 Route119_EventScript_StormTailStep","playtest":"route119-storm-tail-in-order.json"},
