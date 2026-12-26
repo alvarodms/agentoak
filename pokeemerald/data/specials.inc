@@ -554,3 +554,4 @@ gSpecials::
 	def_special BufferLeadMonMetPlace
 	def_special SetWildMonMoves
 	def_special IsLastWarpFromMauvilleIndoors
+	def_special ThinHorizontalFog

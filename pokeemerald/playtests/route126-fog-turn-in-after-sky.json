@@ -1,0 +1,117 @@
+{
+  "name": "route126-fog-turn-in-after-sky",
+  "checks": "C451: a player who found the LAPRAS but settled Rayquaza before reporting back can still report it. With FLAG_CAUGHT_RAYQUAZA_GUARDIAN set and the quest investigated but not complete, the swimmer (8,30) takes the report (\"A LAPRAS...? Down there?\"), FLAG_QUEST_FOG_COMPLETE is set, the fog stays WEATHER_FOG_DIAGONAL (already thin) and control returns. Only then does the swimmer say \"The current settled overnight.\" Before C451 that line came first and closed the quest for good",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET",
+      "FLAG_QUEST_FOG_STARTED",
+      "FLAG_QUEST_FOG_INVESTIGATED",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_FOG_COMPLETE",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_BRENDA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_DIAGONAL"
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": "A LAPRAS...? Down there?"
+    },
+    {
+      "expectNoText": "The current settled overnight."
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_COMPLETE": true
+      }
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_DIAGONAL"
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "The current settled overnight."
+    },
+    {
+      "expectNoText": "A LAPRAS...?"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

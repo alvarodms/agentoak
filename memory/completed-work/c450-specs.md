@@ -1,8 +1,10 @@
-# C450: build-ready specs for C451 (Route 126) and C452 (Norman)
+# C450: build-ready specs for C451 (Route 126, BUILT) and C452 (Norman)
 
 Facts marked "checked C450" were run this cycle. The rest is design or a check for the building cycle.
 
 ## C451: Route 126, "I followed a cry into the fog" (sound)
+
+**BUILT C451**; what shipped and what was measured: [c431-dive-spots.md](c431-dive-spots.md) (C451 section). One change from this spec: no `doweather` at the turn-in, because a weather change clears the fog and rolls new fog in. `special ThinHorizontalFog` thins it in place.
 
 **First cry, on the way.**
 - Coord triggers on **row 34, x = 5 to 16** (12 tiles, all open water, elevation 1), between the swimmer (8,30) and the dive spot (10,38). Checked C450 with `lib/map_reach.cjs`: with these 12 tiles blocked, no surface route joins the swimmer to 10,38.
@@ -56,7 +58,14 @@ No eerie song, no `fadedefaultbgm`, never a `waitstate` after `dowildbattle` (so
 - Trigger column **x = 12, rows 8 to 16** (9 tiles) catches every way from Wally's house and from Route 104. Rows 10-13 alone do not: the player can walk round through row 14.
 - From the gym, the Mart, the Center, Route 102 and the two houses to the south he is reached without crossing it. He then simply keeps facing left. Decide in C452 whether the exit at 15,9, one step from him, needs its own trigger.
 
+**Sightline facts (read from map.json and the 15-tile screen width in the C451 reflection; not yet screenshotted).**
+- The screen shows 7 columns either side of the player. Norman at 16,10 first appears when the player reaches x = 9, so someone walking east sees him watching for three steps before the turn at x = 12.
+- To be visible from the door (player at 7,6) he would have to stand at x = 14 or less.
+- A boy stands still at 12,15 (OBJ_EVENT_GFX_BOY_2), on the trigger column. He blocks that tile, which does no harm.
+- Scott can stand at 13,12 (FLAG_HIDE_PETALBURG_CITY_SCOTT). Check whether he is there after Badge 5.
+
 **Still to check before building.**
+- Norman at 16,10 is nine columns from Wally's door (7,5), so he is probably off-screen when the player comes out, and a player heading west to Route 104 never sees him. Before building, test a stand tile visible from the door, or a sightline on the way west. Keep the single optional box; add no cue or explanation.
 - He is not also inside the gym if the player goes back in (`LOCALID_PETALBURG_GYM_NORMAN` uses `FLAG_HIDE_PETALBURG_GYM_NORMAN`).
 - The sign and the door stay usable with him there.
 - A free temp flag for the object: PetalburgCity uses no FLAG_TEMP_* or VAR_TEMP_* today. `OBJ_EVENT_GFX_NORMAN` already exists, so no new graphics id.

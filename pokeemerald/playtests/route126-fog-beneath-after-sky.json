@@ -1,6 +1,6 @@
 {
   "name": "route126-fog-beneath-after-sky",
-  "checks": "Intent: a quest started before the sky still ends; Lapras chose to stay (C431). Same fog dive spot (10,38) with the saga done (FLAG_CAUGHT_RAYQUAZA_GUARDIAN: the warm swimmer says \"I think it's over\" and the fog thins to WEATHER_FOG_DIAGONAL): the trigger has no Rayquaza gate, so a fog quest started before the sky still plays Beat1, Beat2, the LAPRAS cry, Beat3 and the Lv50 LAPRAS, then the player keeps control. Starts in the fog body at 13,38 (reached by DIVE at 20,25 and emerging at 20,19, see route126-fog-beneath-dive-spot)",
+  "checks": "Intent: a quest started before the sky still ends; the LAPRAS is still there to find (C431, scene rewritten C451). Same fog dive spot (10,38) with the saga done (FLAG_CAUGHT_RAYQUAZA_GUARDIAN, WEATHER_FOG_DIAGONAL): the trigger has no Rayquaza gate, so a fog quest started before the sky still plays the silence, the LAPRAS cry, the one box (\"The water turns warm. / Something big comes up.\") and the Lv50 LAPRAS, then the player keeps control. Starts in the fog body at 13,38, below the row 34 line, so the cry checked here is the one at the spot, not the first one on the way. The arrival record gives firstBoxFrame (C451 budget: 360 frames or fewer from the lock). Reached by DIVE at 20,25 and emerging at 20,19, see route126-fog-beneath-dive-spot",
   "scenario": {
     "map": "MAP_PACIFIDLOG_TOWN",
     "x": 18,
@@ -76,19 +76,24 @@
       }
     },
     {
-      "talk": {
-        "start": false,
-        "maxPresses": 400
+      "arrive": {
+        "label": "dive-spot"
       }
     },
     {
-      "expectText": "The fog closes in. The water"
+      "expectBoxCount": 1
     },
     {
-      "expectText": "Through the mist, a shadow"
+      "expectText": "The water turns warm."
     },
     {
-      "expectText": "This one chose to stay."
+      "expectText": "Something big comes up."
+    },
+    {
+      "expectNoText": "The fog closes in"
+    },
+    {
+      "expectNoText": "chose to stay"
     },
     {
       "expectCry": {

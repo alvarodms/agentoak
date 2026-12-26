@@ -1,0 +1,216 @@
+{
+  "name": "route126-fog-cry-on-the-way",
+  "checks": "C451: the first LAPRAS cry on row 34 of Route 126 asks a question and nothing else. (1) Before the swimmer's quest, crossing the line is silent and the player keeps control. (2) Talking to the swimmer (8,30) starts the quest and re-arms the line on the same visit (setvar VAR_TEMP_3, 0). (3) Crossing it again plays one LAPRAS cry, no text box, control returns. (4) Crossing back and forth plays no second cry. Starts beside the swimmer, in the fog water that is reached by DIVE (see route126-fog-beneath-dive-spot)",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_FOG_STARTED",
+      "FLAG_QUEST_FOG_INVESTIGATED",
+      "FLAG_QUEST_FOG_COMPLETE",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_BRENDA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "8,31: the water just below the swimmer; a warp onto water lands surfing"
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "markCries": "before-quest"
+    },
+    {
+      "walk": "down",
+      "tiles": 4
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 35
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "before-quest",
+        "species": "SPECIES_LAPRAS",
+        "frames": 90
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectText": "Will you dive down there?"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_STARTED": true
+      }
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 0
+      }
+    },
+    {
+      "comment": "same visit: the offer re-armed the line"
+    },
+    {
+      "markCries": "after-offer"
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-offer",
+        "species": "SPECIES_LAPRAS"
+      }
+    },
+    {
+      "walk": "down"
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 34
+      }
+    },
+    {
+      "arrive": {
+        "label": "first-cry"
+      }
+    },
+    {
+      "expectCry": {
+        "species": "SPECIES_LAPRAS"
+      }
+    },
+    {
+      "expectBoxCount": 0
+    },
+    {
+      "expectVar": {
+        "VAR_TEMP_3": 1
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "comment": "back and forth over the line, and along it: no second cry"
+    },
+    {
+      "markCries": "after-first"
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 36,
+        "yFirst": true
+      }
+    },
+    {
+      "walk": "up",
+      "tiles": 4
+    },
+    {
+      "walk": "down",
+      "tiles": 2
+    },
+    {
+      "walk": "right",
+      "tiles": 3
+    },
+    {
+      "expectPlayer": {
+        "map": "MAP_ROUTE126",
+        "x": 11,
+        "y": 34
+      }
+    },
+    {
+      "expectNoCry": {
+        "sinceMark": "after-first",
+        "species": "SPECIES_LAPRAS",
+        "frames": 90
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_INVESTIGATED": false
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

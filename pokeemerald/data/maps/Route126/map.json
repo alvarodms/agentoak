@@ -198,6 +198,114 @@
       "var": "VAR_TEMP_1",
       "var_value": "0",
       "script": "Route126_EventScript_DiveSpotTrigger"
+    },
+    {
+      "type": "trigger",
+      "x": 5,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 6,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 7,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 8,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 9,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 10,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 11,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 12,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 13,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 14,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 15,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
+    },
+    {
+      "type": "trigger",
+      "x": 16,
+      "y": 34,
+      "elevation": 0,
+      "var": "VAR_TEMP_3",
+      "var_value": "0",
+      "script": "Route126_EventScript_FogCry"
     }
   ],
   "bg_events": []

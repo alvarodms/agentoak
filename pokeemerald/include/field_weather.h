@@ -196,6 +196,7 @@ void FogHorizontal_InitVars(void);
 void FogHorizontal_Main(void);
 void FogHorizontal_InitAll(void);
 bool8 FogHorizontal_Finish(void);
+void ThinHorizontalFog(void);
 void Ash_InitVars(void);
 void Ash_Main(void);
 void Ash_InitAll(void);

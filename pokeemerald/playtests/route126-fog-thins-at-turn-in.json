@@ -1,0 +1,179 @@
+{
+  "name": "route126-fog-thins-at-turn-in",
+  "checks": "C451: reporting the LAPRAS thins the fog in front of the player. Quest investigated, sky not settled: the map loads WEATHER_FOG_HORIZONTAL; the swimmer's one box ends on \"drawn one to HOENN.\" (the old \"The fog makes sense now\" page is gone), then ThinHorizontalFog fades the fog already on screen while the script waits, WEATHER_FOG_DIAGONAL is saved, FLAG_QUEST_FOG_COMPLETE is set and control returns. Talking again gives the one-page thanks, and leaving and coming back loads the thin fog. Screenshots route126-fog-before / -during / -after / -reentry are all taken from 8,31: after must be plainly lighter than before, and reentry must match after",
+  "scenario": {
+    "map": "MAP_PACIFIDLOG_TOWN",
+    "x": 18,
+    "y": 13,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_GATHERING_EVENT",
+      "FLAG_GATHERING_FOG_SET",
+      "FLAG_QUEST_FOG_STARTED",
+      "FLAG_QUEST_FOG_INVESTIGATED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_FOG_COMPLETE",
+      "FLAG_CAUGHT_RAYQUAZA_GUARDIAN",
+      "FLAG_DEFEATED_RAYQUAZA_GUARDIAN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SHARPEDO",
+        "level": 70,
+        "moves": [
+          "MOVE_SURF",
+          "MOVE_DIVE"
+        ]
+      }
+    ],
+    "defeatedTrainers": [
+      "TRAINER_BRENDA"
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "expectSurfing": true
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_HORIZONTAL"
+    },
+    {
+      "face": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "screenshot": "route126-fog-before"
+    },
+    {
+      "talk": {
+        "until": "drawn one to HOENN.",
+        "maxPresses": 400
+      }
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": "A LAPRAS...? Down there?"
+    },
+    {
+      "expectText": "drawn one to HOENN."
+    },
+    {
+      "expectNoText": "The fog makes sense now"
+    },
+    {
+      "comment": "talk stops on the first page: three presses read the rest, the fourth closes the box. The thinning takes about 108 frames and the script holds still for 160"
+    },
+    {
+      "press": "A",
+      "times": 3,
+      "release": 300
+    },
+    {
+      "press": "A"
+    },
+    {
+      "wait": 50
+    },
+    {
+      "screenshot": "route126-fog-during"
+    },
+    {
+      "wait": 140
+    },
+    {
+      "screenshot": "route126-fog-after"
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_DIAGONAL"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_FOG_COMPLETE": true
+      }
+    },
+    {
+      "expectControl": "left"
+    },
+    {
+      "walkTo": {
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 200
+      }
+    },
+    {
+      "expectBoxCount": 1
+    },
+    {
+      "expectText": "The fog's thinned a little since you found the LAPRAS."
+    },
+    {
+      "expectNoText": "breathing"
+    },
+    {
+      "warp": {
+        "map": "MAP_PACIFIDLOG_TOWN",
+        "x": 18,
+        "y": 13
+      }
+    },
+    {
+      "warp": {
+        "map": "MAP_ROUTE126",
+        "x": 8,
+        "y": 31
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "wait": 120
+    },
+    {
+      "expectFieldWeather": "WEATHER_FOG_DIAGONAL"
+    },
+    {
+      "screenshot": "route126-fog-reentry"
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

@@ -1367,6 +1367,10 @@ void FogHorizontal_Main(void);
 static void CreateFogHorizontalSprites(void);
 static void DestroyFogHorizontalSprites(void);
 
+// C451: strength of the thinned fog. The full horizontal fog is 12, 8.
+#define THIN_FOG_EVA 6
+#define THIN_FOG_EVB 12
+
 void FogHorizontal_InitVars(void)
 {
     gWeatherPtr->initStep = 0;
@@ -1414,7 +1418,18 @@ void FogHorizontal_Main(void)
             gWeatherPtr->initStep++;
         }
         break;
+    case 2: // C451: follows ThinHorizontalFog; does nothing while the blend is on target
+        Weather_UpdateBlend();
+        break;
     }
+}
+
+// C451: thins the horizontal fog already on screen, without the clear-and-return of a weather change.
+// The script also saves WEATHER_FOG_DIAGONAL (same strength), which is what loads after a menu, battle or warp.
+void ThinHorizontalFog(void)
+{
+    if (gWeatherPtr->currWeather == WEATHER_FOG_HORIZONTAL && gWeatherPtr->nextWeather == WEATHER_FOG_HORIZONTAL)
+        Weather_SetTargetBlendCoeffs(THIN_FOG_EVA, THIN_FOG_EVB, 8);
 }
 
 bool8 FogHorizontal_Finish(void)
@@ -1769,7 +1784,7 @@ void FogDiagonal_Main(void)
         gWeatherPtr->initStep++;
         break;
     case 1:
-        Weather_SetTargetBlendCoeffs(12, 8, 8);
+        Weather_SetTargetBlendCoeffs(THIN_FOG_EVA, THIN_FOG_EVB, 8);
         gWeatherPtr->initStep++;
         break;
     case 2:

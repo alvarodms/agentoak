@@ -17,9 +17,9 @@
 | 10-15 | "I beat Maxie, the volcano shook, and everyone ran past me except the one guy who's always late." | did, then watched | Strong, full |
 | 15+ | "I got to the Champion and he had all three of the changed starters." | did | Strong, full |
 | Postgame | "I walked into a blacked-out power plant, the item balls exploded, and somebody laughed." | did | Strong, closed. Runner-up: "My mom asked me to help fold a sheet." |
-| Postgame sea quests | before the trims: "A text box told me about a Lapras." | watched | Weak. Fix by cutting: Route 132 done C449, Route 131 done C450, Route 126 in C451 |
+| Postgame sea quests | before the trims: "A text box told me about a Lapras." | watched | Cut C449 (Route 132), C450 (Route 131), C451 (Route 126). Predicted now: "I followed a cry into the fog and a Lapras came up." (did) |
 
-**What follows from it.** The gap goes to C452 (Norman checks the sign); the weak row to C451 (Route 126). Both are specified in [c450-specs.md](c450-specs.md).
+**What follows from it.** The gap goes to C452 (Norman checks the sign); the weak row to C451 (Route 126, BUILT). Both are specified in [c450-specs.md](c450-specs.md).
 
 ## Notes
 

@@ -610,11 +610,8 @@ MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestOffer:
 	.string "but… I get seasick.$"
 
 MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestReminder:
-	.string "ROUTE 131. Look for a spot\n"
-	.string "where the air shimmers.\p"
-	.string "Our instruments say it's\n"
-	.string "near the center of the\l"
-	.string "route.$"
+	.string "ROUTE 131. Head for the middle\n"
+	.string "of the route, on the north side.$"
 
 MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestDone:
 	.string "Still monitoring ROUTE 131.\n"
@@ -968,7 +965,7 @@ MossdeepCity_SpaceCenter_2F_Text_ResonanceOffer:
 	.string "inside HOENN.\p"
 	.string "METEOR FALLS, deep underground.\n"
 	.string "And ROUTE 131 -- where you\l"
-	.string "found the shimmer.\p"
+	.string "saw the stars.\p"
 	.string "Please investigate both sites.\n"
 	.string "I fear this isn't over.$"
 
