@@ -321,9 +321,8 @@ Route101_Text_MigrationGlimpse1:
 	.string "the underbrush...$"
 
 Route101_Text_MigrationGlimpse2:
-	.string "Whatever made that sound, it didn't\n"
-	.string "seem like any POKéMON you've heard\n"
-	.string "on this route before.$"
+	.string "It didn't sound like any POKéMON\n"
+	.string "you've heard on this route.$"
 
 Route101_Text_RouteSign:
 	.string "ROUTE 101\n"

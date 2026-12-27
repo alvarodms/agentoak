@@ -549,10 +549,10 @@ MossdeepCity_Gym_Text_TateAndLizaIntro:
 	.string "TATE: We sense something in you --\n"
 	.string "LIZA: -- a strong will.\p"
 	.string "TATE: The migration brought ESPEON\n"
-	.string "to MOSSDEEP.\n"
+	.string "to MOSSDEEP.\p"
 	.string "LIZA: It senses emotions the way\n"
 	.string "we sense each other.\p"
-	.string "TATE: Two minds. Shared sight.\n"
+	.string "TATE: Two minds. Shared sight.\p"
 	.string "LIZA: Let us show you what\n"
 	.string "empathy looks like in battle!$"
 
@@ -604,31 +604,31 @@ MossdeepCity_Gym_Text_GymStatueCertified:
 
 MossdeepCity_Gym_Text_TateAndLizaPreRematch:
 	.string "TATE: {PLAYER}! ESPEON has been\n"
-	.string "teaching us something new.\n"
+	.string "teaching us something new.\p"
 	.string "LIZA: When you share someone's\n"
 	.string "feelings completely --\p"
-	.string "TATE: You understand things words\n"
-	.string "can't explain.\n"
+	.string "TATE: -- you understand things\n"
+	.string "words can't explain.\p"
 	.string "LIZA: Want to feel the\n"
 	.string "difference?$"
 
 MossdeepCity_Gym_Text_TateAndLizaRematchDefeat:
 	.string "TATE: ESPEON proved that empathy\n"
-	.string "is a kind of strength.\n"
+	.string "is a kind of strength.\p"
 	.string "LIZA: The migration didn't just\n"
 	.string "bring new POKéMON --\p"
 	.string "TATE: It showed us new ways\n"
 	.string "to connect.$"
 
 MossdeepCity_Gym_Text_TateAndLizaPostRematch:
-	.string "TATE: ESPEON senses what we sense.\n"
+	.string "TATE: ESPEON senses what we sense.\p"
 	.string "LIZA: Two minds seeing through\n"
 	.string "the same eyes.\p"
-	.string "TATE: The migration changed everything.\n"
+	.string "TATE: The migration changed everything.\p"
 	.string "LIZA: Even how we understand\n"
 	.string "each other.$"
 
 MossdeepCity_Gym_Text_TateAndLizaRematchNeedTwoMons:
-	.string "TATE: Hey, hey!\n"
+	.string "TATE: Hey, hey!\p"
 	.string "LIZA: You need at least two\n"
 	.string "POKéMON to battle both of us!$"

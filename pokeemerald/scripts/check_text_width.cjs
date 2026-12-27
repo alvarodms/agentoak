@@ -10,6 +10,15 @@
 //   node scripts/check_text_width.cjs <file.inc> [...]   check all text in files
 //   node scripts/check_text_width.cjs --diff             only text blocks with an
 //       added .string line vs HEAD under data/, plus untracked data/**/*.inc
+//   node scripts/check_text_width.cjs --pages            lost-line lint (below), every
+//       text block under data/maps, data/scripts and data/text
+//   node scripts/check_text_width.cjs --selftest
+//
+// Lost lines (C454): the message window shows two lines, and \n moves the cursor down
+// one line without scrolling. So a second \n in one page (up to the next \p or $) draws
+// its line below the window, where nobody sees it. \l scrolls and leaves the cursor on
+// the bottom line, so it is always safe and never makes room for another \n.
+// A text with no $ fails too: the game keeps printing into the next label's text.
 
 const fs = require('fs');
 const path = require('path');
@@ -17,6 +26,17 @@ const { execSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const MAX_WIDTH = 208;
+const MAX_LINES = 2;
+// Text drawn in a window taller than two lines.
+const TALL_WINDOWS = [
+  {
+    label: /^BattleFrontier_Lounge7_Text_\w+Desc$/,
+    lines: 3,
+    reason: 'sBattleFrontierTutor_WindowTemplate (src/field_specials.c) is 6 tiles = 3 lines of 16px',
+  },
+];
+const PAGE_DIRS = ['data/maps', 'data/scripts', 'data/text'];
+const MIN_BLOCKS = 8000; // floor: catches a broken parser, not text being removed
 const PLACEHOLDER_WIDTHS = { PLAYER: 42, RIVAL: 42, KUN: 0, STR_VAR_1: 60, STR_VAR_2: 60, STR_VAR_3: 60 };
 
 // --- glyph tables ----------------------------------------------------------
@@ -44,20 +64,21 @@ for (const line of fs.readFileSync(path.join(ROOT, 'charmap.txt'), 'utf8').split
 const warnings = new Set();
 const END = '$';
 
-// Splits one text block (its .string parts) into display lines: [{ text, width, lineNo }]
+// Splits one text block (its .string parts) into display lines: [{ text, width, lineNo, end }]
+// end: the break that ended the line, 'n' | 'l' | 'p' | '$' ('$' too if the text just stops)
 function measure(parts, where) {
   const lines = [];
   let cur = '', w = 0, lineNo = 0, fresh = true;
-  const flush = () => { lines.push({ text: cur, width: w, lineNo }); cur = ''; w = 0; fresh = true; };
+  const flush = end => { lines.push({ text: cur, width: w, lineNo, end }); cur = ''; w = 0; fresh = true; };
   for (const part of parts) {
     const text = part.text;
     for (let i = 0; i < text.length; i++) {
       if (fresh) { lineNo = part.lineNo; fresh = false; }
       const c = text[i];
-      if (c === END) { flush(); return lines; }
+      if (c === END) { flush(END); return lines; }
       if (c === '\\' && i + 1 < text.length) {
         const e = text[++i];
-        if ('nlp'.includes(e)) { flush(); continue; }
+        if ('nlp'.includes(e)) { flush(e); continue; }
         const b = charBytes.get(e);
         if (b === undefined) warnings.add(`${where}: unknown escape \\${e}`);
         else { w += widths[b]; cur += e; }
@@ -82,9 +103,24 @@ function measure(parts, where) {
       cur += c;
     }
   }
-  if (!fresh) flush();
+  if (!fresh) flush(END);
   return lines;
 }
+
+// The display lines of one text block that are drawn below a window of maxLines lines.
+function lostLines(parts, where, maxLines = MAX_LINES) {
+  const lost = [];
+  let row = 1; // the window line the cursor is on
+  for (const ln of measure(parts, where)) {
+    if (row > maxLines) lost.push(ln);
+    if (ln.end === 'n') row++;
+    else if (ln.end === 'p') row = 1;
+  }
+  return lost;
+}
+
+const isTerminated = parts => parts.some(pt => pt.text.includes(END));
+const windowLines = label => (TALL_WINDOWS.find(t => t.label.test(label)) || { lines: MAX_LINES }).lines;
 
 // Returns [{ label, startLine, parts: [{ lineNo, text }] }] for every run of .string lines.
 function textBlocks(file) {
@@ -99,6 +135,71 @@ function textBlocks(file) {
     block.parts.push({ lineNo: idx + 1, text: sm[1] });
   });
   return blocks;
+}
+
+// --- lost lines ------------------------------------------------------------
+function incFiles(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) return incFiles(p);
+    return e.name.endsWith('.inc') ? [p] : [];
+  });
+}
+
+function checkPages() {
+  let blocks = 0, lost = 0, unterminated = 0;
+  const labels = new Set(), files = new Set();
+  for (const abs of PAGE_DIRS.flatMap(d => incFiles(path.join(ROOT, d))).sort()) {
+    const file = path.relative(ROOT, abs);
+    for (const blk of textBlocks(abs)) {
+      blocks++;
+      if (!isTerminated(blk.parts)) {
+        unterminated++;
+        console.log(`${file}:${blk.startLine} ${blk.label} has no $: it runs on into the next text`);
+      }
+      for (const ln of lostLines(blk.parts, `${file}:${blk.startLine} ${blk.label}`, windowLines(blk.label))) {
+        lost++;
+        labels.add(`${file} ${blk.label}`);
+        files.add(file);
+        console.log(`${file}:${ln.lineNo} ${blk.label} "${ln.text}" is drawn below the window`);
+      }
+    }
+  }
+  if (blocks < MIN_BLOCKS) {
+    console.log(`check_text_width --pages: only ${blocks} text blocks found (< ${MIN_BLOCKS}): parser broke?`);
+    process.exit(1);
+  }
+  if (unterminated) console.log(`check_text_width --pages: ${unterminated} text(s) without a final $`);
+  if (lost) {
+    console.log(`check_text_width --pages: ${lost} lost line(s) in ${labels.size} label(s), ${files.size} file(s). ` +
+      'Only the first break of a page may be \\n; use \\l or \\p after it.');
+  }
+  if (lost || unterminated) process.exit(1);
+  console.log(`check_text_width --pages: ${blocks} text blocks, 0 lost lines`);
+}
+
+function selftest() {
+  const DESC = 'BattleFrontier_Lounge7_Text_PlantedDesc';
+  const cases = [ // [label, text, lines lost]
+    ['Planted', 'a\\nb\\nc$', 'c'],
+    ['Planted', 'a\\nb\\lc\\nd$', 'd'],
+    ['Planted', 'a\\nb\\lc\\ld$', ''],
+    ['Planted', 'a\\nb\\pc\\nd$', ''],
+    [DESC, 'a\\nb\\nc$', ''],
+    [DESC, 'a\\nb\\nc\\nd$', 'd'],
+  ];
+  for (const [label, text, want] of cases) {
+    const got = lostLines([{ lineNo: 1, text }], label, windowLines(label)).map(l => l.text).join();
+    if (got !== want) {
+      console.error(`check_text_width: selftest FAILED: ${label} "${text}" lost [${got}], expected [${want}]`);
+      process.exit(1);
+    }
+  }
+  if (isTerminated([{ text: 'a\\n' }, { text: 'b' }]) || !isTerminated([{ text: 'a\\n' }, { text: 'b$' }])) {
+    console.error('check_text_width: selftest FAILED: a text without $ was not told apart');
+    process.exit(1);
+  }
+  console.log('check_text_width: selftest OK');
 }
 
 // --- file selection --------------------------------------------------------
@@ -148,7 +249,11 @@ function main() {
   }
 }
 
-// C405: measure/MAX_WIDTH are shared with new_beat.cjs (scaffold-time text lint).
-module.exports = { measure, MAX_WIDTH };
+// C405: measure/lostLines/MAX_WIDTH are shared with new_beat.cjs (scaffold-time text lint).
+module.exports = { measure, lostLines, MAX_WIDTH };
 
-if (require.main === module) main();
+if (require.main === module) {
+  if (process.argv.includes('--selftest')) selftest();
+  else if (process.argv.includes('--pages')) checkPages();
+  else main();
+}

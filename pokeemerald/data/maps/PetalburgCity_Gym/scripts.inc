@@ -1257,7 +1257,7 @@ PetalburgCity_Gym_Text_NormanIntro:
 	.string "The world changed while you were\n"
 	.string "out there. And so did I.\p"
 	.string "FARIGIRAF taught me that NORMAL\n"
-	.string "isn't as simple as I thought.\n"
+	.string "isn't as simple as I thought.\p"
 	.string "Its mind reaches somewhere beyond.\p"
 	.string "If my own team can still\n"
 	.string "surprise me, this battle\l"
@@ -1269,7 +1269,7 @@ PetalburgCity_Gym_Text_NormanDefeat:
 	.string "…\p"
 	.string "I'm proud of you, {PLAYER}.\p"
 	.string "FARIGIRAF and I both sensed your\n"
-	.string "strength before the battle began.\n"
+	.string "strength before the battle began.\p"
 	.string "Knowing wasn't enough to stop it.\p"
 	.string "You've earned this.$"
 
@@ -1560,7 +1560,7 @@ PetalburgCity_Gym_Text_NormanPreRematch:
 	.string "An Ursaring was spotted in the\n"
 	.string "forests north of PETALBURG…\p"
 	.string "As a father, I must be strong\n"
-	.string "enough to protect this town.\n"
+	.string "enough to protect this town.\p"
 	.string "Will you test my resolve?$"
 
 PetalburgCity_Gym_Text_NormanRematchDefeat:
@@ -1574,7 +1574,6 @@ PetalburgCity_Gym_Text_NormanPostRematch:
 	.string "a trainer and a father.$"
 
 PetalburgCity_Gym_Text_NormanRematchNeedTwoMons:
-	.string "DAD: {PLAYER}… I appreciate\n"
-	.string "your eagerness, but you'll need\n"
-	.string "at least two POKéMON.$"
+	.string "DAD: I appreciate your eagerness,\n"
+	.string "{PLAYER}, but bring two POKéMON.$"
 

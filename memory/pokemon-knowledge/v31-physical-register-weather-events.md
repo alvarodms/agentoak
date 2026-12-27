@@ -1,8 +1,14 @@
 # v3.1 Physical Register — Weather, Overworld Events, Place-Driven Encounters
 
-**Cycle**: 453 | **Date**: December 2026
+**Cycle**: 454 | **Date**: December 2026
 
 ---
+
+## C454 — Meteor Falls BAGON colony trim (dex + anime evidence; no player reception found)
+- **The known BAGON story is failing and trying again**: Ruby/OR dex has it hurling itself off cliffs in doomed efforts to fly; pokemon.com lists it as "Doomed Dreams of Flight". Anime "Let Bagons Be Bagons" (on the road to Fallarbor) is about a BAGON leaping off a cliff to learn to fly.
+- **Setup to keep**: only ColonyResearcher3 says BAGON throw themselves off cliffs. The postgame lines ("They've stopped hurling themselves off ledges", "choosing to stay") pay it off.
+- **Possible live bug (read in map.json + the map's scripts.inc; other files not searched)**: the researcher's object flag is FLAG_METEOR_FALLS_COLONY_EVENT, which the scene itself sets. Unless something clears it, he is gone on the next map load, so his post-event, post-Champion, revisit and witness lines show only without leaving after the scene.
+- Sources: pokemon.com/uk/pokemon-news/ten-of-the-most-memorable-dragon-type-pokemon-pokedex-entries , bulbapedia Bagon , serebii.net/anime/epiguide/houen/319.shtml
 
 ## C453 — HARTLEY storm trim: the lecture is the third talk in a row (text counted; forum evidence is opinion-grade)
 - **Stacking (read in Route119/map.json + scripts.inc)**: rival triggers 25-26,31 → HARTLEY triggers 27-28,26, five rows apart. MAY path pages: 13 (intro 3, defeat 2, gift 3, FLY 5) + SCOTT 6 + HARTLEY 11 = 30 pages around one battle. The Weather Intern at 24,33 already says "barometric pressure... never recorded storms like these", so his instrument lines are duplicates.

@@ -6,7 +6,7 @@
 
 - **Species**: 27 files per species via `generate_species.cjs` + 6 manual entries (pokemon.c ×4, pokemon_icon.c ×2); a custom species also needs a cry_ids.h entry or it cries as Growlithe. Check: `scripts/verify_species.sh <NAME>` (no `SPECIES_` prefix).
 - **Trainers**: three files must match (`opponents.h` IDs, `trainers.h` metadata, `trainer_parties.h` party); never bump TRAINERS_COUNT (891): SYSTEM_FLAGS follow TRAINER_FLAGS_END, a bump breaks saves. Free slots: `node scripts/check_trainer_slots.cjs` (none free: 633 is the C404 charm grunt, 634 the C409 scene trainer; 853 MAY_PLACEHOLDER data-only (pret wiki: never rename), C385). Trainer mons always get ability slot 0.
-- **Text**: `\n` line 2, `\l` line 3+, `\p` new page, `$` end; no other `\X` escape; no ASCII `"`, no em-dash (use `--`); field lines ≤ 30 chars by `make check_text_width`.
+- **Text**: one `\n` per page, then only `\l` (scroll) or `\p` (new page); a second `\n` before the next `\p` is drawn off the box, even after a `\l` (`make check_text_width`, C454). Every text ends with `$`; no other `\X` escape; no ASCII `"`, no em-dash (use `--`); field lines ≤ 30 chars by `make check_text_width`.
 - **Temp state**: FLAG_TEMP_* (0x00-0x1F) and VAR_TEMP_* reset on every map load; script scratch vars are only VAR_0x8000-0x800B.
 - **Wild slots**: Land 12, Water 5, Fishing 10 (`src/data/wild_encounters.json`).
 - **Sighted trainers**: an object script with sight > 0 must START with `trainerbattle` (state branches go after it; FortreeCity uses twin objects).

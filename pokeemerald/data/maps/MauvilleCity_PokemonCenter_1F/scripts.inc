@@ -68,10 +68,9 @@ MauvillePkmnCenter_ChallengeResearcher:
 MauvilleCity_PokemonCenter_1F_Text_ResearcherChallenge:
 	.string "Oh, a Challenge Mode trainer!\n"
 	.string "I've been studying your kind.\p"
-	.string "The level cap is fascinating -\n"
-	.string "your POKéMON earn less EXP\n"
-	.string "once they've matched the\n"
-	.string "local standard.\p"
+	.string "The level cap is fascinating --\n"
+	.string "match the local standard, and your\l"
+	.string "POKéMON earn less EXP.\p"
 	.string "Each GYM BADGE raises that\n"
 	.string "standard, though.\p"
 	.string "It rewards strategy over\n"
@@ -79,9 +78,7 @@ MauvilleCity_PokemonCenter_1F_Text_ResearcherChallenge:
 
 MauvilleCity_PokemonCenter_1F_Text_ResearcherNormal:
 	.string "MAUVILLE is a real crossroads!\n"
-	.string "Routes branch out in every\n"
-	.string "direction from here.\p"
-	.string "Have you visited the GAME\n"
-	.string "CORNER yet? It's a great\n"
-	.string "place to unwind.$"
+	.string "Routes branch out every way.\p"
+	.string "Have you visited the GAME CORNER?\n"
+	.string "It's a great place to unwind.$"
 

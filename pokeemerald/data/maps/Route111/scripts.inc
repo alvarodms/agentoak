@@ -759,11 +759,12 @@ Route111_Text_MigrationResearcher:
 	.string "I'm studying the desert ecosystem\n"
 	.string "here, and something is off.\p"
 	.string "LARVITAR are moving into TRAPINCH\n"
-	.string "territory. Two ground-dwellers\n"
+	.string "territory. Two ground-dwellers\l"
 	.string "competing for the same burrows.\p"
 	.string "This migration isn't just bringing\n"
-	.string "new species. It's changing the\n"
-	.string "balance of the whole region.$"
+	.string "new species.\p"
+	.string "It's changing the balance of the\n"
+	.string "whole region.$"
 
 @ =============================================
 @ Weather Omen NPC — Route 111 Hiker (C159)

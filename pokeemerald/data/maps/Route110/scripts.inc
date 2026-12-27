@@ -843,7 +843,7 @@ Route110_Text_TwoRoads:
 	.string "A Lapras swam past my boat this\n"
 	.string "morning. Never in thirty years.\p"
 	.string "Beautiful creature. But something\n"
-	.string "must be driving them here.\l"
+	.string "must be driving them here.\p"
 	.string "They look like they're searching\n"
 	.string "for something. It makes me uneasy.$"
 

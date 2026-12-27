@@ -494,12 +494,10 @@ LavaridgeTown_EventScript_MigrationVisitor::
 	end
 
 LavaridgeTown_Text_MigrationVisitor:
-	.string "I came to LAVARIDGE for the hot\n"
-	.string "springs, but I stayed for the\n"
-	.string "research.\p"
-	.string "Even the volcanic heat of FIERY\n"
-	.string "PATH hasn't stopped new species\n"
-	.string "from settling nearby.\p"
+	.string "I came for the hot springs,\n"
+	.string "but I stayed for the research.\p"
+	.string "Even the heat of FIERY PATH\n"
+	.string "hasn't kept new species away.\p"
 	.string "Whatever is driving this migration,\n"
 	.string "it must be something powerful.$"
 

@@ -208,6 +208,7 @@ FortreeCity_Text_GymSign:
 	.string "FORTREE CITY POKéMON GYM\n"
 	.string "LEADER: WINONA\p"
 	.string "“The bird user taking flight into\n"
+	.string "the world.”$"
 
 FortreeCity_Text_OldMan_PostWave:
 	.string "Forty years I have lived in\n"

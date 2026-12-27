@@ -72,3 +72,5 @@ Moved verbatim from [../failure-patterns.md](../failure-patterns.md) in C390. Ea
 ## Catch-only gate: a beaten legend stalls the saga (C429)
 **Symptom**: a saga/NPC branch reads FLAG_CAUGHT_X alone; a player who beat X instead stalls (C429 Birch: a knocked-out HO-OH sent the player back to an empty cave, "HO-OH awaits in the deepest chamber", until the next Hall of Fame). Variant: hall_of_fame.inc clears FLAG_DEFEATED_HO_OH so HO-OH can return, so a step after the Primal start must not depend on either HO-OH flag.
 **Rule**: every legend branch checks CAUGHT or DEFEATED (or a later saga flag), and shared text after it must not say "captured". Fixed class-wide by check_quest_chain Q1c: a step assuming FLAG_CAUGHT_X needs a case with FLAG_DEFEATED_X, or `catchOnly` with a reason.
+
+- Moved here C454: Read before Edit; paths start `/__w/agentoak/agentoak/`, never `/w/` (C256-307). Pokédex categoryName: 11 characters max, or "excess elements" breaks the build (C261).

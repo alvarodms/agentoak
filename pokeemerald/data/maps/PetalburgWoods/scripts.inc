@@ -470,9 +470,9 @@ PetalburgWoods_Text_StayOutOfTallGrass:
 	.string "But lately I keep finding species\n"
 	.string "with no business in this forest.\p"
 	.string "A Larvitar was asleep right under\n"
-	.string "that fern. A Larvitar! In a\l"
-	.string "rainforest! The world has gone\n"
-	.string "strange on us.$"
+	.string "that fern.\p"
+	.string "A Larvitar! In a rainforest!\n"
+	.string "The world has gone strange on us.$"
 
 PetalburgWoods_Text_HiddenItemsExplanation:
 	.string "Sometimes, there are things on the\n"

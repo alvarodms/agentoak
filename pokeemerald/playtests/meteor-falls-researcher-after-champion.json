@@ -1,0 +1,45 @@
+{
+  "name": "meteor-falls-researcher-after-champion",
+  "checks": "C454: the Meteor Falls researcher is still at the ledge bank 12,17 after the colony event, so his postgame speeches can be heard. Until C454 his map flag was FLAG_METEOR_FALLS_COLONY_EVENT, which hides him once set: both postgame branches (first talk, then the callback) were unreachable",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 13,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_METEOR_FALLS_COLONY_EVENT"
+    ],
+    "vars": {
+      "VAR_METEOR_FALLS_STATE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_CROBAT",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "comment": "13,17 is plain e4 ledge right beside him (map_scan: MB_CAVE c0 e4)" },
+    { "expectObject": { "id": "LOCALID_METEOR_FALLS_RESEARCHER", "x": 12, "y": 17, "visible": true } },
+    { "face": "left" },
+    { "screenshot": "researcher-after-champion" },
+    { "talk": true },
+    { "expectText": "choosing to stay" },
+    { "expectFlag": { "FLAG_BAGON_COLONY_CALLBACK": true } },
+    { "talk": true },
+    { "expectText": "I keep coming back to watch them" },
+    { "expectControl": "right" }
+  ]
+}

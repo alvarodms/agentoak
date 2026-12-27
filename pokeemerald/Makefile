@@ -236,8 +236,11 @@ check_gifts:
 	@node scripts/check_gifts.cjs --selftest
 	@node scripts/check_gifts.cjs
 
-# Dialogue width guard (C321): new/changed .string lines must fit 208px (FONT_NORMAL widths)
+# Dialogue width guard (C321): new/changed .string lines must fit 208px (FONT_NORMAL widths).
+# --pages (C454): no line in any text may be drawn below the message window
 check_text_width:
+	@node scripts/check_text_width.cjs --selftest
+	@node scripts/check_text_width.cjs --pages
 	@node scripts/check_text_width.cjs --diff
 
 # Doubles wiring guard (C323): trainerbattle_double targets are doubleBattle trainers with >=2 mons

@@ -41,6 +41,15 @@
     { "comment": "back onto the trigger: it must stay silent for the rest of the visit" },
     { "walk": "right" },
     { "expectPlayer": { "x": 15, "y": 18 } },
-    { "expectControl": "left" }
+    { "expectControl": "left" },
+    { "comment": "C454: come back later and he is still there (the event flag used to be his map flag, which hid him for good)" },
+    { "warp": { "map": "MAP_METEOR_FALLS_1F_1R", "x": 13, "y": 17 } },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": "LOCALID_METEOR_FALLS_RESEARCHER", "x": 12, "y": 17, "visible": true } },
+    { "screenshot": "researcher-still-there" },
+    { "face": "left" },
+    { "talk": true },
+    { "expectText": "scattered deeper into the caves" },
+    { "expectControl": "right" }
   ]
 }

@@ -1,0 +1,18 @@
+{
+  "name": "fortree-gym-sign-ends",
+  "checks": "C454: the Fortree Gym sign ends on its own last line. The text had lost its last line and its end mark, so the game kept printing into the next text in the file and the sign went on with an old man's speech (Forty years I have lived in these trees)",
+  "scenario": {
+    "map": "MAP_FORTREE_CITY",
+    "x": 26,
+    "y": 11,
+    "flags": ["FLAG_SYS_POKEMON_GET", "FLAG_SYS_POKEDEX_GET", "FLAG_ADVENTURE_STARTED"],
+    "party": [{ "species": "SPECIES_SWELLOW", "level": 60 }]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "face": "up" },
+    { "talk": true },
+    { "expectText": "taking flight into the world" },
+    { "expectNoText": "Forty years" }
+  ]
+}

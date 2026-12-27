@@ -348,7 +348,7 @@ SootopolisCity_Gym_1F_Text_JuanPostRematch:
 	.string "shifts again.$"
 
 SootopolisCity_Gym_1F_Text_JuanRematchNeedTwoMons:
-	.string "WALLACE: Ah, {PLAYER}{KUN}…\n"
+	.string "WALLACE: Ah, {PLAYER}{KUN}…\p"
 	.string "Please return with at least two\n"
 	.string "POKéMON for our grand exhibition.$"
 

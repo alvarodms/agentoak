@@ -890,9 +890,9 @@ MauvilleCity_EventScript_MigrationGambler::
 	end
 
 MauvilleCity_Text_MigrationGambler:
-	.string "Have you been to the GAME CORNER\n"
-	.string "lately? Trainers are bringing in\n"
-	.string "POKeMON I've never seen before.\p"
+	.string "Have you been to the GAME CORNER?\n"
+	.string "Trainers are bringing in POKéMON\l"
+	.string "I've never seen before.\p"
 	.string "An ELECTABUZZ showed up in the\n"
-	.string "battles yesterday. Where do they\n"
+	.string "battles yesterday. Where do they\l"
 	.string "all keep coming from?$"

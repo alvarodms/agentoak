@@ -1,0 +1,52 @@
+{
+  "name": "mauville-wattson-laugh-on-screen",
+  "checks": "C454: WATTSON's intro ends on his laugh, alone on the fourth page, where the player can see it. Before C454 it was a third line below the two-line window: never drawn, although the text in memory (all a text check reads) was complete. The proof is the screenshot wattson-laugh: WAHAHAHAHA! must be readable in it",
+  "scenario": {
+    "checkpoint": "mauville_pre_wattson",
+    "defeatedTrainers": [
+      "TRAINER_KIRK",
+      "TRAINER_SHAWN",
+      "TRAINER_BEN",
+      "TRAINER_VIVIAN",
+      "TRAINER_ANGELO"
+    ],
+    "party": [
+      {
+        "species": "SPECIES_SANDSHREW",
+        "level": 50,
+        "ability": 1,
+        "moves": [
+          "MOVE_EARTHQUAKE",
+          "MOVE_DEFENSE_CURL"
+        ]
+      }
+    ],
+    "caught": [
+      "SPECIES_SANDSHREW"
+    ]
+  },
+  "steps": [
+    { "wait": 120 },
+    { "waitFor": "overworld", "maxFrames": 60 },
+    { "comment": "5,3 is plain floor (map_scan: MB_NORMAL c0) right below Wattson" },
+    { "warp": { "map": "MAP_MAUVILLE_CITY_GYM", "x": 5, "y": 3 } },
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "expectObject": { "id": 1, "x": 5, "y": 2, "visible": true } },
+    { "face": "up" },
+    { "comment": "the field box is held on page 1; each A turns one page, and 260 frames is enough for it to finish printing" },
+    { "talk": { "until": ["Wahahahaha!"] } },
+    { "wait": 260 },
+    { "screenshot": "page-1" },
+    { "press": "A" },
+    { "wait": 260 },
+    { "press": "A" },
+    { "wait": 260 },
+    { "press": "A" },
+    { "wait": 260 },
+    { "screenshot": "wattson-laugh" },
+    { "comment": "the text the game holds, for the record; the picture is the check" },
+    { "talk": { "start": false } },
+    { "waitFor": "battle" },
+    { "expectBattle": { "opponent": "SPECIES_MAGNETON", "level": 20 } }
+  ]
+}

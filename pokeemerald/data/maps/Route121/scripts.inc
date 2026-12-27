@@ -304,15 +304,9 @@ Route121_EventScript_SecondWavePokefan::
 Route121_Text_SecondWavePokefan:
 	.string "Oh my! Have you seen the\n"
 	.string "TAUROS herds on this route?\p"
-	.string "They just appeared three\n"
-	.string "days ago. A dozen of them\l"
-	.string "charging through the grass.\p"
-	.string "And MILTANK too! One nearly\n"
-	.string "knocked me over!\p"
-	.string "The SAFARI ZONE warden says\n"
-	.string "they are migrants. He has\l"
-	.string "never seen this many new\l"
-	.string "species arrive so fast.$"
+	.string "A dozen of them came charging\n"
+	.string "through the grass! And MILTANK!\p"
+	.string "One nearly knocked me over!$"
 
 Route121_EventScript_BeastSighting::
 	lock

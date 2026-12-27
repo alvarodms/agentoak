@@ -52,7 +52,7 @@ DewfordTown_PokemonCenter_1F_Text_BoyChallenge:
 	.string "Wait, you're doing Challenge\n"
 	.string "Mode? That's really brave!\p"
 	.string "I heard your POKéMON can't\n"
-	.string "grow past a certain level\n"
+	.string "grow past a certain level\l"
 	.string "until you earn more BADGES.\p"
 	.string "And you can't even switch\n"
 	.string "POKéMON freely in battle!\p"

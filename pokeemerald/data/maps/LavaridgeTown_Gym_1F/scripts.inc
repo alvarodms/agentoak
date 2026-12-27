@@ -381,5 +381,4 @@ LavaridgeTown_Gym_1F_Text_FlanneryPostRematch:
 
 LavaridgeTown_Gym_1F_Text_FlanneryRematchNeedTwoMons:
 	.string "H-hey! You need at least two\n"
-	.string "POKéMON if you want to feel\n"
-	.string "my heat!$"
+	.string "POKéMON to feel my heat!$"

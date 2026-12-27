@@ -336,15 +336,16 @@ MauvilleCity_Gym_Text_WattsonIntro:
 	.string "Wahahahaha! The ponds on ROUTE 102 --\n"
 	.string "have you SEEN them lately?\p"
 	.string "Electric lily pads! LOTAD that crackle\n"
-	.string "like fresh batteries!\l"
-	.string "I brought one to my gym -- best day of\n"
-	.string "my life! WAHAHAHAHA!$"
+	.string "like fresh batteries!\p"
+	.string "I brought one to my gym --\n"
+	.string "best day of my life!\p"
+	.string "WAHAHAHAHA!$"
 
 MauvilleCity_Gym_Text_WattsonDefeat:
 	.string "Wahahahah!\n"
 	.string "Fine, I lost!\p"
 	.string "LOTAD's leaves were crackling\n"
-	.string "like a live wire out there!\n"
+	.string "like a live wire out there!\p"
 	.string "What a show!$"
 
 MauvilleCity_Gym_Text_ReceivedDynamoBadge:
@@ -373,7 +374,7 @@ MauvilleCity_Gym_Text_WattsonPostBattle:
 	.string "LOTAD crackles differently\n"
 	.string "every battle.\p"
 	.string "I keep notes, but honestly --\n"
-	.string "I just love the surprise!\n"
+	.string "I just love the surprise!\p"
 	.string "Wahahahah!$"
 
 MauvilleCity_Gym_Text_WattsonGoForthAndEndeavor:
@@ -391,10 +392,11 @@ MauvilleCity_Gym_Text_GymStatueCertified:
 MauvilleCity_Gym_Text_WattsonPreRematch:
 	.string "Wahahahah! {PLAYER}!\n"
 	.string "Back for another jolt?\p"
-	.string "My LOTAD's been growing -- evolved,\n"
-	.string "even!\l"
+	.string "My LOTAD's been growing --\n"
+	.string "evolved, even!\p"
 	.string "ROUTE 102's ponds fizz like nobody's\n"
-	.string "business these days! WAHAHAHAHA!$"
+	.string "business these days!\p"
+	.string "WAHAHAHAHA!$"
 
 MauvilleCity_Gym_Text_WattsonRematchDefeat:
 	.string "Wahahahah!\n"
@@ -402,13 +404,13 @@ MauvilleCity_Gym_Text_WattsonRematchDefeat:
 
 MauvilleCity_Gym_Text_WattsonPostRematch:
 	.string "Electric lily pads from ROUTE 102 --\n"
-	.string "best thing that ever happened\n"
+	.string "best thing that ever happened\l"
 	.string "to MAUVILLE!\p"
 	.string "An old man's gym can still learn\n"
 	.string "new tricks! Wahahahah!$"
 
 MauvilleCity_Gym_Text_WattsonRematchNeedTwoMons:
-	.string "Wahahahah! Hold on there!\n"
+	.string "Wahahahah! Hold on there!\p"
 	.string "You'll need at least two POKéMON\n"
 	.string "for this jolt!$"
 

@@ -101,7 +101,7 @@ const { spawnSync } = require('child_process');
 const tiles = require('./check_object_tiles.cjs');
 const { REGISTERS, validateRows } = require('./lib/beats.cjs');
 const { crossCheck, walkLabels } = require('./check_beats.cjs');
-const { measure, MAX_WIDTH } = require('./check_text_width.cjs');
+const { measure, lostLines, MAX_WIDTH } = require('./check_text_width.cjs');
 
 const ROOT = path.join(__dirname, '..');
 const BEATS_REL = 'scripts/beats.json';
@@ -253,7 +253,9 @@ function lintConfig(cfg) {
     if (text.includes('$')) out.push(`texts ${label}: leave out the final $; new_beat adds it`);
     const forbidden = FORBIDDEN_TEXT.exec(text);
     if (forbidden) out.push(`texts ${label}: forbidden name ${JSON.stringify(forbidden[0])} (v3.6 rule: no {PLAYER}/player/birch/notebook/ink)`);
-    for (const ln of measure([{ lineNo: 1, text: `${payload(text)}$` }], label)) {
+    const parts = [{ lineNo: 1, text: `${payload(text)}$` }];
+    for (const ln of lostLines(parts, label)) out.push(`texts ${label}: line "${ln.text}" is drawn below the window (only a page's first break may be \\n, check_text_width)`);
+    for (const ln of measure(parts, label)) {
       if (ln.text.length > MAX_CHARS) out.push(`texts ${label}: line "${ln.text}" is ${ln.text.length} chars (max ${MAX_CHARS})`);
       if (ln.width > MAX_WIDTH) out.push(`texts ${label}: line "${ln.text}" is ${ln.width}px (max ${MAX_WIDTH}, check_text_width)`);
     }

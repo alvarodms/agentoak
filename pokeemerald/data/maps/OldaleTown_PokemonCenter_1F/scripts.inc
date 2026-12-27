@@ -72,9 +72,9 @@ OldaleTown_PokemonCenter_1F_Text_ChallengeReminder:
 	.string "earning less EXP than usual…\p"
 	.string "That's the level cap. Can't\n"
 	.string "overlevel the local competition.\p"
-	.string "Each GYM BADGE raises the\n"
-	.string "ceiling. A real researcher's\n"
-	.string "journey. Respect.$"
+	.string "Each GYM BADGE raises the ceiling.\n"
+	.string "A real researcher's journey.\p"
+	.string "Respect.$"
 
 OldaleTown_PokemonCenter_1F_Text_NormalReminder:
 	.string "Taking your time with HOENN?\n"

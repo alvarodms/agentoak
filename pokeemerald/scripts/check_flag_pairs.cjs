@@ -22,6 +22,11 @@
 // Fails (exit 1) when a CUSTOM flag is READ with no SET/BOTH, or SET with no READ/BOTH,
 // unless it is in ALLOWLIST with a reason. Unreferenced CUSTOM flags print as INFO.
 //
+// Object flags (C454): setting an object's map.json "flag" HIDES the object. So a flag
+// that means 'this event happened' removes the very person who talks about the event.
+// Every object_events flag must be "0" or start with one of OBJ_FLAG_PREFIXES, unless
+// it is in OBJ_FLAG_ALLOWLIST with a reason.
+//
 // Usage: node scripts/check_flag_pairs.cjs [--selftest]
 //        (run by `make check_flags`, part of `make check_all`)
 
@@ -45,6 +50,14 @@ const POOL_TIERS = [
 
 // flag name -> reason. Only for flags whose read or set side is invisible to a text scan.
 const ALLOWLIST = {};
+
+// Prefixes of flags that only ever mean 'this object is gone' (or a per-visit temp)
+const OBJ_FLAG_PREFIXES = ['FLAG_HIDE_', 'FLAG_ITEM_', 'FLAG_TEMP_', 'FLAG_DECORATION_'];
+// event flag used as an object flag on purpose -> { map, reason }
+const OBJ_FLAG_ALLOWLIST = {
+  FLAG_DEFEATED_METEOR_FALLS_STEVEN: { map: 'MeteorFalls_StevensCave', reason: 'vanilla: STEVEN leaves once beaten' },
+};
+const MIN_OBJECTS = 2000; // floor: catches a broken scan, not objects being removed
 
 const SCAN = [
   { dir: 'data', exts: ['.inc', '.s', '.json'] },
@@ -150,6 +163,37 @@ function findOrphans(customNames, occ, allowlist = ALLOWLIST) {
   return { fails, info, allowlisted };
 }
 
+// [{ map, objects }] -> failure messages for objects hidden by an event flag
+function checkObjectFlags(maps, allowlist = OBJ_FLAG_ALLOWLIST) {
+  const fails = [];
+  const used = new Set();
+  for (const { map, objects } of maps) {
+    for (const o of objects) {
+      const flag = String(o.flag);
+      if (flag === '0' || OBJ_FLAG_PREFIXES.some((p) => flag.startsWith(p))) continue;
+      if (allowlist[flag] && allowlist[flag].map === map) {
+        used.add(flag);
+        continue;
+      }
+      fails.push(
+        `${map}: object ${o.local_id || o.script} (${o.x},${o.y}) has flag ${flag}, so it disappears once that is set. ` +
+          `Use "0" or a ${OBJ_FLAG_PREFIXES.join('/')} flag.`
+      );
+    }
+  }
+  for (const flag of Object.keys(allowlist))
+    if (!used.has(flag)) fails.push(`OBJ_FLAG_ALLOWLIST entry ${flag} is on no object of ${allowlist[flag].map} (stale?)`);
+  return fails;
+}
+
+function readMapObjects() {
+  const mapsDir = path.join(ROOT, 'data/maps');
+  return fs
+    .readdirSync(mapsDir)
+    .filter((d) => fs.existsSync(path.join(mapsDir, d, 'map.json')))
+    .map((map) => ({ map, objects: JSON.parse(fs.readFileSync(path.join(mapsDir, map, 'map.json'), 'utf8')).object_events || [] }));
+}
+
 function walk(dir, exts, out) {
   let entries;
   try {
@@ -218,6 +262,22 @@ function selftest() {
   if (occ.get('FLAG_OBJ').READ.length !== 1) fail('map.json object flag not classified READ');
   if (r.info.join() !== 'FLAG_NOBODY') fail(`unreferenced flag not reported as INFO: [${r.info}]`);
   if (findOrphans([...custom], occ, { FLAG_READ_ONLY: 'x', FLAG_SET_ONLY: 'y' }).fails.length) fail('ALLOWLIST ignored');
+
+  const planted = [
+    {
+      map: 'Planted',
+      objects: [
+        { local_id: 'LOCALID_BAD', x: 1, y: 2, flag: 'FLAG_PLANTED_EVENT' },
+        { local_id: 'LOCALID_GOOD', x: 3, y: 4, flag: 'FLAG_HIDE_PLANTED' },
+        { local_id: 'LOCALID_ALWAYS', x: 5, y: 6, flag: '0' },
+      ],
+    },
+  ];
+  const objFails = checkObjectFlags(planted, {});
+  if (objFails.length !== 1 || !objFails[0].includes('LOCALID_BAD')) fail(`object flags: expected only LOCALID_BAD, got [${objFails}]`);
+  if (checkObjectFlags(planted, { FLAG_PLANTED_EVENT: { map: 'Planted' } }).length) fail('OBJ_FLAG_ALLOWLIST ignored');
+  const stale = checkObjectFlags(planted, { FLAG_PLANTED_EVENT: { map: 'Planted' }, FLAG_GONE: { map: 'Planted' } });
+  if (stale.length !== 1 || !stale[0].includes('FLAG_GONE')) fail('stale OBJ_FLAG_ALLOWLIST entry not reported');
   console.log('check_flag_pairs: selftest OK');
 }
 
@@ -259,13 +319,18 @@ function main() {
   for (const name of r.info) console.log(`INFO ${name} is never referenced outside flags.h`);
   errors.push(...r.fails);
 
+  const maps = readMapObjects();
+  const objectCount = maps.reduce((n, m) => n + m.objects.length, 0);
+  if (objectCount < MIN_OBJECTS) errors.push(`only ${objectCount} map objects found (< ${MIN_OBJECTS}): scan broke?`);
+  errors.push(...checkObjectFlags(maps));
+
   if (errors.length) {
     console.error(`check_flag_pairs: ${errors.length} failure(s):`);
     for (const e of errors) console.error(`  ${e}`);
     process.exit(1);
   }
   console.log(
-    `check_flag_pairs: ${customNames.length} custom flags, all read+set (${r.allowlisted} allowlisted, ${r.info.length} unreferenced)`
+    `check_flag_pairs: ${customNames.length} custom flags, all read+set (${r.allowlisted} allowlisted, ${r.info.length} unreferenced); ${objectCount} map objects, none hidden by an event flag`
   );
 }
 

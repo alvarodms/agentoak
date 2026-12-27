@@ -282,5 +282,5 @@ RustboroCity_Gym_Text_RoxannePostRematch:
 
 RustboroCity_Gym_Text_RoxanneRematchNeedTwoMons:
 	.string "Oh, {PLAYER}! I'd love to battle,\n"
-	.string "but you'll need at least two POKéMON\n"
+	.string "but you'll need at least two POKéMON\l"
 	.string "for the challenge I have prepared.$"

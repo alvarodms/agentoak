@@ -1,0 +1,50 @@
+{
+  "name": "route120-ranger-after-second-wave",
+  "checks": "C454: once the Second Wave has started (FLAG_SECOND_WAVE), the forest ranger is on the Route 120 bridge at 18,16 and talks about it. Until C454 that same flag was his map flag, which hides an object when set, so he vanished just as his story began. He takes the bridge's lower row; the upper row stays open past him",
+  "scenario": {
+    "map": "MAP_ROUTE120",
+    "x": 9,
+    "y": 16,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_SECOND_WAVE",
+      "FLAG_SECOND_WAVE_BIRCH_CALL",
+      "FLAG_HIDE_ROUTE_120_KECLEON_BRIDGE",
+      "FLAG_HIDE_ROUTE_120_KECLEON_BRIDGE_SHADOW",
+      "FLAG_HIDE_ROUTE_120_STEVEN"
+    ],
+    "vars": {
+      "VAR_REPEL_STEP_COUNT": 250
+    },
+    "party": [
+      {
+        "species": "SPECIES_SWELLOW",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "comment": "from the west end of the bridge (9,16, height 4) like a real player: starting on the middle of it (height 15) draws the player underneath" },
+    { "walk": "right", "tiles": 8 },
+    { "comment": "object 45 = the ranger (no LOCALID): the number map_scan prints" },
+    { "expectObject": { "id": 45, "x": 18, "y": 16, "visible": true } },
+    { "screenshot": "ranger-on-the-bridge" },
+    { "face": "right" },
+    { "talk": true },
+    { "expectText": "sense disaster" },
+    { "expectControl": "up" },
+    { "comment": "past him on the upper row, all the way to his other side" },
+    { "walkTo": { "x": 19, "y": 15, "yFirst": true } },
+    { "walk": "down" },
+    { "expectPlayer": { "x": 19, "y": 16 } }
+  ]
+}

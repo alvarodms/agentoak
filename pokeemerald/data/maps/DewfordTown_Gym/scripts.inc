@@ -439,7 +439,7 @@ DewfordTown_Gym_Text_BrawlyPreRematch:
 	.string "A Machop colony migrated to the\n"
 	.string "caves near Dewford.\p"
 	.string "Training with them has taken my\n"
-	.string "team to a whole new level!\n"
+	.string "team to a whole new level!\p"
 	.string "Let's ride this wave!$"
 
 DewfordTown_Gym_Text_BrawlyRematchDefeat:
@@ -450,10 +450,9 @@ DewfordTown_Gym_Text_BrawlyPostRematch:
 	.string "The migration brought fighters\n"
 	.string "from all over the world to Dewford.\p"
 	.string "Training with foreign species…\n"
-	.string "it's like surfing a new break\n"
+	.string "it's like surfing a new break\l"
 	.string "every day!$"
 
 DewfordTown_Gym_Text_BrawlyRematchNeedTwoMons:
-	.string "Yo, {PLAYER}! I'm stoked to\n"
-	.string "battle, but bring at least two\n"
-	.string "POKéMON, yeah?$"
+	.string "Yo, {PLAYER}! I'm stoked,\n"
+	.string "but bring two POKéMON, yeah?$"

@@ -66,14 +66,13 @@ RustboroCity_PokemonCenter_1F_Text_HikerChallenge:
 	.string "That's the level cap - keeps\n"
 	.string "you from getting too far ahead.\p"
 	.string "Win more GYM BADGES and the\n"
-	.string "ceiling goes up. Trust the\n"
-	.string "system!$"
+	.string "ceiling goes up.\p"
+	.string "Trust the system!$"
 
 RustboroCity_PokemonCenter_1F_Text_HikerNormal:
 	.string "I've been hiking all over HOENN.\n"
-	.string "The trails near RUSTBORO are\n"
+	.string "The trails near RUSTBORO are\l"
 	.string "some of the best.\p"
-	.string "ROXANNE's GYM is just north\n"
-	.string "of here if you're looking for\n"
-	.string "a battle!$"
+	.string "ROXANNE's GYM is just north of\n"
+	.string "here if you want a battle!$"
 
