@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { POKEEMERALD_DIR } from "../utils/paths.js";
-import { decodeGameText, parseCharmap } from "./charmap.js";
+import { decodeGameText, offBoxPages, parseCharmap } from "./charmap.js";
 
 const FIXTURE = `
 ' '         = 00
@@ -77,5 +77,37 @@ describe("decodeGameText", () => {
     // "POKéMON" with the accented é and a trailing {PAUSE_UNTIL_PRESS} (FC 09)
     const poke = [0xca, 0xc9, 0xc5, 0x1b, 0xc7, 0xc9, 0xc8];
     expect(decodeGameText(bytes(...poke, 0xfc, 0x09, 0xff), real)).toBe("POKéMON");
+  });
+});
+
+describe("offBoxPages", () => {
+  const [A, E, H, N, L, P] = [0xbb, 0xbf, 0xc2, 0xfe, 0xfa, 0xfb];
+  const lost = (...b: number[]) => offBoxPages(bytes(...b, 0xff)).map(({ page, bytes: line }) => `p${page} ${decodeGameText(line, map)}`);
+
+  it("accepts two lines, and a third one reached by scrolling", () => {
+    expect(lost(A, N, E)).toEqual([]);
+    expect(lost(A, N, E, L, H)).toEqual([]);
+  });
+
+  it("reports the third line of a page that only uses line feeds", () => {
+    expect(lost(A, N, E, N, H)).toEqual(["p1 H"]);
+  });
+
+  it("knows that scrolling makes no room for another line feed", () => {
+    expect(lost(A, N, E, L, A, N, H)).toEqual(["p1 H"]);
+  });
+
+  it("starts each page at the top line and names the page", () => {
+    expect(lost(A, N, E, P, H, N, A)).toEqual([]);
+    expect(lost(A, N, E, P, H, N, A, N, E, H)).toEqual(["p2 EH"]);
+  });
+
+  it("does not read a control code's arguments as line breaks", () => {
+    expect(lost(A, N, E, 0xfc, 0x01, N, H)).toEqual([]);
+    expect(lost(A, N, E, 0xfd, N, 0xf9, N, 0xf8, N, 0xf7, N, H)).toEqual([]);
+  });
+
+  it("ignores whatever follows the end of the text", () => {
+    expect(lost(A, N, E, 0xff, N, N, H)).toEqual([]);
   });
 });

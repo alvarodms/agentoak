@@ -15,5 +15,9 @@
    "playtests":["meteor-falls-colony-sighting-releases","meteor-falls-fang-bag-full","meteor-falls-fang-after-champion","meteor-falls-researcher-after-champion","meteor-falls-researcher-listening","meteor-falls-ex-magma-bag-full"],
    "files":["data/maps/MeteorFalls_1F_1R/scripts.inc"],
    "retiredWords":["echoing through these caves","swollen almost overnight","hurl themselves off cliffs","Brace yourself","The migration is accelerating","scattered deeper into the caves","Go take a closer look"]},
-  {"label":"MeteorFalls_1F_1R_EventScript_ColonyResearcherGift","pages":4,"presses":4}
+  {"label":"MeteorFalls_1F_1R_EventScript_ColonyResearcherGift","pages":4,"presses":4},
+  {"label":"FallarborTown_CozmosHouse_EventScript_CozmoQuestActive","pages":6,"presses":6,
+   "playtests":["cozmo-quest-confession","cozmo-quest-bag-full","cozmo-meteorite-during-quest","cozmo-meteorite-after-quest","cozmo-meteorite-declined"],
+   "files":["data/maps/FallarborTown_CozmosHouse/scripts.inc"],
+   "retiredWords":["carbon dating","CYCLICAL","frequency resonance"]}
 ]

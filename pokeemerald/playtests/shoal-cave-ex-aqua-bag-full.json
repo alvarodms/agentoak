@@ -1,0 +1,71 @@
+{
+  "name": "shoal-cave-ex-aqua-bag-full",
+  "checks": "C456: with a full ITEMS pocket the ex-Aqua grunt in Shoal Cave keeps the RARE CANDY; FLAG_RECKONING_TALKED_SHOAL_CAVE stays false",
+  "scenario": {
+    "map": "MAP_SHOAL_CAVE_LOW_TIDE_ENTRANCE_ROOM",
+    "x": 15,
+    "y": 24,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH"
+    ],
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 990
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "expectObject": {
+        "id": 3,
+        "x": 15,
+        "y": 25,
+        "visible": true
+      }
+    },
+    {
+      "face": "down"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Come back when it's lighter."
+    },
+    {
+      "expectNoText": "The little fighters."
+    },
+    {
+      "expectFlag": {
+        "FLAG_RECKONING_TALKED_SHOAL_CAVE": false
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

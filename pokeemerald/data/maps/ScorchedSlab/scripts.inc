@@ -18,6 +18,7 @@ ScorchedSlab_EventScript_QuestHiker::
 ScorchedSlab_EventScript_HikerQuestActive::
 	msgbox ScorchedSlab_Text_HikerQuestActive, MSGBOX_DEFAULT
 	giveitem ITEM_TM02
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_BIRCH_QUEST_SLAB
 	release
 	end

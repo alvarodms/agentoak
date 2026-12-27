@@ -4,11 +4,12 @@ FallarborTown_CozmosHouse_MapScripts::
 FallarborTown_CozmosHouse_EventScript_ProfCozmo::
 	lock
 	faceplayer
+	@ C456: the METEORITE comes first, so BIRCH's quest can never leave it stuck in the BAG
+	checkitem ITEM_METEORITE
+	goto_if_eq VAR_RESULT, TRUE, FallarborTown_CozmosHouse_EventScript_PlayerHasMeteorite
 	goto_if_set FLAG_BIRCH_QUEST_COZMO, FallarborTown_CozmosHouse_EventScript_CozmoPostQuest
 	goto_if_set FLAG_BIRCH_QUEST_STARTED, FallarborTown_CozmosHouse_EventScript_CozmoQuestActive
 	goto_if_set FLAG_RECEIVED_TM_RETURN, FallarborTown_CozmosHouse_EventScript_GaveMeteorite
-	checkitem ITEM_METEORITE
-	goto_if_eq VAR_RESULT, TRUE, FallarborTown_CozmosHouse_EventScript_PlayerHasMeteorite
 	msgbox FallarborTown_CozmosHouse_Text_MeteoriteWillNeverBeMineNow, MSGBOX_DEFAULT
 	release
 	end
@@ -39,6 +40,10 @@ FallarborTown_CozmosHouse_EventScript_AskForMeteorite::
 FallarborTown_CozmosHouse_EventScript_DeclineGiveMeteorite::
 	setflag FLAG_TEMP_2
 	msgbox FallarborTown_CozmosHouse_Text_CrushedWithDisappointment, MSGBOX_DEFAULT
+	@ C456: saying no must not block BIRCH's quest
+	goto_if_set FLAG_BIRCH_QUEST_COZMO, FallarborTown_CozmosHouse_EventScript_DeclineEnd
+	goto_if_set FLAG_BIRCH_QUEST_STARTED, FallarborTown_CozmosHouse_EventScript_CozmoQuestActive
+FallarborTown_CozmosHouse_EventScript_DeclineEnd::
 	release
 	end
 
@@ -120,9 +125,17 @@ FallarborTown_CozmosHouse_Text_CozmoIsSoHappy:
 
 @ Pokemon Migration Research Quest
 FallarborTown_CozmosHouse_EventScript_CozmoQuestActive::
+	checkitemspace ITEM_PP_MAX
+	goto_if_eq VAR_RESULT, FALSE, FallarborTown_CozmosHouse_EventScript_CozmoNoRoom
 	msgbox FallarborTown_CozmosHouse_Text_CozmoQuestActive, MSGBOX_DEFAULT
 	giveitem ITEM_PP_MAX
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_BIRCH_QUEST_COZMO
+	release
+	end
+
+FallarborTown_CozmosHouse_EventScript_CozmoNoRoom::
+	msgbox FallarborTown_CozmosHouse_Text_CozmoNoRoom, MSGBOX_DEFAULT
 	release
 	end
 
@@ -132,39 +145,23 @@ FallarborTown_CozmosHouse_EventScript_CozmoPostQuest::
 	end
 
 FallarborTown_CozmosHouse_Text_CozmoQuestActive:
-	.string "{PLAYER}! BIRCH called ahead.\n"
-	.string "He said you would come.\p"
-	.string "I have been analyzing the\n"
-	.string "meteorite fragments from\l"
-	.string "METEOR FALLS.\p"
-	.string "The meteorite emits a low\n"
-	.string "frequency resonance. It\l"
-	.string "activates something in\l"
-	.string "certain POKeMON.\p"
-	.string "Dragon types especially.\n"
-	.string "But also other powerful\l"
-	.string "species. As if the meteorite\l"
-	.string "is calling to them.\p"
-	.string "The resonance is CYCLICAL.\n"
-	.string "My carbon dating shows it\l"
-	.string "activates roughly every\l"
-	.string "three hundred years.\p"
-	.string "The current cycle began\n"
-	.string "about eighteen months ago.\l"
-	.string "That matches when the first\l"
-	.string "migrants appeared.\p"
-	.string "The source is deep inside\n"
-	.string "METEOR FALLS. The main\l"
-	.string "meteorite. Not the fragments.\p"
-	.string "Take this for your trouble.$"
+	.string "PROF. COZMO: BIRCH says you're\n"
+	.string "asking about METEOR FALLS.\p"
+	.string "The last people who asked me that\n"
+	.string "were TEAM MAGMA. I told them.\p"
+	.string "…I'd rather tell you.\p"
+	.string "There's a stone, deep inside.\n"
+	.string "It's calling the POKéMON here.\p"
+	.string "Here. Please take this.$"
+
+FallarborTown_CozmosHouse_Text_CozmoNoRoom:
+	.string "PROF. COZMO: BIRCH called ahead.\n"
+	.string "I have something for you.\p"
+	.string "But your BAG is full.\n"
+	.string "Please, make some room.$"
 
 FallarborTown_CozmosHouse_Text_CozmoPostQuest:
-	.string "The resonance frequency is\n"
-	.string "slowly decreasing.\p"
-	.string "Based on my models, it\n"
-	.string "should stabilize within\l"
-	.string "a year.\p"
-	.string "The migration may slow on\n"
-	.string "its own. Nature correcting\l"
-	.string "itself.$"
+	.string "PROF. COZMO: It's getting quieter.\n"
+	.string "The call, I mean.\p"
+	.string "I keep listening for it anyway.$"
 

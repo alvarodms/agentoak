@@ -570,6 +570,14 @@ MossdeepCity_SpaceCenter_2F_EventScript_ResearcherQuestReminder::
 MossdeepCity_SpaceCenter_2F_EventScript_ResearcherQuestReturn::
 	lock
 	faceplayer
+	@ C456: a silent test for room for BOTH gifts, before he speaks. One free slot takes only one of them,
+	@ so put the first in, ask about the second, and take the first out again.
+	additem ITEM_STAR_PIECE, 3
+	goto_if_eq VAR_RESULT, FALSE, MossdeepCity_SpaceCenter_2F_EventScript_ResearcherNoRoom
+	checkitemspace ITEM_RARE_CANDY
+	copyvar VAR_0x8008, VAR_RESULT
+	removeitem ITEM_STAR_PIECE, 3
+	goto_if_eq VAR_0x8008, FALSE, MossdeepCity_SpaceCenter_2F_EventScript_ResearcherNoRoom
 	msgbox MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestReturn, MSGBOX_DEFAULT
 	giveitem ITEM_STAR_PIECE, 3
 	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
@@ -580,12 +588,22 @@ MossdeepCity_SpaceCenter_2F_EventScript_ResearcherQuestReturn::
 	release
 	end
 
+MossdeepCity_SpaceCenter_2F_EventScript_ResearcherNoRoom::
+	msgbox MossdeepCity_SpaceCenter_2F_Text_ResearcherNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
 MossdeepCity_SpaceCenter_2F_EventScript_ResearcherQuestDone::
 	lock
 	faceplayer
 	msgbox MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestDone, MSGBOX_DEFAULT
 	release
 	end
+
+MossdeepCity_SpaceCenter_2F_Text_ResearcherNoRoom:
+	.string "I have a reward for you, but your\n"
+	.string "BAG is full. Make some room.\p"
+	.string "Then tell me about ROUTE 131!$"
 
 MossdeepCity_SpaceCenter_2F_Text_ResearcherQuestOffer:
 	.string "Champion! Perfect timing.\n"

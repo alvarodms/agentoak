@@ -105,11 +105,24 @@ ShoalCave_LowTideEntranceRoom_EventScript_ExAquaGrunt::
 	lock
 	faceplayer
 	goto_if_set FLAG_RECKONING_TALKED_SHOAL_CAVE, ShoalCave_LowTideEntranceRoom_EventScript_ExAquaGruntShort
+	checkitemspace ITEM_RARE_CANDY
+	goto_if_eq VAR_RESULT, FALSE, ShoalCave_LowTideEntranceRoom_EventScript_ExAquaGruntNoRoom
 	msgbox ShoalCave_LowTideEntranceRoom_Text_ExAquaGrunt, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECKONING_TALKED_SHOAL_CAVE
 	release
 	end
+
+ShoalCave_LowTideEntranceRoom_EventScript_ExAquaGruntNoRoom::
+	msgbox ShoalCave_LowTideEntranceRoom_Text_ExAquaGruntNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+ShoalCave_LowTideEntranceRoom_Text_ExAquaGruntNoRoom:
+	.string "...\p"
+	.string "Your BAG's full.\n"
+	.string "Come back when it's lighter.$"
 
 ShoalCave_LowTideEntranceRoom_EventScript_ExAquaGruntShort::
 	msgbox ShoalCave_LowTideEntranceRoom_Text_ExAquaGruntShort, MSGBOX_DEFAULT

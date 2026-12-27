@@ -8,11 +8,23 @@ MeteorFalls_B1F_1R_EventScript_QuestResearcher::
 	goto_if_unset FLAG_BIRCH_QUEST_WEATHER, MeteorFalls_B1F_1R_EventScript_ResearcherDefault
 	goto_if_unset FLAG_BIRCH_QUEST_SLAB, MeteorFalls_B1F_1R_EventScript_ResearcherDefault
 	goto_if_unset FLAG_BIRCH_QUEST_COZMO, MeteorFalls_B1F_1R_EventScript_ResearcherDefault
+	checkitemspace ITEM_RARE_CANDY, 3
+	goto_if_eq VAR_RESULT, FALSE, MeteorFalls_B1F_1R_EventScript_ResearcherNoRoom
 	msgbox MeteorFalls_B1F_1R_Text_ResearcherQuestActive, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 3
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_BIRCH_QUEST_METEOR
 	release
 	end
+
+MeteorFalls_B1F_1R_EventScript_ResearcherNoRoom::
+	msgbox MeteorFalls_B1F_1R_Text_ResearcherNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+MeteorFalls_B1F_1R_Text_ResearcherNoRoom:
+	.string "{PLAYER}! Your BAG is full.\n"
+	.string "Make some room first. Trust me.$"
 
 MeteorFalls_B1F_1R_EventScript_ResearcherDefault::
 	msgbox MeteorFalls_B1F_1R_Text_ResearcherDefault, MSGBOX_DEFAULT

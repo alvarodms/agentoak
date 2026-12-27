@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { ballQuantity, parsePlaytest, type LoadedPlaytest } from "./playtest.js";
+import { BAG_ITEMS_COUNT, parsePlaytest, pocketQuantity, SAVEBLOCK1_ITEMS, type LoadedPlaytest } from "./playtest.js";
 import { PLAYTESTS_DIR } from "./run-playtests.js";
 import { orderBySegments, withSegmentProducers } from "./segments.js";
 import { LAYOUT_COUNT, LAYOUT_EXTRA } from "./state.js";
@@ -92,7 +92,25 @@ describe("segment schema", () => {
   });
 });
 
-describe("ballQuantity", () => {
+describe("expectItemCount", () => {
+  it("parses an item and a count", () => {
+    const parse = (expectItemCount: unknown) => parsePlaytest({ name: "c", checks: "x", scenario: SCENARIO, steps: [{ expectItemCount }] });
+    expect(parse({ item: "ITEM_STAR_PIECE", count: 0 }).steps).toEqual([{ expectItemCount: { item: "ITEM_STAR_PIECE", count: 0 } }]);
+    expect(() => parse({ item: "STAR_PIECE", count: 0 })).toThrow();
+    expect(() => parse({ item: "ITEM_STAR_PIECE", count: -1 })).toThrow();
+  });
+
+  const INCLUDE = path.join(path.dirname(PLAYTESTS_DIR), "include");
+  it.skipIf(!fs.existsSync(INCLUDE))("reads the ITEMS pocket where include/global.h puts it", () => {
+    const globalH = fs.readFileSync(path.join(INCLUDE, "global.h"), "utf8");
+    const offset = globalH.match(/\/\*0x([0-9A-Fa-f]+)\*\/ struct ItemSlot bagPocket_Items\[BAG_ITEMS_COUNT\]/)?.[1] ?? "";
+    expect(parseInt(offset, 16)).toBe(SAVEBLOCK1_ITEMS);
+    const constants = fs.readFileSync(path.join(INCLUDE, "constants", "global.h"), "utf8");
+    expect(Number(constants.match(/#define BAG_ITEMS_COUNT (\d+)/)?.[1])).toBe(BAG_ITEMS_COUNT);
+  });
+});
+
+describe("pocketQuantity", () => {
   it("decodes quantities XORed with the save's encryption key and sums every slot", () => {
     const key = 0x12345678;
     const pocket = Buffer.alloc(16 * 4);
@@ -103,9 +121,9 @@ describe("ballQuantity", () => {
     slot(0, 4, 5);
     slot(1, 1, 1);
     slot(2, 4, 2);
-    expect(ballQuantity(pocket, key, 4)).toBe(7);
-    expect(ballQuantity(pocket, key, 1)).toBe(1);
-    expect(ballQuantity(pocket, key, 3)).toBe(0);
+    expect(pocketQuantity(pocket, key, 4)).toBe(7);
+    expect(pocketQuantity(pocket, key, 1)).toBe(1);
+    expect(pocketQuantity(pocket, key, 3)).toBe(0);
   });
 
   // global.h's /*0xAC*/ comment on encryptionKey is stale in this hack (it sits at 0xB8), so the ROM reports

@@ -58,6 +58,9 @@
   ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  },
+  "retryOn": {
+   "Common_EventScript_ShowBagIsFull": "the pending Reckoning gift was refused: no flag set, so the next talk goes on. Backstop only: checkitemspace already skips the gift when the BAG is full"
   }
  },
  {
@@ -147,6 +150,9 @@
   ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  },
+  "retryOn": {
+   "Common_EventScript_ShowBagIsFull": "the pending Reckoning gift was refused: no flag set, so the next talk goes on. Backstop only: checkitemspace already skips the gift when the BAG is full"
   }
  },
  {
@@ -319,6 +325,9 @@
   ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  },
+  "retryOn": {
+   "Common_EventScript_ShowBagIsFull": "the pending Reckoning gift was refused: no flag set, so the next talk goes on. Backstop only: checkitemspace already skips the gift when the BAG is full"
   }
  },
  {
@@ -381,6 +390,9 @@
   ],
   "playerResolves": {
    "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": "the Changed Three gift in the lab itself (vanilla Johto-starter sequence): state 2 ends when the player leaves the lab (LittlerootTown OnTransition sets 3), state 5 when a ball on the table is picked (6)"
+  },
+  "retryOn": {
+   "Common_EventScript_ShowBagIsFull": "the pending Reckoning gift was refused: no flag set, so the next talk goes on. Backstop only: checkitemspace already skips the gift when the BAG is full"
   }
  },
  {

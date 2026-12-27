@@ -1,0 +1,80 @@
+{
+  "name": "birch-reckoning-bag-full",
+  "checks": "C456: with a full ITEMS pocket Birch skips the Reckoning PP MAX and goes straight on to his quest hook; FLAG_RECKONING_COMPLETE stays false, so the gift is only postponed",
+  "scenario": {
+    "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+    "x": 6,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_HAS_MATCH_CALL",
+      "FLAG_ENABLE_PROF_BIRCH_MATCH_CALL",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_RECKONING_TALKED_MT_CHIMNEY",
+      "FLAG_RECKONING_TALKED_LAVARIDGE",
+      "FLAG_RECKONING_TALKED_METEOR_FALLS",
+      "FLAG_RECKONING_TALKED_SLATEPORT",
+      "FLAG_RECKONING_TALKED_ROUTE128",
+      "FLAG_RECKONING_TALKED_SHOAL_CAVE"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ],
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 990
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "I have been waiting for you."
+    },
+    {
+      "expectNoText": "You've spoken to them,"
+    },
+    {
+      "expectFlag": {
+        "FLAG_RECKONING_COMPLETE": false,
+        "FLAG_BIRCH_QUEST_STARTED": true
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

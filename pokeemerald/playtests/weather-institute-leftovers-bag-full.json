@@ -1,0 +1,70 @@
+{
+  "name": "weather-institute-leftovers-bag-full",
+  "checks": "C456: with a full ITEMS pocket the Weather Institute scientist keeps the LEFTOVERS; FLAG_BIRCH_QUEST_WEATHER stays false",
+  "scenario": {
+    "map": "MAP_ROUTE119_WEATHER_INSTITUTE_2F",
+    "x": 2,
+    "y": 3,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_HIDE_ROUTE_119_TEAM_AQUA",
+      "FLAG_HIDE_WEATHER_INSTITUTE_2F_AQUA_GRUNT_M",
+      "FLAG_RECEIVED_CASTFORM",
+      "FLAG_BIRCH_QUEST_STARTED"
+    ],
+    "vars": {
+      "VAR_WEATHER_INSTITUTE_STATE": 2
+    },
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 990
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "helper, but your BAG is full."
+    },
+    {
+      "expectNoText": "Oh! You are working with"
+    },
+    {
+      "expectFlag": {
+        "FLAG_BIRCH_QUEST_WEATHER": false
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

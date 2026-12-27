@@ -1,0 +1,83 @@
+{
+  "name": "birch-master-ball-pocket-full",
+  "checks": "C456: with all 16 POKé BALL slots taken (POKé BALL 990 + GREAT BALL 594) Birch keeps the MASTER BALL and says so before his speech; FLAG_BIRCH_QUEST_COMPLETE stays false",
+  "scenario": {
+    "map": "MAP_LITTLEROOT_TOWN_PROFESSOR_BIRCHS_LAB",
+    "x": 6,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_HAS_MATCH_CALL",
+      "FLAG_ENABLE_PROF_BIRCH_MATCH_CALL",
+      "FLAG_SYS_NATIONAL_DEX",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_WEATHER",
+      "FLAG_BIRCH_QUEST_SLAB",
+      "FLAG_BIRCH_QUEST_COZMO",
+      "FLAG_BIRCH_QUEST_METEOR"
+    ],
+    "vars": {
+      "VAR_BIRCH_LAB_STATE": 5,
+      "VAR_PETALBURG_GYM_STATE": 7,
+      "VAR_DEX_UPGRADE_JOHTO_STARTER_STATE": 3
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ],
+    "bag": {
+      "ITEM_POKE_BALL": 990,
+      "ITEM_GREAT_BALL": 594
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "maxPresses": 600
+      }
+    },
+    {
+      "expectText": "Make some room and come back."
+    },
+    {
+      "expectNoText": "You found the epicenter?"
+    },
+    {
+      "expectFlag": {
+        "FLAG_BIRCH_QUEST_COMPLETE": false
+      }
+    },
+    {
+      "expectBallCount": {
+        "ball": "ITEM_MASTER_BALL",
+        "count": 0
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

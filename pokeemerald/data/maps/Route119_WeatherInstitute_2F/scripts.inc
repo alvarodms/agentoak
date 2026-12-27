@@ -373,11 +373,23 @@ Route119_WeatherInstitute_2F_Text_NoAbnormalWeather:
 
 @ Pokemon Migration Research Quest
 Route119_WeatherInstitute_2F_EventScript_ScientistQuestActive::
+	checkitemspace ITEM_LEFTOVERS
+	goto_if_eq VAR_RESULT, FALSE, Route119_WeatherInstitute_2F_EventScript_ScientistNoRoom
 	msgbox Route119_WeatherInstitute_2F_Text_ScientistQuestActive, MSGBOX_DEFAULT
 	giveitem ITEM_LEFTOVERS
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_BIRCH_QUEST_WEATHER
 	release
 	end
+
+Route119_WeatherInstitute_2F_EventScript_ScientistNoRoom::
+	msgbox Route119_WeatherInstitute_2F_Text_ScientistNoRoom, MSGBOX_DEFAULT
+	release
+	end
+
+Route119_WeatherInstitute_2F_Text_ScientistNoRoom:
+	.string "I have something for PROF. BIRCH's\n"
+	.string "helper, but your BAG is full.$"
 
 Route119_WeatherInstitute_2F_EventScript_ScientistPostQuest::
 	msgbox Route119_WeatherInstitute_2F_Text_ScientistPostQuest, MSGBOX_DEFAULT

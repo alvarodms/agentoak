@@ -1,0 +1,14 @@
+[
+  {"label":"MossdeepCity_SpaceCenter_2F_EventScript_ResearcherQuestReturn","item":"ITEM_RARE_CANDY","rule":2,"why":"C456: he tests for room for both gifts before he speaks (additem, checkitemspace, removeitem), so the second one is never refused. playtests/mossdeep-signal-one-slot.json"},
+  {"label":"SlateportCity_PokemonFanClub_EventScript_GiveRedScarf","item":"ITEM_RED_SCARF","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NoRoomForScarf before the flag is set."},
+  {"label":"SlateportCity_PokemonFanClub_EventScript_GiveBlueScarf","item":"ITEM_BLUE_SCARF","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NoRoomForScarf before the flag is set."},
+  {"label":"SlateportCity_PokemonFanClub_EventScript_GivePinkScarf","item":"ITEM_PINK_SCARF","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NoRoomForScarf before the flag is set."},
+  {"label":"SlateportCity_PokemonFanClub_EventScript_GiveGreenScarf","item":"ITEM_GREEN_SCARF","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NoRoomForScarf before the flag is set."},
+  {"label":"SlateportCity_PokemonFanClub_EventScript_GiveYellowScarf","item":"ITEM_YELLOW_SCARF","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NoRoomForScarf before the flag is set."},
+  {"label":"Route109_SeashoreHouse_EventScript_BuySodaPop","item":"ITEM_SODA_POP","rule":1,"why":"Vanilla: checkitemspace sends a full Bag to NotEnoughSpace before the money is taken."},
+  {"label":"Route124_DivingTreasureHuntersHouse_EventScript_TradeShard","item":"VAR_0x8009","rule":1,"why":"Vanilla: TryTradeShard only comes here with room for the stone, or with a single shard whose slot is freed by the removeitem just above."},
+  {"label":"BerryBlender_EventScript_Blender1GiveSpareBerry","item":"ITEM_PECHA_BERRY","rule":1,"why":"Vanilla: only reached when the player has no BERRIES at all, so the BERRIES pocket is empty."},
+  {"label":"BerryBlender_EventScript_ExpertMGiveBerry","item":"ITEM_PECHA_BERRY","rule":1,"why":"Vanilla: only reached when the player has no BERRIES at all, so the BERRIES pocket is empty."},
+  {"label":"LittlerootTown_EventScript_GiveRunningShoes","item":"ITEM_POKE_BALL","rule":1,"why":"Given the first time the player leaves town with the POKéDEX, before any MART sells POKé BALLS, so the 16 ball slots cannot be full."},
+  {"label":"MysteryGiftScript_BattleCard","item":"ITEM_POTION","rule":1,"why":"Known loss: vanilla Mystery Gift script, copied to RAM and run with the v-commands, so a goto to the common Bag-full script does not fit. Needs a Mystery Gift event to reach."}
+]

@@ -1,0 +1,82 @@
+{
+  "name": "desert-underpass-fossil-bag-full",
+  "checks": "C456: the second fossil in the Desert Underpass is never lost: fossils go to the KEY ITEMS pocket, so three key items at 990 fill its 30 slots (no real save gets there); the bag-full text shows, the fossil stays on the ground and control comes back",
+  "scenario": {
+    "map": "MAP_DESERT_UNDERPASS",
+    "x": 11,
+    "y": 12,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_CHOSE_ROOT_FOSSIL"
+    ],
+    "clearFlags": [
+      "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL"
+    ],
+    "bag": {
+      "ITEM_OLD_ROD": 990,
+      "ITEM_COIN_CASE": 990,
+      "ITEM_ITEMFINDER": 990
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "a scenario tile stops at x 127, so warp to the fossil"
+    },
+    {
+      "warp": {
+        "map": "MAP_DESERT_UNDERPASS",
+        "x": 132,
+        "y": 11
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "Too bad!"
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_UNDERPASS_FOSSIL",
+        "x": 132,
+        "y": 10,
+        "visible": true
+      }
+    },
+    {
+      "expectFlag": {
+        "FLAG_HIDE_DESERT_UNDERPASS_FOSSIL": false
+      }
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

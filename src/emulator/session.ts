@@ -11,7 +11,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { POKEEMERALD_DIR } from "../utils/paths.js";
-import { decodeGameText, loadCharmap, type Charmap } from "./charmap.js";
+import { decodeGameText, loadCharmap, offBoxPages, type Charmap } from "./charmap.js";
 import { ConstantNames, resolveConstants } from "./constants.js";
 import { MgbaDriver, driverBinary } from "./driver.js";
 import { LAYOUT_VERSION, SAVEBLOCK1_REGISTERED_ITEM, resolveScenario, writeScenarioRom, type Scenario } from "./scenario.js";
@@ -361,6 +361,12 @@ export class EmulatorSession {
   async readText(where: number | string, maxLength = MAX_TEXT): Promise<string> {
     const address = typeof where === "number" ? where : this.symbols.address(where);
     return decodeGameText(await this.read(address, maxLength), this.charmap);
+  }
+
+  /** The lines of the text at `address` that a two-line message box draws below itself, readable (offBoxPages). */
+  async readOffBoxLines(address: number): Promise<{ page: number; text: string }[]> {
+    const lost = offBoxPages(await this.read(address, MAX_TEXT));
+    return lost.map(({ page, bytes }) => ({ page, text: decodeGameText(bytes, this.charmap) })).filter((l) => l.text.trim());
   }
 
   /**

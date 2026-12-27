@@ -1173,6 +1173,9 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchQuestCheck::
 	goto_if_unset FLAG_RECKONING_TALKED_SLATEPORT, BirchLab_ReckoningCheckDone
 	goto_if_unset FLAG_RECKONING_TALKED_ROUTE128, BirchLab_ReckoningCheckDone
 	goto_if_unset FLAG_RECKONING_TALKED_SHOAL_CAVE, BirchLab_ReckoningCheckDone
+	@ C456: a full BAG only postpones this gift; the rest of BIRCH's talk goes on
+	checkitemspace ITEM_PP_MAX
+	goto_if_eq VAR_RESULT, FALSE, BirchLab_ReckoningCheckDone
 	goto BirchLab_EventScript_ReckoningAcknowledge
 BirchLab_ReckoningCheckDone:
 	@ C358 red ink offer; Reckoning payoff above still comes first
@@ -1201,11 +1204,27 @@ LittlerootTown_ProfessorBirchsLab_EventScript_BirchRemind::
 	end
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchRewardMasterBall::
+	checkitemspace ITEM_MASTER_BALL
+	goto_if_eq VAR_RESULT, FALSE, BirchLab_EventScript_NoRoomForGift
 	msgbox LittlerootTown_ProfessorBirchsLab_Text_BirchQuestComplete, MSGBOX_DEFAULT
 	giveitem ITEM_MASTER_BALL
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_BIRCH_QUEST_COMPLETE
 	release
 	end
+
+@ C456: BIRCH's quest rewards check for room before the speech and come here if there is none.
+@ Nothing is set, so the next talk offers the reward again.
+BirchLab_EventScript_NoRoomForGift::
+	msgbox BirchLab_Text_NoRoomForGift, MSGBOX_DEFAULT
+	release
+	end
+
+BirchLab_Text_NoRoomForGift:
+	.string "PROF. BIRCH: {PLAYER}, your BAG\n"
+	.string "is full!\p"
+	.string "Make some room and come back.\n"
+	.string "I have something for you.$"
 
 LittlerootTown_ProfessorBirchsLab_EventScript_BirchPostQuest::
 	goto_if_set FLAG_MIGRATION_TRACKER_STAGE3, BirchLab_EventScript_MigrationComplete
@@ -1384,9 +1403,12 @@ BirchLab_MigS1_Skip10::
 	end
 
 BirchLab_EventScript_MigrationS1Complete::
-	setflag FLAG_MIGRATION_TRACKER_STAGE1
+	checkitemspace ITEM_RARE_CANDY, 3
+	goto_if_eq VAR_RESULT, FALSE, BirchLab_EventScript_NoRoomForGift
 	msgbox BirchLab_Text_MigrationS1Complete, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY, 3
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_MIGRATION_TRACKER_STAGE1
 	release
 	end
 
@@ -1437,9 +1459,12 @@ BirchLab_MigS2_Skip6::
 	end
 
 BirchLab_EventScript_MigrationS2Complete::
-	setflag FLAG_MIGRATION_TRACKER_STAGE2
+	checkitemspace ITEM_PP_MAX, 2
+	goto_if_eq VAR_RESULT, FALSE, BirchLab_EventScript_NoRoomForGift
 	msgbox BirchLab_Text_MigrationS2Complete, MSGBOX_DEFAULT
 	giveitem ITEM_PP_MAX, 2
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_MIGRATION_TRACKER_STAGE2
 	release
 	end
 
@@ -1502,9 +1527,12 @@ BirchLab_EventScript_MigrationS3NotYet::
 	end
 
 BirchLab_EventScript_MigrationS3Complete::
-	setflag FLAG_MIGRATION_TRACKER_STAGE3
+	checkitemspace ITEM_SHELL_BELL
+	goto_if_eq VAR_RESULT, FALSE, BirchLab_EventScript_NoRoomForGift
 	msgbox BirchLab_Text_MigrationS3Complete, MSGBOX_DEFAULT
 	giveitem ITEM_SHELL_BELL
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_MIGRATION_TRACKER_STAGE3
 	release
 	end
 
@@ -2199,9 +2227,10 @@ BirchLab_Text_NormalModeSelected:
 @ =============================================================
 
 BirchLab_EventScript_ReckoningAcknowledge::
-	setflag FLAG_RECKONING_COMPLETE
 	msgbox BirchLab_Text_ReckoningAcknowledge, MSGBOX_DEFAULT
 	giveitem ITEM_PP_MAX
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_RECKONING_COMPLETE
 	msgbox BirchLab_Text_ReckoningGift, MSGBOX_DEFAULT
 	release
 	end

@@ -28,13 +28,32 @@ SkyPillar_3F_Text_AncientMural:
 
 SkyPillar_3F_EventScript_DraconidKaelen::
 	trainerbattle_single TRAINER_DRACONID_KAELEN, SkyPillar_3F_Text_DraconidKaelenIntro, SkyPillar_3F_Text_DraconidKaelenDefeat, SkyPillar_3F_EventScript_DraconidKaelenPostBattle
+	goto_if_unset FLAG_HIDE_SKY_PILLAR_DRACONID, SkyPillar_3F_EventScript_DraconidKaelenScaleWaiting
 	msgbox SkyPillar_3F_Text_DraconidKaelenPostBattle2, MSGBOX_DEFAULT
+	release
 	end
 
 SkyPillar_3F_EventScript_DraconidKaelenPostBattle:
 	msgbox SkyPillar_3F_Text_DraconidKaelenPostBattle1, MSGBOX_DEFAULT
+	goto SkyPillar_3F_EventScript_DraconidKaelenGiveScale
+	end
+
+@ C456: beaten, but the BAG was full: he stays until the scale is taken
+SkyPillar_3F_EventScript_DraconidKaelenScaleWaiting::
+	msgbox SkyPillar_3F_Text_DraconidKaelenScaleWaiting, MSGBOX_DEFAULT
+	goto SkyPillar_3F_EventScript_DraconidKaelenGiveScale
+	end
+
+SkyPillar_3F_EventScript_DraconidKaelenGiveScale::
 	giveitem ITEM_DRAGON_SCALE
+	goto_if_eq VAR_RESULT, FALSE, SkyPillar_3F_EventScript_DraconidKaelenNoRoom
 	setflag FLAG_HIDE_SKY_PILLAR_DRACONID
+	release
+	end
+
+SkyPillar_3F_EventScript_DraconidKaelenNoRoom::
+	msgbox SkyPillar_3F_Text_DraconidKaelenNoRoom, MSGBOX_DEFAULT
+	release
 	end
 
 SkyPillar_3F_Text_DraconidKaelenIntro:
@@ -58,6 +77,13 @@ SkyPillar_3F_Text_DraconidKaelenPostBattle1:
 	.string "And beware its speed... it strikes\n"
 	.string "before you can think to react.\p"
 	.string "Take this. You have earned it.$"
+
+SkyPillar_3F_Text_DraconidKaelenScaleWaiting:
+	.string "Take this. You have earned it.$"
+
+SkyPillar_3F_Text_DraconidKaelenNoRoom:
+	.string "Your BAG is full. I will wait.\n"
+	.string "I have waited years already.$"
 
 SkyPillar_3F_Text_DraconidKaelenPostBattle2:
 	.string "Go. The summit awaits.\p"

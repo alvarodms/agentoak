@@ -43,6 +43,9 @@ export const PLAYTEST_OUT_DIR = path.join(ARTIFACTS_DIR, "playtests");
 
 export const SWEEP_OUT_DIR = path.join(ARTIFACTS_DIR, "playtests-sweep");
 
+const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
+const SLOWEST = 10;
+
 export function formatReport(results: PlaytestResult[]): string {
   const failed = results.filter((r) => !r.passed);
   const lines = [
@@ -50,10 +53,24 @@ export function formatReport(results: PlaytestResult[]): string {
     "",
     `${results.length - failed.length}/${results.length} passed.`,
     "",
-    "| | Playtest | Checks | Frames |",
-    "|---|---|---|---|",
-    ...results.map((r) => `| ${r.passed ? "✅" : "❌"} | \`${r.name}\` | ${r.checks.replace(/\|/g, "\\|")} | ${r.frames} |`),
+    "| | Playtest | Checks | Frames | Time |",
+    "|---|---|---|---|---|",
+    ...results.map((r) => `| ${r.passed ? "✅" : "❌"} | \`${r.name}\` | ${r.checks.replace(/\|/g, "\\|")} | ${r.frames} | ${seconds(r.ms)} |`),
   ];
+  if (results.length > SLOWEST) {
+    const slowest = [...results].sort((a, b) => b.ms - a.ms).slice(0, SLOWEST);
+    const total = results.reduce((sum, r) => sum + r.ms, 0);
+    lines.push(
+      "",
+      "## Ten slowest playtests",
+      "",
+      `Run times add up to ${seconds(total)}; with several jobs the suite takes less.`,
+      "",
+      "| Playtest | Time | Frames |",
+      "|---|---|---|",
+      ...slowest.map((r) => `| \`${r.name}\` | ${seconds(r.ms)} | ${r.frames} |`),
+    );
+  }
   for (const r of failed) {
     lines.push(
       "",
@@ -279,8 +296,7 @@ async function main(): Promise<void> {
     return;
   }
   const failed = results.filter((r) => !r.passed).length;
-  const seconds = ((Date.now() - started) / 1000).toFixed(1);
-  console.log(`\n${results.length - failed}/${results.length} passed in ${seconds} s (${jobs} job${jobs === 1 ? "" : "s"}). Report: ${path.relative(process.cwd(), PLAYTEST_OUT_DIR)}/report.md`);
+  console.log(`\n${results.length - failed}/${results.length} passed in ${seconds(Date.now() - started)} (${jobs} job${jobs === 1 ? "" : "s"}). Report: ${path.relative(process.cwd(), PLAYTEST_OUT_DIR)}/report.md`);
   process.exitCode = failed ? 1 : 0;
 }
 
@@ -303,8 +319,7 @@ async function sweepMain(opts: SweepOptions, started: number): Promise<void> {
     return;
   }
   console.log(`\n${formatSweep(summaries)}`);
-  const seconds = ((Date.now() - started) / 1000).toFixed(1);
-  console.log(`${results.length} runs in ${seconds} s (${opts.jobs} jobs). Report: ${path.relative(process.cwd(), SWEEP_OUT_DIR)}/sweep.md`);
+  console.log(`${results.length} runs in ${seconds(Date.now() - started)} (${opts.jobs} jobs). Report: ${path.relative(process.cwd(), SWEEP_OUT_DIR)}/sweep.md`);
   process.exitCode = sweepFailed(summaries) ? 1 : 0;
 }
 

@@ -1,0 +1,113 @@
+{
+  "name": "mossdeep-signal-one-slot",
+  "checks": "C456: with one free slot (29 of 30 taken) the Space Center researcher has two gifts and room for one: he asks for room before he speaks, FLAG_QUEST_MOSSDEEP_COMPLETE stays false and his silent room test leaves no STAR PIECE behind",
+  "scenario": {
+    "map": "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F",
+    "x": 5,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_DEFEATED_MAGMA_SPACE_CENTER",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_TEAM_MAGMA",
+      "FLAG_HIDE_MOSSDEEP_CITY_SPACE_CENTER_2F_STEVEN",
+      "FLAG_PRIMAL_CRISIS_RESOLVED",
+      "FLAG_QUEST_MOSSDEEP_STARTED",
+      "FLAG_QUEST_MOSSDEEP_INVESTIGATED"
+    ],
+    "clearFlags": [
+      "FLAG_QUEST_MOSSDEEP_COMPLETE",
+      "FLAG_QUEST_DEOXYS_STARTED",
+      "FLAG_QUEST_DEOXYS_INVESTIGATED",
+      "FLAG_QUEST_DEOXYS_COMPLETE",
+      "FLAG_QUEST_RESONANCE_STARTED",
+      "FLAG_QUEST_RESONANCE_COMPLETE",
+      "FLAG_RESONANCE_RESIDUE_MOSSDEEP",
+      "FLAG_QUEST_COSMIC_STARTED",
+      "FLAG_QUEST_COSMIC_COMPLETE"
+    ],
+    "vars": {
+      "VAR_MOSSDEEP_CITY_STATE": 3,
+      "VAR_MOSSDEEP_SPACE_CENTER_STATE": 3
+    },
+    "party": [
+      {
+        "species": "SPECIES_LAPRAS",
+        "level": 60
+      }
+    ],
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 891
+    }
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "he wanders one tile: see mossdeep-signal-turn-in"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "warp": {
+        "map": "MAP_MOSSDEEP_CITY_SPACE_CENTER_2F",
+        "x": 5,
+        "y": 5
+      }
+    },
+    {
+      "expectObject": {
+        "id": "LOCALID_SPACE_CENTER_2F_SCIENTIST",
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "face": "down"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "BAG is full. Make some room."
+    },
+    {
+      "expectNoText": "Stars? In broad daylight?"
+    },
+    {
+      "expectFlag": {
+        "FLAG_QUEST_MOSSDEEP_COMPLETE": false
+      }
+    },
+    {
+      "expectItemCount": {
+        "item": "ITEM_STAR_PIECE",
+        "count": 0
+      }
+    },
+    {
+      "expectItemCount": {
+        "item": "ITEM_SUPER_POTION",
+        "count": 891
+      }
+    },
+    {
+      "expectControl": "left"
+    }
+  ]
+}

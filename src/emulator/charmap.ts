@@ -106,6 +106,61 @@ export function encodeGameText(text: string, charmap: Charmap): Uint8Array {
   return Uint8Array.from(out);
 }
 
+/** Argument bytes that follow the byte at `i` when it is a control code or placeholder; 0 for plain text. */
+function argumentBytes(bytes: Uint8Array, i: number): number {
+  switch (bytes[i]) {
+    case EXT_CTRL_CODE_BEGIN:
+      return EXT_CTRL_CODE_LENGTHS[bytes[i + 1]] ?? 1;
+    case PLACEHOLDER_BEGIN:
+    case CHAR_KEYPAD_ICON:
+    case CHAR_EXTRA_SYMBOL:
+    case CHAR_DYNAMIC:
+      return 1;
+    default:
+      return 0;
+  }
+}
+
+/** Lines the message box shows at once. */
+const BOX_LINES = 2;
+
+/** A line drawn below the message box, where nobody sees it. */
+export interface OffBoxLine {
+  /** 1 for the text before the first \p. */
+  page: number;
+  /** The line's raw bytes, for decodeGameText. */
+  bytes: Uint8Array;
+}
+
+/**
+ * Lines of a text that a two-line message box draws out of sight (C456). \n moves the cursor down a row,
+ * \l scrolls (the cursor stays on its row) and \p starts a new page at row 1, so only the first break
+ * of a page may be \n. Same rule as lostLines in pokeemerald/scripts/check_text_width.cjs.
+ */
+export function offBoxPages(bytes: Uint8Array): OffBoxLine[] {
+  const lost: OffBoxLine[] = [];
+  let page = 1;
+  let row = 1;
+  let start = 0;
+  const endLine = (end: number) => {
+    if (row > BOX_LINES && end > start) lost.push({ page, bytes: bytes.slice(start, end) });
+    start = end + 1;
+  };
+  let i = 0;
+  for (; i < bytes.length && bytes[i] !== EOS; i += 1 + argumentBytes(bytes, i)) {
+    const b = bytes[i];
+    if (b !== CHAR_NEWLINE && b !== CHAR_PROMPT_SCROLL && b !== CHAR_PROMPT_CLEAR) continue;
+    endLine(i);
+    if (b === CHAR_NEWLINE) row++;
+    else if (b === CHAR_PROMPT_CLEAR) {
+      page++;
+      row = 1;
+    }
+  }
+  endLine(Math.min(i, bytes.length));
+  return lost;
+}
+
 /**
  * Decodes bytes up to EOS (0xFF) or the end of the buffer.
  *
@@ -132,15 +187,11 @@ export function decodeGameText(bytes: Uint8Array, charmap: Charmap): string {
         out += `{${charmap.placeholders.get(id) ?? `PLACEHOLDER_${id}`}}`;
         break;
       }
-      case EXT_CTRL_CODE_BEGIN: {
-        const code = bytes[i + 1];
-        i += EXT_CTRL_CODE_LENGTHS[code] ?? 1;
-        break;
-      }
+      case EXT_CTRL_CODE_BEGIN:
       case CHAR_KEYPAD_ICON:
       case CHAR_EXTRA_SYMBOL:
       case CHAR_DYNAMIC:
-        i += 1; // one argument byte; the icon itself carries no text
+        i += argumentBytes(bytes, i); // formatting and icons carry no text
         break;
       default:
         out += charmap.glyphs.get(b) ?? `{0x${b.toString(16).padStart(2, "0")}}`;

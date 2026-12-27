@@ -1,0 +1,119 @@
+{
+  "name": "cozmo-meteorite-after-quest",
+  "checks": "C456: the stuck save: a player who finished Cozmo's part of Birch's quest with the METEORITE still in the BAG can hand it over and gets TM27",
+  "scenario": {
+    "map": "MAP_FALLARBOR_TOWN_COZMOS_HOUSE",
+    "x": 6,
+    "y": 5,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_RECEIVED_POKEDEX_FROM_BIRCH",
+      "FLAG_RECEIVED_FIELD_NOTES",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_BADGE05_GET",
+      "FLAG_BADGE06_GET",
+      "FLAG_BADGE07_GET",
+      "FLAG_BADGE08_GET",
+      "FLAG_RESCUED_BIRCH",
+      "FLAG_BIRCH_QUEST_STARTED",
+      "FLAG_BIRCH_QUEST_COZMO"
+    ],
+    "clearFlags": [
+      "FLAG_HIDE_FALLARBOR_HOUSE_PROF_COZMO"
+    ],
+    "bag": {
+      "ITEM_METEORITE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_SALAMENCE",
+        "level": 60
+      }
+    ]
+  },
+  "steps": [
+    {
+      "waitFor": "overworld",
+      "maxFrames": 120
+    },
+    {
+      "comment": "COZMO wanders one tile: the seed fixes his rolls and the warp puts him back on 6,4 before each talk"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "warp": {
+        "map": "MAP_FALLARBOR_TOWN_COZMOS_HOUSE",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "expectObject": {
+        "id": 1,
+        "x": 6,
+        "y": 4
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": {
+        "answers": [
+          "yes"
+        ]
+      }
+    },
+    {
+      "expectText": [
+        "Could it be?",
+        "This TM, it represents"
+      ]
+    },
+    {
+      "expectFlag": {
+        "FLAG_RECEIVED_TM_RETURN": true
+      }
+    },
+    {
+      "expectControl": "down"
+    },
+    {
+      "seedRng": 1
+    },
+    {
+      "warp": {
+        "map": "MAP_FALLARBOR_TOWN_COZMOS_HOUSE",
+        "x": 6,
+        "y": 5
+      }
+    },
+    {
+      "expectObject": {
+        "id": 1,
+        "x": 6,
+        "y": 4
+      }
+    },
+    {
+      "face": "up"
+    },
+    {
+      "talk": true
+    },
+    {
+      "expectText": "It's getting quieter"
+    },
+    {
+      "expectControl": "down"
+    }
+  ]
+}

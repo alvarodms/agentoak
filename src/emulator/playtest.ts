@@ -500,6 +500,8 @@ const StepSchema = z.union([
   z.strictObject({ expectPartyCount: z.number().int().min(0).max(6) }),
   /** How many of one ball the Poké Balls pocket holds (0 when absent). C432: one ball fewer after a catch. */
   z.strictObject({ expectBallCount: z.strictObject({ ball: z.string().regex(/^ITEM_[A-Z0-9_]+$/), count: z.number().int().min(0) }) }),
+  /** How many of one item the ITEMS pocket holds, over all its slots (0 when absent). C456: a room test leaves nothing behind. */
+  z.strictObject({ expectItemCount: z.strictObject({ item: z.string().regex(/^ITEM_[A-Z0-9_]+$/), count: z.number().int().min(0) }) }),
   /**
    * Carried save (C432): write the game as it is now (ROM copy + savestate) under this name, for a later
    * playtest's "fromSegment". Only on the free overworld, like warp.
@@ -998,8 +1000,16 @@ async function runStep(
     const { ball, count } = step.expectBallCount;
     const sb1 = await s.deref("gSaveBlock1Ptr");
     const key = await s.encryptionKey();
-    const got = ballQuantity(await s.read(sb1 + SAVEBLOCK1_POKEBALLS, BAG_POKEBALLS_COUNT * 4), key, s.constant(ball));
+    const got = pocketQuantity(await s.read(sb1 + SAVEBLOCK1_POKEBALLS, BAG_POKEBALLS_COUNT * 4), key, s.constant(ball));
     if (got !== count) fail(`bag has ${got} ${ball}, expected ${count}`);
+    return;
+  }
+
+  if ("expectItemCount" in step) {
+    const { item, count } = step.expectItemCount;
+    const sb1 = await s.deref("gSaveBlock1Ptr");
+    const got = pocketQuantity(await s.read(sb1 + SAVEBLOCK1_ITEMS, BAG_ITEMS_COUNT * 4), await s.encryptionKey(), s.constant(item));
+    if (got !== count) fail(`the ITEMS pocket has ${got} ${item}, expected ${count}`);
     return;
   }
 
@@ -2851,11 +2861,14 @@ export const BAG_POSITION = { pocket: 5, cursorPosition: 8, scrollPosition: 18 }
 /** Offset of bagPocket_PokeBalls in struct SaveBlock1 (include/global.h marks it 0x650; a unit test checks). */
 export const SAVEBLOCK1_POKEBALLS = 0x650;
 const BAG_POKEBALLS_COUNT = 16;
+/** Offset of bagPocket_Items in struct SaveBlock1 (include/global.h marks it 0x560; a unit test checks). */
+export const SAVEBLOCK1_ITEMS = 0x560;
+export const BAG_ITEMS_COUNT = 30;
 const BALLS_POCKET = 1;
 const B_OUTCOME_CAUGHT = 7;
 
 /** Total quantity of `itemId` in a bag pocket (ItemSlot {u16 id, u16 quantity ^ key}, item.c GetBagItemQuantity). */
-export function ballQuantity(pocket: Buffer, encryptionKey: number, itemId: number): number {
+export function pocketQuantity(pocket: Buffer, encryptionKey: number, itemId: number): number {
   let total = 0;
   for (let i = 0; i * 4 + 4 <= pocket.length; i++) {
     if (pocket.readUInt16LE(i * 4) === itemId) total += (pocket.readUInt16LE(i * 4 + 2) ^ encryptionKey) & 0xffff;
@@ -2942,6 +2955,13 @@ export const talkStopsAt = (box: string, until: readonly string[]): boolean =>
 /** Frames a talk `until` stop waits, without pressing anything, so the box finishes printing (mid speed). */
 const TALK_UNTIL_SETTLE_FRAMES = 300;
 
+/** Fails when the message box now printing `buffer` draws a line below itself, where the player never sees it (C456). */
+async function checkOnBox(s: EmulatorSession, buffer: number): Promise<void> {
+  if (!(await fieldBoxOpen(s))) return; // some other window printed this text
+  const [lost] = await s.readOffBoxLines(buffer);
+  if (lost) fail(`talk: page ${lost.page} draws ${JSON.stringify(lost.text)} below the message box: only the first line break of a page may be \\n, use \\l or \\p after it`);
+}
+
 /**
  * Starts the script ("press": A to interact; "resume": pick it up after a
  * battle; "none": already running, e.g. from useKeyItem), then keeps pressing A until the field script ends
@@ -2990,6 +3010,7 @@ async function talk(
     if (text.trim() && text !== last) {
       boxes.push(text);
       last = text;
+      await checkOnBox(s, buffer);
     }
     if (until && text.trim() && talkStopsAt(text, until)) {
       await s.run(TALK_UNTIL_SETTLE_FRAMES);

@@ -268,6 +268,15 @@ describe("formatReport", () => {
     expect(report).toContain("step 3");
     expect(report).toContain("Hi / there");
   });
+
+  it("shows each run time, and lists the ten slowest once there are more than ten", () => {
+    const run = (n: number) => ({ ...base, name: `t${n}`, ms: n * 1000 });
+    const eleven = Array.from({ length: 11 }, (_, i) => run(i + 1));
+    expect(formatReport(eleven.slice(0, 10))).not.toContain("slowest");
+    const [, slowest] = formatReport(eleven).split("## Ten slowest playtests");
+    expect(formatReport(eleven)).toContain("| `t1` | x \\| y | 10 | 1.0 s |");
+    expect(slowest.match(/`t\d+`/g)).toEqual([11, 10, 9, 8, 7, 6, 5, 4, 3, 2].map((n) => `\`t${n}\``));
+  });
 });
 
 const GLOBAL_H = path.join(path.dirname(PLAYTESTS_DIR), "include", "global.h");

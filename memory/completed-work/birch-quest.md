@@ -60,5 +60,7 @@
 - Stages 1-3 are non-linear; Stage 4 requires all three; Stage 5 requires Stage 4
 - Reckoning check is at the VERY TOP of BirchQuestCheck, before Johto starter and all other checks
 
+- **C456**: every gift in both quests now checks for room before its speech and sets its flag only once the item is in the Bag: [c456-gifts-that-wait.md](c456-gifts-that-wait.md). Cozmo's texts were rewritten.
+
 ## Index row (moved verbatim from completed-work.md C380)
 - **Cycles**: **84**, **96** · **Files**: 12 (flags + 6 scripts + 2 map.json + birch_pc.c + specials.inc)
