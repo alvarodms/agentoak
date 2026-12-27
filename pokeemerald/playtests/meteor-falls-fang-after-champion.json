@@ -1,0 +1,46 @@
+{
+  "name": "meteor-falls-fang-after-champion",
+  "checks": "C455: a DRAGON FANG left unclaimed before the League is still given afterwards: the first talk is the gift, and the postgame speeches start with the second",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 13,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_METEOR_FALLS_COLONY_EVENT"
+    ],
+    "vars": {
+      "VAR_METEOR_FALLS_STATE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_CROBAT",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "face": "left" },
+    { "talk": true },
+    { "expectText": "It knocked this loose" },
+    { "expectText": "DRAGON FANG" },
+    { "expectNoText": "You're back" },
+    { "expectFlag": {"FLAG_METEOR_FALLS_DRAGON_FANG": true, "FLAG_BAGON_COLONY_CALLBACK": false} },
+    { "talk": true },
+    { "expectText": "choosing to stay" },
+    { "expectNoText": "DRAGON FANG" },
+    { "expectFlag": {"FLAG_BAGON_COLONY_CALLBACK": true} },
+    { "expectControl": "right" }
+  ]
+}

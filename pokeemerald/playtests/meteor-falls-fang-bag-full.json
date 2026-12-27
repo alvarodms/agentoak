@@ -1,0 +1,49 @@
+{
+  "name": "meteor-falls-fang-bag-full",
+  "checks": "C455: with a full ITEMS pocket the Meteor Falls researcher's DRAGON FANG is not lost: the bag-full text shows, FLAG_METEOR_FALLS_DRAGON_FANG stays false and the next talk offers it again. Three items at 990 spill into 10 slots of 99 each, all 30 slots",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 13,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
+      "FLAG_METEOR_FALLS_COLONY_EVENT"
+    ],
+    "vars": {
+      "VAR_METEOR_FALLS_STATE": 1
+    },
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 990
+    },
+    "party": [
+      {
+        "species": "SPECIES_CROBAT",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "face": "left" },
+    { "talk": true },
+    { "expectText": "That's a little BAGON" },
+    { "expectText": "Too bad!" },
+    { "expectFlag": {"FLAG_METEOR_FALLS_DRAGON_FANG": false} },
+    { "talk": true },
+    { "expectText": "It knocked this loose" },
+    { "expectText": "Too bad!" },
+    { "expectFlag": {"FLAG_METEOR_FALLS_DRAGON_FANG": false} },
+    { "expectControl": "right" }
+  ]
+}

@@ -364,4 +364,4 @@ if (require.main === module) {
   process.exit(argv.includes('--selftest') ? selftest() : report(argv));
 }
 
-module.exports = { load, parseMacros, countScene, readRepo };
+module.exports = { load, parseMacros, countScene, readRepo, stripComment };

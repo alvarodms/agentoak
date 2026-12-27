@@ -320,7 +320,9 @@ MeteorFalls_1F_1R_Text_WhatsTeamMagmaDoingAtMtChimney:
 	.string "METEORITE at MT. CHIMNEY?$"
 
 @ =============================================
-@ Migration Event: The Bagon Colony (C153)
+@ The little BAGON (C153; restaged C455 as a scene the player listens to)
+@ "Shh!", a cry, a small thud, a worrying silence, then the cry again. One box, then sound only: no "!",
+@ shake, battle, visible BAGON or music change. The DRAGON FANG is a gift for choosing to talk to him.
 @ Triggers post-Badge 4 near the waterfall: C422 moved the pair from the pond (9,16/10,16, e1 water: never fired)
 @ to 15,17/15,18, the e4 ledge choke every Route 114 <-> stairs crossing passes
 @ =============================================
@@ -331,32 +333,25 @@ MeteorFalls_1F_1R_EventScript_ColonySighting::
 	goto_if_set FLAG_METEOR_FALLS_COLONY_EVENT, MeteorFalls_1F_1R_EventScript_ColonySighting_End
 	goto_if_unset FLAG_BADGE04_GET, MeteorFalls_1F_1R_EventScript_ColonySighting_End
 	lockall
-	delay 20
-	applymovement OBJ_EVENT_ID_PLAYER, Common_Movement_ExclamationMark
+	applymovement LOCALID_METEOR_FALLS_RESEARCHER, Common_Movement_WalkInPlaceFasterRight
 	waitmovement 0
-	delay 10
-	playmoncry SPECIES_BAGON, CRY_MODE_ENCOUNTER
+	msgbox MeteorFalls_1F_1R_Text_StayStill, MSGBOX_DEFAULT
+	closemessage
+	applymovement LOCALID_METEOR_FALLS_RESEARCHER, Common_Movement_WalkInPlaceFasterUp
+	waitmovement 0
 	delay 40
-	waitmoncry
-	delay 15
 	playmoncry SPECIES_BAGON, CRY_MODE_NORMAL
-	delay 30
 	waitmoncry
-	applymovement LOCALID_METEOR_FALLS_RESEARCHER, MeteorFalls_1F_1R_Movement_ResearcherApproach
-	waitmovement 0
-	applymovement LOCALID_METEOR_FALLS_RESEARCHER, Common_Movement_FacePlayer
-	waitmovement 0
-	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher1, MSGBOX_DEFAULT
-	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher2, MSGBOX_DEFAULT
-	msgbox MeteorFalls_1F_1R_Text_ColonyResearcher3, MSGBOX_DEFAULT
-	playse SE_PIN
+	delay 24
+	playse SE_LITTLE_THUD
+	waitse
+	@ C455: the silence is the scene. Never shorten it.
+	delay 150
+	playmoncry SPECIES_BAGON, CRY_MODE_NORMAL
+	waitmoncry
 	delay 30
-	setwildbattle SPECIES_BAGON, 27, ITEM_DRAGON_FANG
-	dowildbattle
-	msgbox MeteorFalls_1F_1R_Text_ColonyPostBattle1, MSGBOX_DEFAULT
-	msgbox MeteorFalls_1F_1R_Text_ColonyPostBattle2, MSGBOX_DEFAULT
-	giveitem ITEM_DRAGON_FANG
-	msgbox MeteorFalls_1F_1R_Text_ColonyPostBattle3, MSGBOX_DEFAULT
+	applymovement LOCALID_METEOR_FALLS_RESEARCHER, Common_Movement_WalkInPlaceFasterRight
+	waitmovement 0
 	setflag FLAG_METEOR_FALLS_COLONY_EVENT
 	releaseall
 MeteorFalls_1F_1R_EventScript_ColonySighting_End::
@@ -366,14 +361,24 @@ MeteorFalls_1F_1R_EventScript_ColonySighting_End::
 MeteorFalls_1F_1R_EventScript_ColonyResearcher::
 	lock
 	faceplayer
-	goto_if_set FLAG_METEOR_FALLS_COLONY_EVENT, MeteorFalls_1F_1R_EventScript_ColonyResearcherPost
+	goto_if_unset FLAG_METEOR_FALLS_COLONY_EVENT, MeteorFalls_1F_1R_EventScript_ColonyResearcherListening
+	@ C455: before the Champion branch, or an unclaimed fang is lost after the League.
+	goto_if_unset FLAG_METEOR_FALLS_DRAGON_FANG, MeteorFalls_1F_1R_EventScript_ColonyResearcherGift
+	goto_if_set FLAG_SYS_GAME_CLEAR, MeteorFalls_1F_1R_EventScript_ColonyResearcherPostChampion
+	msgbox MeteorFalls_1F_1R_Text_ResearcherPostEvent, MSGBOX_DEFAULT
+	release
+	end
+
+MeteorFalls_1F_1R_EventScript_ColonyResearcherListening::
 	msgbox MeteorFalls_1F_1R_Text_ResearcherPreEvent, MSGBOX_DEFAULT
 	release
 	end
 
-MeteorFalls_1F_1R_EventScript_ColonyResearcherPost::
-	goto_if_set FLAG_SYS_GAME_CLEAR, MeteorFalls_1F_1R_EventScript_ColonyResearcherPostChampion
-	msgbox MeteorFalls_1F_1R_Text_ResearcherPostEvent, MSGBOX_DEFAULT
+MeteorFalls_1F_1R_EventScript_ColonyResearcherGift::
+	msgbox MeteorFalls_1F_1R_Text_LittleOne, MSGBOX_DEFAULT
+	giveitem ITEM_DRAGON_FANG
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
+	setflag FLAG_METEOR_FALLS_DRAGON_FANG
 	release
 	end
 
@@ -401,67 +406,25 @@ MeteorFalls_1F_1R_EventScript_ColonyResearcherWitness::
 	release
 	end
 
-@ C422: from the ledge bank 12,17 (was the waterfall tile 9,14) to 14,17, beside the trigger pair 15,17/15,18
-MeteorFalls_1F_1R_Movement_ResearcherApproach:
-	walk_right
-	walk_right
-	step_end
-
 @ =============================================
 @ Colony Event Text
 @ =============================================
 
-MeteorFalls_1F_1R_Text_ColonyResearcher1:
-	.string "Shh! Stay still...\p"
-	.string "Did you hear that? Those cries have\n"
-	.string "been echoing through these caves\l"
-	.string "for days now.$"
+MeteorFalls_1F_1R_Text_StayStill:
+	.string "Shh! Stay still…$"
 
-MeteorFalls_1F_1R_Text_ColonyResearcher2:
-	.string "I'm a researcher from MAUVILLE.\n"
-	.string "Something extraordinary is happening.\p"
-	.string "The old BAGON colony by the falls\n"
-	.string "has swollen almost overnight.\p"
-	.string "HOENN has never seen Dragon-types\n"
-	.string "in such numbers.$"
-
-MeteorFalls_1F_1R_Text_ColonyResearcher3:
-	.string "BAGON are drawn to high places.\n"
-	.string "They dream of soaring through the sky\l"
-	.string "and hurl themselves off cliffs.\p"
-	.string "METEOR FALLS must feel like home\n"
-	.string "to them.\p"
-	.string "Wait... one of them has noticed us.\n"
-	.string "Brace yourself!$"
-
-MeteorFalls_1F_1R_Text_ColonyPostBattle1:
-	.string "Remarkable! That BAGON was far more\n"
-	.string "powerful than any wild specimen\l"
-	.string "I've documented.$"
-
-MeteorFalls_1F_1R_Text_ColonyPostBattle2:
-	.string "I found this near their nesting site.\n"
-	.string "The BAGON seem drawn to it.\p"
-	.string "Perhaps you can put it to better\n"
-	.string "use than I can.$"
-
-MeteorFalls_1F_1R_Text_ColonyPostBattle3:
-	.string "The migration is accelerating.\n"
-	.string "Whatever is drawing these creatures\l"
-	.string "to the falls... it's far from over.\p"
-	.string "Keep your eyes open out there.$"
+MeteorFalls_1F_1R_Text_LittleOne:
+	.string "That's a little BAGON.\n"
+	.string "It thinks it can fly.\p"
+	.string "Nine times today. It always\n"
+	.string "climbs back up.\p"
+	.string "It knocked this loose.$"
 
 MeteorFalls_1F_1R_Text_ResearcherPreEvent:
-	.string "Shh... I'm monitoring something.\n"
-	.string "Strange cries near the waterfall.\p"
-	.string "Go take a closer look, but\n"
-	.string "be careful.$"
+	.string "Shh…$"
 
 MeteorFalls_1F_1R_Text_ResearcherPostEvent:
-	.string "The rest of the BAGON colony has\n"
-	.string "scattered deeper into the caves.\p"
-	.string "I'll keep studying what traces\n"
-	.string "they left behind.$"
+	.string "…It'll try again.$"
 
 @ =============================================
 @ Colony Researcher Post-Champion Text (C209)
@@ -556,6 +519,7 @@ MeteorFalls_1F_1R_EventScript_ExMagmaGrunt::
 	goto_if_set FLAG_RECKONING_TALKED_METEOR_FALLS, MeteorFalls_1F_1R_EventScript_ExMagmaGruntShort
 	msgbox MeteorFalls_1F_1R_Text_ExMagmaGrunt, MSGBOX_DEFAULT
 	giveitem ITEM_RARE_CANDY
+	goto_if_eq VAR_RESULT, FALSE, Common_EventScript_ShowBagIsFull
 	setflag FLAG_RECKONING_TALKED_METEOR_FALLS
 	release
 	end

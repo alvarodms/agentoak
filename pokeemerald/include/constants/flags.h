@@ -79,7 +79,7 @@
 #define FLAG_ROUTE117_SKITTY_TAGGED  0x41 // C442 v3.22: Skitty was tagged on Route 117; it never appears again
 #define FLAG_ROUTE117_SKITTY_SEEN    0x42 // C443 v3.22: Skitty's first bolt on the main road was seen; later visits start it by the sign
 #define FLAG_ROUTE121_SLEEPER_WOKEN  0x43 // C445 v3.24: the sleeping Poochyena on Route 121 was woken and left; its bed stays empty for good
-#define FLAG_UNUSED_0x044    0x44 // Unused Flag
+#define FLAG_METEOR_FALLS_DRAGON_FANG 0x44 // C455: the colony researcher's DRAGON FANG was received
 #define FLAG_UNUSED_0x045    0x45 // Unused Flag
 #define FLAG_UNUSED_0x046    0x46 // Unused Flag
 #define FLAG_UNUSED_0x047    0x47 // Unused Flag
@@ -686,7 +686,7 @@
 #define FLAG_HIDE_ROUTE119_HARTLEY_EVENT  0x27D // Controls Dr. Hartley's temporary Route 119 object visibility
 #define FLAG_MIGRATION_PETALBURG_WOODS       0x27E // One-shot migration sighting event complete
 #define FLAG_HIDE_MIGRATION_PIKACHU_WOODS   0x27F // Controls migration Pikachu visibility in Petalburg Woods
-#define FLAG_METEOR_FALLS_COLONY_EVENT       0x280 // One-shot Bagon colony event complete (C153)
+#define FLAG_METEOR_FALLS_COLONY_EVENT       0x280 // The player has HEARD the Bagon colony scene (C153; since C455 it says nothing about the DRAGON FANG)
 #define FLAG_MT_PYRE_GHOST_EVENT  0x281 // One-shot Mt. Pyre ghost migration event (C154)
 #define FLAG_HIDE_ROUTE111_OMEN_HIKER    0x282 // Weather Omen Hiker, visible post-Badge 5 (C159)
 #define FLAG_HIDE_ROUTE119_OMEN_RANGER   0x283 // Weather Omen Ranger, visible post-Badge 6 (C159)

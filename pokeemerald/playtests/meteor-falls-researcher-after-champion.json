@@ -1,6 +1,6 @@
 {
   "name": "meteor-falls-researcher-after-champion",
-  "checks": "C454: the Meteor Falls researcher is still at the ledge bank 12,17 after the colony event, so his postgame speeches can be heard. Until C454 his map flag was FLAG_METEOR_FALLS_COLONY_EVENT, which hides him once set: both postgame branches (first talk, then the callback) were unreachable",
+  "checks": "C454: the Meteor Falls researcher is still at the ledge bank 12,17 after the colony event, so his postgame speeches can be heard. Until C454 his map flag was FLAG_METEOR_FALLS_COLONY_EVENT, which hides him once set: both postgame branches (first talk, then the callback) were unreachable. C455: the DRAGON FANG is already claimed here; meteor-falls-fang-after-champion covers an unclaimed one",
   "scenario": {
     "map": "MAP_METEOR_FALLS_1F_1R",
     "x": 13,
@@ -17,7 +17,8 @@
       "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
       "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
       "FLAG_SYS_GAME_CLEAR",
-      "FLAG_METEOR_FALLS_COLONY_EVENT"
+      "FLAG_METEOR_FALLS_COLONY_EVENT",
+      "FLAG_METEOR_FALLS_DRAGON_FANG"
     ],
     "vars": {
       "VAR_METEOR_FALLS_STATE": 1

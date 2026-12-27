@@ -1,0 +1,52 @@
+{
+  "name": "meteor-falls-ex-magma-bag-full",
+  "checks": "C455: with a full ITEMS pocket the postgame ex-Magma grunt's RARE CANDY is not lost: FLAG_RECKONING_TALKED_METEOR_FALLS stays false and the next talk offers it again",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 25,
+    "y": 30,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO",
+      "FLAG_SYS_GAME_CLEAR",
+      "FLAG_METEOR_FALLS_COLONY_EVENT",
+      "FLAG_METEOR_FALLS_DRAGON_FANG"
+    ],
+    "vars": {
+      "VAR_METEOR_FALLS_STATE": 1
+    },
+    "bag": {
+      "ITEM_POTION": 990,
+      "ITEM_ANTIDOTE": 990,
+      "ITEM_SUPER_POTION": 990
+    },
+    "party": [
+      {
+        "species": "SPECIES_CROBAT",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "comment": "the grunt is map object 12, on 24,30; 25,30 is plain cave floor beside him" },
+    { "expectObject": {"id": 12, "x": 24, "y": 30, "visible": true} },
+    { "face": "left" },
+    { "talk": true },
+    { "expectText": "Here. Take this." },
+    { "expectText": "Too bad!" },
+    { "expectFlag": {"FLAG_RECKONING_TALKED_METEOR_FALLS": false} },
+    { "talk": true },
+    { "expectText": "Here. Take this." },
+    { "expectFlag": {"FLAG_RECKONING_TALKED_METEOR_FALLS": false} },
+    { "expectControl": "right" }
+  ]
+}

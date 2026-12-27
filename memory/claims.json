@@ -1,5 +1,5 @@
 [
-  { "id": "next-free-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_UNUSED_0x044", "why": "strategy-notes: next free flag is 0x44 (0x42 = C443 FLAG_ROUTE117_SKITTY_SEEN, 0x43 = C445 FLAG_ROUTE121_SLEEPER_WOKEN)" },
+  { "id": "next-free-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_UNUSED_0x045", "why": "strategy-notes: next free flag is 0x45 (0x44 = C455 FLAG_METEOR_FALLS_DRAGON_FANG, 0x42 = C443 FLAG_ROUTE117_SKITTY_SEEN, 0x43 = C445 FLAG_ROUTE121_SLEEPER_WOKEN)" },
   { "id": "steps-aside-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_VICTORY_ROAD_CHALLENGER_STEPPED_ASIDE  0x3C", "why": "0x3C spent C408 (v3.16 Steps aside)" },
   { "id": "forager-flag", "file": "include/constants/flags.h", "contains": "#define FLAG_PETALBURG_WOODS_FORAGER_MOVED", "why": "0x36 spent C363 (v3.3 forager walk)" },
   { "id": "charm-grunt-slot-633", "file": "include/constants/opponents.h", "contains": "#define TRAINER_MOSSDEEP_CHARM_GRUNT        633", "why": "v3.14 C404: slot 633 reclaimed from LUCAS_2" },

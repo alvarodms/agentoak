@@ -7,5 +7,13 @@
   {"label":"Route132_EventScript_DiveSequence","pages":1,"presses":1},
   {"label":"PetalburgCity_EventScript_Norman","pages":1,"presses":1},
   {"label":"PetalburgCity_EventScript_NormanTurnsAway","pages":0,"presses":0},
-  {"label":"Route119_EventScript_MigrationSighting","pages":2,"presses":2}
+  {"label":"Route119_EventScript_MigrationSighting","pages":2,"presses":2,
+   "playtests":["route119-storm-tail-hartley","route119-migration-sighting-releases"],
+   "files":["data/maps/Route119/scripts.inc"],
+   "retiredWords":["barometric"]},
+  {"label":"MeteorFalls_1F_1R_EventScript_ColonySighting","pages":1,"presses":1,
+   "playtests":["meteor-falls-colony-sighting-releases","meteor-falls-fang-bag-full","meteor-falls-fang-after-champion","meteor-falls-researcher-after-champion","meteor-falls-researcher-listening","meteor-falls-ex-magma-bag-full"],
+   "files":["data/maps/MeteorFalls_1F_1R/scripts.inc"],
+   "retiredWords":["echoing through these caves","swollen almost overnight","hurl themselves off cliffs","Brace yourself","The migration is accelerating","scattered deeper into the caves","Go take a closer look"]},
+  {"label":"MeteorFalls_1F_1R_EventScript_ColonyResearcherGift","pages":4,"presses":4}
 ]

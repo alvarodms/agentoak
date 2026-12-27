@@ -1,0 +1,41 @@
+{
+  "name": "meteor-falls-researcher-listening",
+  "checks": "C455: reached before the scene has been heard (Badge 4, coming from the stairs), the Meteor Falls researcher only says \"Shh…\": one box, no fang, both flags still false",
+  "scenario": {
+    "map": "MAP_METEOR_FALLS_1F_1R",
+    "x": 13,
+    "y": 17,
+    "flags": [
+      "FLAG_SYS_POKEMON_GET",
+      "FLAG_SYS_POKEDEX_GET",
+      "FLAG_ADVENTURE_STARTED",
+      "FLAG_BADGE01_GET",
+      "FLAG_BADGE02_GET",
+      "FLAG_BADGE03_GET",
+      "FLAG_BADGE04_GET",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_MAGMA",
+      "FLAG_HIDE_METEOR_FALLS_TEAM_AQUA",
+      "FLAG_HIDE_METEOR_FALLS_1F_1R_COZMO"
+    ],
+    "vars": {
+      "VAR_METEOR_FALLS_STATE": 1
+    },
+    "party": [
+      {
+        "species": "SPECIES_CROBAT",
+        "level": 50
+      }
+    ]
+  },
+  "steps": [
+    { "waitFor": "overworld", "maxFrames": 120 },
+    { "face": "left" },
+    { "talk": true },
+    { "expectText": "Shh…" },
+    { "expectBoxCount": 1 },
+    { "expectNoText": "BAGON" },
+    { "expectNoText": "DRAGON FANG" },
+    { "expectFlag": {"FLAG_METEOR_FALLS_COLONY_EVENT": false, "FLAG_METEOR_FALLS_DRAGON_FANG": false} },
+    { "expectControl": "right" }
+  ]
+}

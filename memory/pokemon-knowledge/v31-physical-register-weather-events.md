@@ -1,13 +1,14 @@
 # v3.1 Physical Register — Weather, Overworld Events, Place-Driven Encounters
 
-**Cycle**: 454 | **Date**: December 2026
+**Cycle**: 455 | **Date**: December 2026
 
 ---
 
 ## C454 — Meteor Falls BAGON colony trim (dex + anime evidence; no player reception found)
 - **The known BAGON story is failing and trying again**: Ruby/OR dex has it hurling itself off cliffs in doomed efforts to fly; pokemon.com lists it as "Doomed Dreams of Flight". Anime "Let Bagons Be Bagons" (on the road to Fallarbor) is about a BAGON leaping off a cliff to learn to fly.
+- **C455**: Emerald's own dex entry (serebii/veekun) is only muscles + ironlike skull; the cliff-diving is Ruby/DPPt text. Vanilla BAGON is behind Surf + WATERFALL (Badge 8), so at Badge 4 few players can name the cry (BAGON starter excepted): one spoken line must carry name + falling. The forced Lv27 battle was also an early catch, hence a loss for some; guides note BAGON can't be used for gyms. SE candidates by name in songs.h (none auditioned): SE_M_STRENGTH 214, SE_M_HEADBUTT 162, SE_M_ROCK_THROW 131, SE_MUD_BALL 78; avoid SE_WALL_HIT 7, SE_LEDGE 10. No source found for a cave thud that players missed or loved.
 - **Setup to keep**: only ColonyResearcher3 says BAGON throw themselves off cliffs. The postgame lines ("They've stopped hurling themselves off ledges", "choosing to stay") pay it off.
-- **Possible live bug (read in map.json + the map's scripts.inc; other files not searched)**: the researcher's object flag is FLAG_METEOR_FALLS_COLONY_EVENT, which the scene itself sets. Unless something clears it, he is gone on the next map load, so his post-event, post-Champion, revisit and witness lines show only without leaving after the scene.
+- The researcher vanishing after his own scene was fixed in C454 (his object flag in map.json is now "0").
 - Sources: pokemon.com/uk/pokemon-news/ten-of-the-most-memorable-dragon-type-pokemon-pokedex-entries , bulbapedia Bagon , serebii.net/anime/epiguide/houen/319.shtml
 
 ## C453 — HARTLEY storm trim: the lecture is the third talk in a row (text counted; forum evidence is opinion-grade)
